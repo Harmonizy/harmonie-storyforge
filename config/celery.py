@@ -12,6 +12,8 @@ app.autodiscover_tasks()
 app.conf.beat_schedule = {
     # Check voting windows every 15 minutes.
     "close-due-votes": {"task": "stories.tasks.close_due_votes", "schedule": crontab(minute="*/15")},
-    # 06:00 Bangkok: morning production run (drafts wait for human approval).
-    "morning-production": {"task": "stories.tasks.produce_episodes", "schedule": crontab(hour=6, minute=0)},
+    # Analytics and comment votes from Windsor.ai every 30 minutes.
+    "collect-feedback": {"task": "stories.tasks.collect_feedback", "schedule": crontab(minute="5,35")},
+    # 06:00 Bangkok: daily autopilot (showrunner -> director -> quality gate -> render/upload).
+    "daily-autopilot": {"task": "stories.tasks.run_autopilot", "schedule": crontab(hour=6, minute=0)},
 }

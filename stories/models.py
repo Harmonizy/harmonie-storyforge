@@ -75,8 +75,11 @@ class Episode(models.Model):
     youtube_video_id = models.CharField(max_length=32, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     voting_closes_at = models.DateTimeField(null=True, blank=True)
-    # Lightweight snapshot of performance (filled from YouTube Analytics later).
+    # Lifetime views, refreshed from Windsor.ai (see AnalyticsSnapshot for the details).
     views = models.PositiveIntegerField(default=0)
+    # Output of the AI quality gate: {"approved": bool, "scores": {...}, "issues": [...]}.
+    quality_review = models.JSONField(default=dict, blank=True)
+    video_file = models.CharField(max_length=500, blank=True, help_text="Rendered MP4 path.")
 
     class Meta:
         unique_together = [("series", "number")]
@@ -148,8 +151,40 @@ class Interest(models.Model):
         unique_together = [("series", "voter_id")]
 
 
+class AnalyticsSnapshot(models.Model):
+    """Performance of one episode as of `date`, totals since it was published (via Windsor.ai)."""
+
+    episode = models.ForeignKey(Episode, on_delete=models.CASCADE, related_name="snapshots")
+    date = models.DateField()
+    views = models.PositiveIntegerField(default=0)
+    minutes_watched = models.FloatField(default=0)
+    average_view_duration = models.FloatField(default=0, help_text="seconds")
+    average_view_percentage = models.FloatField(default=0)
+    likes = models.PositiveIntegerField(default=0)
+    comments = models.PositiveIntegerField(default=0)
+    shares = models.PositiveIntegerField(default=0)
+    subscribers_gained = models.IntegerField(default=0)
+
+    class Meta:
+        unique_together = [("episode", "date")]
+        ordering = ["-date"]
+
+
+class AgentRun(models.Model):
+    """A record of what the autopilot did and why, shown in the studio."""
+
+    kind = models.CharField(max_length=40)
+    summary = models.TextField()
+    data = models.JSONField(default=dict, blank=True)
+    ok = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class CostLog(models.Model):
-    episode = models.ForeignKey(Episode, on_delete=models.CASCADE, related_name="costs")
+    episode = models.ForeignKey(Episode, null=True, blank=True, on_delete=models.CASCADE, related_name="costs")
     provider = models.CharField(max_length=50, help_text="e.g. claude, tts, image")
     amount_thb = models.DecimalField(max_digits=10, decimal_places=2)
     note = models.CharField(max_length=200, blank=True)

@@ -16,6 +16,15 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load KEY=VALUE lines from .env (if present) without overriding real environment variables.
+_env_file = BASE_DIR / ".env"
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding="utf-8").splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _k, _v = _line.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip())
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -146,8 +155,26 @@ REVIVE_THRESHOLD = int(os.environ.get("REVIVE_THRESHOLD", "20"))
 DAILY_EPISODE_LIMIT = int(os.environ.get("DAILY_EPISODE_LIMIT", "3"))
 USD_TO_THB = float(os.environ.get("USD_TO_THB", "36"))
 YOUTUBE_TOKEN_FILE = os.environ.get("YOUTUBE_TOKEN_FILE", str(BASE_DIR / "youtube_token.json"))
-# Off by default: check the YouTube API Services Terms before counting comments as votes.
-YOUTUBE_COMMENT_VOTING = os.environ.get("YOUTUBE_COMMENT_VOTING", "0") == "1"
+# Where comment votes come from: "off", "windsor" or "youtube".
+# Check the YouTube API Services Terms for your use case before turning this on.
+COMMENT_VOTES = os.environ.get("COMMENT_VOTES", "off")
+
+# Windsor.ai (analytics + comments). Key: https://onboard.windsor.ai -> account settings.
+WINDSOR_API_KEY = os.environ.get("WINDSOR_API_KEY", "")
+WINDSOR_YOUTUBE_ACCOUNT = os.environ.get("WINDSOR_YOUTUBE_ACCOUNT", "")  # optional channel ID
+
+# Autopilot
+AUTOPILOT_ENABLED = os.environ.get("AUTOPILOT_ENABLED", "1") == "1"   # kill switch
+AUTONOMY = os.environ.get("AUTONOMY", "assist")                        # "assist" or "full"
+DAILY_COST_LIMIT_THB = float(os.environ.get("DAILY_COST_LIMIT_THB", "150"))
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "3"))
+NEW_SERIES_PER_RUN = int(os.environ.get("NEW_SERIES_PER_RUN", "1"))
+QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
+# Render command; {manifest} and {output} are replaced with file paths. Example:
+#   npx remotion render src/index.ts StoryEpisode {output} --props={manifest}
+RENDER_COMMAND = os.environ.get("RENDER_COMMAND", "")
+RENDER_TIMEOUT_SECONDS = int(os.environ.get("RENDER_TIMEOUT_SECONDS", "1800"))
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media"))
 
 CELERY_BROKER_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE

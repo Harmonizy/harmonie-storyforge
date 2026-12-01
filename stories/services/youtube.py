@@ -86,11 +86,12 @@ def upload_episode(episode: Episode, video_path: str, publish_at: datetime | Non
 def import_comment_votes(episode: Episode, service=None) -> int:
     """Read top-level comments on the episode and record them as votes.
 
-    Disabled unless settings.YOUTUBE_COMMENT_VOTING is True: check the YouTube API
-    Services Terms (derived metrics) for your use case before turning it on.
+    Used only when settings.COMMENT_VOTES == "youtube" (the Windsor.ai route is
+    stories/services/windsor.py). Check the YouTube API Services Terms (derived metrics)
+    for your use case before turning comment voting on.
     Returns the number of comments counted as votes.
     """
-    if not settings.YOUTUBE_COMMENT_VOTING:
+    if settings.COMMENT_VOTES != "youtube":
         return 0
     if not episode.youtube_video_id:
         return 0

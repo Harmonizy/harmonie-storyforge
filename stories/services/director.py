@@ -1,22 +1,14 @@
 """AI Story Director: asks Claude for the next episode and stores it as a DRAFT.
 
-Nothing generated here is published automatically: a human approves each episode in the
-studio dashboard first.
+A draft is published only after approval: by a human in the studio, or, when
+settings.AUTONOMY == "full", by the AI quality gate (stories/services/quality.py).
 """
-from decimal import Decimal
-
-import anthropic
-from django.conf import settings
 from django.db import transaction
 from pydantic import BaseModel, Field
 
-from stories.models import Choice, CostLog, Episode, Scene, Series
-from stories.services import lifecycle
+from stories.models import Choice, Episode, Scene, Series
+from stories.services import ai, lifecycle
 from stories.services.prompts import SYSTEM_PROMPT, build_next_episode_prompt
-
-MODEL = "claude-opus-5-5"
-# USD per million tokens for MODEL (input, output); used only for the cost log.
-PRICE_PER_MTOK = (Decimal("4"), Decimal("20"))
 
 
 class SceneOut(BaseModel):
@@ -43,10 +35,6 @@ class GenerationError(Exception):
     pass
 
 
-def _client():
-    return anthropic.Anthropic()
-
-
 def _validate(out: EpisodeOut):
     labels = sorted(c.label.strip().upper() for c in out.choices)
     if labels != ["A", "B", "C"]:
@@ -57,30 +45,22 @@ def _validate(out: EpisodeOut):
 
 def generate_next_episode(series: Series, client=None) -> Episode:
     """Generate the next episode of `series` and save it as a DRAFT."""
-    client = client or _client()
-    response = client.beta.messages.parse(
-        model=MODEL,
-        max_tokens=16000,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": build_next_episode_prompt(series)}],
-        output_config={"effort": "high"},
-        output_format=EpisodeOut,
-        # If the safety classifier declines, the API retries on a fallback model
-        # inside the same call instead of failing.
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    )
-    if response.stop_reason == "refusal":
-        raise GenerationError("model declined to write this episode; review the story bible")
-    if response.stop_reason == "max_tokens" or response.parsed_output is None:
-        raise GenerationError(f"incomplete response (stop_reason={response.stop_reason})")
-    out: EpisodeOut = response.parsed_output
+    try:
+        out, cost = ai.call_structured(
+            EpisodeOut, SYSTEM_PROMPT, build_next_episode_prompt(series),
+            purpose="director", client=client,
+        )
+    except ai.AIError as e:
+        raise GenerationError(str(e)) from e
     _validate(out)
-    return _save(series, out, response.usage)
+    ep = _save(series, out)
+    cost.episode = ep
+    cost.save(update_fields=["episode"])
+    return ep
 
 
 @transaction.atomic
-def _save(series: Series, out: EpisodeOut, usage) -> Episode:
+def _save(series: Series, out: EpisodeOut) -> Episode:
     last = series.latest_episode()
     continues_from = None
     if last:
@@ -103,13 +83,6 @@ def _save(series: Series, out: EpisodeOut, usage) -> Episode:
         Choice.objects.create(episode=ep, label=c.label.strip().upper(), text=c.text)
     if out.character_updates:
         series.characters.filter(name__in=out.character_updates).update(is_alive=False)
-
-    in_price, out_price = PRICE_PER_MTOK
-    usd = (Decimal(usage.input_tokens) * in_price + Decimal(usage.output_tokens) * out_price) / Decimal(1_000_000)
-    CostLog.objects.create(
-        episode=ep, provider="claude", amount_thb=(usd * Decimal(str(settings.USD_TO_THB))).quantize(Decimal("0.01")),
-        note=f"{usage.input_tokens} in / {usage.output_tokens} out tokens",
-    )
 
     # Move the series along: REVIVED -> PRODUCING -> ACTIVE. Pilots stay PILOT until published.
     if series.status == Series.Status.REVIVED:

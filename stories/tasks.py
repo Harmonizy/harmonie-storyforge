@@ -1,6 +1,11 @@
 from celery import shared_task
 
-from stories.services import automation
+from stories.services import automation, autopilot
+
+
+@shared_task
+def collect_feedback():
+    return autopilot.collect_feedback()
 
 
 @shared_task
@@ -9,5 +14,5 @@ def close_due_votes():
 
 
 @shared_task
-def produce_episodes():
-    return automation.produce_episodes()
+def run_autopilot():
+    return autopilot.run().summary

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Sum
@@ -6,11 +7,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from stories.models import CostLog, Episode, Interest, Series, Vote
-from stories.services import automation, director, publishing, scheduler, voting
+from stories.models import AgentRun, CostLog, Episode, Interest, Series, Vote
+from stories.services import automation, autopilot, director, publishing, quality, scheduler, voting, windsor
 from stories.services.render import build_manifest
 
 PUBLIC_EPISODE_STATUSES = [Episode.Status.PUBLISHED, Episode.Status.VOTING_CLOSED]
+
+
+def _public_episodes(qs):
+    """Published episodes that are already live (scheduled uploads stay hidden until their slot)."""
+    return qs.filter(status__in=PUBLIC_EPISODE_STATUSES, published_at__lte=timezone.now())
 
 
 def _voter_id(request) -> str:
@@ -23,7 +29,7 @@ def _voter_id(request) -> str:
 
 def home(request):
     series = (
-        Series.objects.filter(episodes__status__in=PUBLIC_EPISODE_STATUSES)
+        Series.objects.filter(episodes__in=_public_episodes(Episode.objects.all()))
         .distinct().order_by("-status_changed_at")
     )
     return render(request, "stories/home.html", {"series_list": series})
@@ -31,7 +37,7 @@ def home(request):
 
 def series_detail(request, slug):
     series = get_object_or_404(Series, slug=slug)
-    episodes = series.episodes.filter(status__in=PUBLIC_EPISODE_STATUSES).order_by("-number")
+    episodes = _public_episodes(series.episodes.all()).order_by("-number")
     current = episodes.filter(status=Episode.Status.PUBLISHED).first()
     my_vote = None
     results = None
@@ -53,7 +59,7 @@ def series_detail(request, slug):
 
 @require_POST
 def vote(request, episode_id):
-    ep = get_object_or_404(Episode, pk=episode_id, status=Episode.Status.PUBLISHED)
+    ep = get_object_or_404(_public_episodes(Episode.objects.all()), pk=episode_id, status=Episode.Status.PUBLISHED)
     label = request.POST.get("choice", "")
     if voting.record_vote(ep, _voter_id(request), label, Vote.Source.WEBSITE):
         messages.success(request, "บันทึกโหวตแล้ว เปลี่ยนใจได้จนกว่าจะปิดโหวต")
@@ -86,6 +92,13 @@ def studio(request):
                   .annotate(n_votes=Count("votes")),
         "plan": scheduler.plan_day(),
         "cost_month": CostLog.objects.filter(created_at__gte=month_start).aggregate(t=Sum("amount_thb"))["t"] or 0,
+        "cost_today": autopilot.cost_today(),
+        "runs": AgentRun.objects.all()[:8],
+        "autopilot": {
+            "enabled": settings.AUTOPILOT_ENABLED, "autonomy": settings.AUTONOMY,
+            "windsor": windsor.is_configured(), "comment_votes": settings.COMMENT_VOTES,
+            "render": bool(settings.RENDER_COMMAND), "limit": settings.DAILY_COST_LIMIT_THB,
+        },
     })
 
 
@@ -96,6 +109,7 @@ def studio_episode(request, episode_id):
         "ep": ep,
         "decision": voting.tally(ep, min_votes=0) if ep.votes.exists() else None,
         "cost": ep.costs.aggregate(t=Sum("amount_thb"))["t"] or 0,
+        "snapshot": ep.snapshots.first(),
     })
 
 
@@ -149,4 +163,24 @@ def studio_generate(request, series_id):
 def studio_close_votes(request):
     lines = automation.close_due_votes() + automation.revive_requested()
     messages.info(request, " | ".join(lines) if lines else "ไม่มีโหวตที่ครบกำหนด")
+    return redirect("studio")
+
+
+@staff_member_required
+@require_POST
+def studio_review(request, episode_id):
+    ep = get_object_or_404(Episode, pk=episode_id)
+    try:
+        r = quality.review(ep)
+        messages.info(request, "ผ่านเกณฑ์" if quality.passes(r) else "ยังไม่ผ่านเกณฑ์ ดูรายละเอียดด้านล่าง")
+    except Exception as e:
+        messages.error(request, f"ตรวจไม่สำเร็จ: {e}")
+    return redirect("studio_episode", episode_id=ep.pk)
+
+
+@staff_member_required
+@require_POST
+def studio_run_autopilot(request):
+    run = autopilot.run()
+    messages.info(request, "Autopilot ทำงานเสร็จแล้ว ดูบันทึกด้านล่าง" if run.ok else "Autopilot ทำงานเสร็จ แต่มีบางขั้นตอนล้มเหลว")
     return redirect("studio")

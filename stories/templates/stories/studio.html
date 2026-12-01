@@ -1,11 +1,33 @@
 {% extends "stories/base.html" %}
-{% block title %}Studio{% endblock %}
+{% block title %}Studio
+<h2>บันทึกการทำงานของ AI</h2>
+{% for run in runs %}
+<details class="card"{% if forloop.first %} open{% endif %}>
+  <summary>{{ run.created_at|date:"j M H:i" }} · {{ run.kind }} {% if not run.ok %}<span class="badge VOTING">มีข้อผิดพลาด</span>{% endif %}</summary>
+  <pre class="small">{{ run.summary }}</pre>
+</details>
+{% empty %}<p class="muted small">ยังไม่มี</p>{% endfor %}
+{% endblock %}
 {% block content %}
 <div class="row" style="justify-content:space-between">
   <h1>Studio</h1>
-  <form method="post" action="{% url 'studio_close_votes' %}">{% csrf_token %}<button class="secondary">ปิดโหวตที่ครบกำหนด</button></form>
+  <div class="row">
+    <form method="post" action="{% url 'studio_close_votes' %}">{% csrf_token %}<button class="secondary">ปิดโหวตที่ครบกำหนด</button></form>
+    <form method="post" action="{% url 'studio_run_autopilot' %}">{% csrf_token %}<button>รัน Autopilot ตอนนี้</button></form>
+  </div>
 </div>
-<p class="muted">ต้นทุนเดือนนี้ ฿{{ cost_month|floatformat:2 }} · <a href="/admin/">Admin</a></p>
+<p class="muted">ต้นทุนวันนี้ ฿{{ cost_today|floatformat:2 }} / ฿{{ autopilot.limit|floatformat:0 }} · เดือนนี้ ฿{{ cost_month|floatformat:2 }} · <a href="/admin/">Admin</a></p>
+
+<div class="card">
+  <strong>Autopilot</strong>
+  <div class="row small" style="margin-top:6px">
+    <span class="badge {% if autopilot.enabled %}ACTIVE{% endif %}">{% if autopilot.enabled %}เปิด{% else %}ปิด{% endif %}</span>
+    <span class="badge {% if autopilot.autonomy == 'full' %}VOTING{% endif %}">โหมด: {% if autopilot.autonomy == 'full' %}อัตโนมัติเต็มรูปแบบ{% else %}AI ช่วย คนอนุมัติ{% endif %}</span>
+    <span class="badge {% if autopilot.windsor %}ACTIVE{% endif %}">Windsor.ai: {% if autopilot.windsor %}เชื่อมแล้ว{% else %}ยังไม่ตั้งค่า{% endif %}</span>
+    <span class="badge">โหวตจากคอมเมนต์: {{ autopilot.comment_votes }}</span>
+    <span class="badge {% if autopilot.render %}ACTIVE{% endif %}">Render: {% if autopilot.render %}พร้อม{% else %}ยังไม่ตั้งค่า{% endif %}</span>
+  </div>
+</div>
 
 <h2>แผนวันนี้</h2>
 <div class="grid">
@@ -41,4 +63,12 @@
   </tr>
   {% empty %}<tr><td colspan="5" class="muted">ยังไม่มีซีรีส์ — เพิ่มได้ที่ <a href="/admin/stories/series/add/">Admin</a></td></tr>{% endfor %}
 </table>
+
+<h2>บันทึกการทำงานของ AI</h2>
+{% for run in runs %}
+<details class="card"{% if forloop.first %} open{% endif %}>
+  <summary>{{ run.created_at|date:"j M H:i" }} · {{ run.kind }} {% if not run.ok %}<span class="badge VOTING">มีข้อผิดพลาด</span>{% endif %}</summary>
+  <pre class="small">{{ run.summary }}</pre>
+</details>
+{% empty %}<p class="muted small">ยังไม่มี</p>{% endfor %}
 {% endblock %}

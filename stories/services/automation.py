@@ -5,7 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from stories.models import Episode, Series
-from stories.services import director, lifecycle, voting, youtube
+from stories.services import director, lifecycle, voting
 
 log = logging.getLogger(__name__)
 S = Series.Status
@@ -18,7 +18,6 @@ def close_due_votes() -> list[str]:
         status=Episode.Status.PUBLISHED, voting_closes_at__lte=timezone.now()
     ).select_related("series")
     for ep in due:
-        youtube.import_comment_votes(ep)  # no-op unless comment voting is enabled
         d = voting.close_voting(ep)
         winner = f"{d.winner.label}. {d.winner.text}" if d.winner else "no decision"
         report.append(f"{ep}: {d.total} votes, {winner}")

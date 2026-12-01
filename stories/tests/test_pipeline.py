@@ -208,7 +208,7 @@ def test_comment_votes_disabled_by_default(series):
 
 
 def test_comment_votes_when_enabled(series, settings):
-    settings.YOUTUBE_COMMENT_VOTING = True
+    settings.COMMENT_VOTES = "youtube"
     ep = make_published(series)
     ep.youtube_video_id = "vid"
     now = timezone.now().strftime("%Y-%m-%dT%H:%M:%SZ")

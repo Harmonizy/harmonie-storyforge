@@ -2,16 +2,24 @@
 
 ระบบหลังบ้านสำหรับซีรีส์ YouTube Shorts ที่ผู้ชมโหวตเลือกเนื้อเรื่อง (ช่อง *The Audience Effect*)
 
-## วงจรการทำงาน
+## วงจรการทำงาน (Autopilot)
 
 ```
-06:00  Celery beat → AI Story Director (Claude) เขียนตอนใหม่ → สถานะ DRAFT
-       ↓  คนตรวจใน /studio/ แล้วกด "อนุมัติ"   (ไม่มีอะไรเผยแพร่เองโดยไม่ผ่านคน)
-       ↓  ดาวน์โหลด Render Manifest → Remotion สร้าง MP4
-       ↓  อัปโหลด YouTube (หรือกรอก video ID) → เปิดโหวต 48 ชม.
-ทุก 15 นาที  ปิดโหวตที่ครบเวลา → ซีรีส์ไป PRODUCING (มีคนสนใจ) หรือ DORMANT (ไม่มี)
-       ↓  DORMANT + ผู้ชมกด "อยากดูต่อ" ครบ 20 คน → REVIVED → AI เขียนต่อ
+ทุก 30 นาที  Windsor.ai → ยอดวิว/การดูจนจบ/ไลก์ ต่อคลิป + คอมเมนต์ "A/B/C" นับเป็นโหวต
+ทุก 15 นาที  ปิดโหวตที่ครบเวลา → ซีรีส์ไป PRODUCING หรือ DORMANT, ปลุกเรื่องที่มีคนขอ
+06:00 ทุกวัน  Autopilot:
+   1. AI Showrunner อ่านสถิติทุกเรื่อง → ไปต่อ / พัก / จบ, จด "บทเรียน" ลง Story Bible,
+      สร้างซีรีส์ใหม่ถ้ายังมีที่ว่าง (ไม่เกิน MAX_ACTIVE_SERIES)
+   2. AI Story Director เขียนตอนใหม่ (นำบทเรียนไปใช้) → DRAFT
+   3. AI Quality Gate ตรวจบท ให้คะแนน 4 ด้าน
+      - AUTONOMY=full   : ผ่านเกณฑ์ → อนุมัติเอง → render (RENDER_COMMAND) → อัปโหลด YouTube
+                           ตั้งเวลาลงช่อง 12:00 / 18:00 / 21:00 ที่ว่าง
+      - AUTONOMY=assist : รอคนอนุมัติใน /studio/
+   ทุกขั้นตอนถูกบันทึกใน "บันทึกการทำงานของ AI" ในหน้า Studio
 ```
+
+**ตัวป้องกัน:** `AUTOPILOT_ENABLED=0` หยุดทุกอย่าง · `DAILY_COST_LIMIT_THB` เพดานค่า AI ต่อวัน ·
+ตอนที่ AI ตรวจแล้วไม่ผ่านจะรอคนเสมอ · Showrunner พักเรื่องระหว่างเปิดโหวตไม่ได้
 
 ## ส่วนประกอบ
 
@@ -26,6 +34,9 @@
 | Render manifest สำหรับ Remotion (1080×1920, 12 fps) | `stories/services/render.py` |
 | Automation loop + Celery tasks | `stories/services/automation.py`, `stories/tasks.py`, `config/celery.py` |
 | หน้าเว็บโหวต `/`, `/s/<slug>/` และ Studio `/studio/` | `stories/views.py`, `stories/templates/` |
+| Windsor.ai connector (สถิติ + คอมเมนต์) | `stories/services/windsor.py` |
+| AI Showrunner / AI Quality Gate | `stories/services/showrunner.py`, `quality.py` |
+| Autopilot (render, อัปโหลดตามช่องเวลา, ตัวป้องกัน) | `stories/services/autopilot.py` |
 
 ## รันบนเครื่อง (ไม่ใช้ Docker)
 
@@ -52,6 +63,8 @@ docker compose exec web python manage.py createsuperuser
 
 | คำสั่ง | หน้าที่ |
 |---|---|
+| `run_autopilot` | รัน Autopilot ทันที (เหมือนรอบ 06:00) |
+| `windsor_check` | ทดสอบการเชื่อม Windsor.ai |
 | `produce_episodes [--limit N]` | ให้ AI เขียนตอนสำหรับซีรีส์ที่พร้อม |
 | `close_due_votes` | ปิดโหวตที่หมดเวลา + ปลุกซีรีส์ที่มีคนขอ |
 | `export_manifest <episode_id>` | พิมพ์ JSON สำหรับ Remotion |
@@ -60,6 +73,8 @@ docker compose exec web python manage.py createsuperuser
 ## ข้อควรระวัง
 
 - **ต้นทุน:** ตอนหนึ่งใช้ Claude ประมาณ 10k–20k tokens บันทึกไว้ใน CostLog และแสดงใน Studio
-- **การนับคอมเมนต์เป็นโหวต** ปิดไว้ (`YOUTUBE_COMMENT_VOTING=0`) ควรตรวจ YouTube API Services Terms ก่อนเปิด ระหว่างนี้ใช้หน้าเว็บโหวตแทน
+- **การนับคอมเมนต์เป็นโหวต** (`COMMENT_VOTES=windsor`): Windsor.ai ให้แค่ชื่อที่แสดงของผู้คอมเมนต์ ไม่ใช่ channel ID คนชื่อซ้ำจึงนับเป็นคนเดียว ควรตรวจ YouTube API Services Terms สำหรับการใช้งานนี้ด้วย
+- **Windsor.ai API key อยู่ใน URL** (Windsor รองรับแค่วิธีนี้) โค้ดซ่อน key จาก error ทุกจุดแล้ว แต่ควรเปลี่ยน key เป็นระยะ
+- **RENDER_COMMAND รันใน container `worker`** ซึ่งไม่มี Node.js ถ้า Remotion อยู่บนเครื่อง ให้รัน worker บนเครื่องโดยตรง (`celery -A config worker`) หรือทำ image ที่มี Node + Remotion
 - **โหวตบนเว็บ** แยกผู้ใช้ด้วย session cookie จึงลบคุกกี้แล้วโหวตซ้ำได้ ถ้าจะใช้จริงจังควรเพิ่มการล็อกอินหรือ rate limit
 - คลิปอัปโหลดพร้อมประกาศ `containsSyntheticMedia` (เนื้อหาสร้างด้วย AI) ตามข้อกำหนดของ YouTube

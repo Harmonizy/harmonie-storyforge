@@ -28,7 +28,7 @@ def build_next_episode_prompt(series: Series) -> str:
     parts = [
         f"You are the story director of the interactive series \"{series.title}\" ({series.get_genre_display()}).",
         f"Premise: {series.logline}",
-        "Story bible (must not be contradicted):",
+        "Story bible (must not be contradicted; apply every item in \"learnings\", they come from real audience data):",
         json.dumps(series.story_bible, ensure_ascii=False, indent=2),
         "Characters:",
         json.dumps(characters, ensure_ascii=False, indent=2),

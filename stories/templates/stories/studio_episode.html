@@ -15,8 +15,22 @@
     <button>บันทึกว่าเผยแพร่แล้ว + เปิดโหวต</button>
   </form>
   {% endif %}
+  {% if ep.status == "DRAFT" %}<form method="post" action="{% url 'studio_review' ep.pk %}">{% csrf_token %}<button class="secondary">ให้ AI ตรวจคุณภาพ</button></form>{% endif %}
   <a class="btn secondary" href="{% url 'studio_manifest' ep.pk %}">ดาวน์โหลด Render Manifest</a>
 </div>
+
+{% if ep.quality_review %}
+<div class="card">
+  <strong>AI Quality Gate: {% if ep.quality_review.approved %}ผ่าน{% else %}ไม่ผ่าน{% endif %}</strong>
+  <div class="small muted">{% for k, v in ep.quality_review.scores.items %}{{ k }} {{ v }}/10 &nbsp; {% endfor %}</div>
+  {% for issue in ep.quality_review.issues %}<div class="small">• {{ issue }}</div>{% endfor %}
+</div>
+{% endif %}
+
+{% if snapshot %}
+<h2>สถิติ (Windsor.ai, {{ snapshot.date|date:"j M" }})</h2>
+<p class="small">{{ snapshot.views }} วิว · ดูเฉลี่ย {{ snapshot.average_view_percentage|floatformat:0 }}% ({{ snapshot.average_view_duration|floatformat:0 }} วินาที) · {{ snapshot.likes }} ไลก์ · {{ snapshot.comments }} คอมเมนต์ · +{{ snapshot.subscribers_gained }} ผู้ติดตาม</p>
+{% endif %}
 
 {% if decision %}
 <h2>ผลโหวต ({{ decision.total }})</h2>
