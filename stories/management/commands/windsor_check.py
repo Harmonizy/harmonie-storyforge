@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from stories.services import windsor
 
@@ -10,8 +10,7 @@ class Command(BaseCommand):
         try:
             rows = windsor.query("youtube", ["video", "views"], date_preset="last_7d")
         except windsor.WindsorError as e:
-            self.stderr.write(self.style.ERROR(str(e)))
-            return
+            raise CommandError(str(e)) from None
         totals = {}
         for r in rows:
             totals[r.get("video")] = totals.get(r.get("video"), 0) + int(float(r.get("views") or 0))
