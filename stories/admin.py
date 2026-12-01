@@ -1,10 +1,15 @@
 from django.contrib import admin
 
-from .models import Character, Choice, CostLog, Episode, Series, Vote
+from .models import Character, Choice, CostLog, Episode, Interest, Scene, Series, Vote
 
 
 class CharacterInline(admin.TabularInline):
     model = Character
+    extra = 0
+
+
+class SceneInline(admin.StackedInline):
+    model = Scene
     extra = 0
 
 
@@ -25,7 +30,7 @@ class SeriesAdmin(admin.ModelAdmin):
 class EpisodeAdmin(admin.ModelAdmin):
     list_display = ("__str__", "status", "published_at", "voting_closes_at", "views")
     list_filter = ("status", "series")
-    inlines = [ChoiceInline]
+    inlines = [SceneInline, ChoiceInline]
 
 
 @admin.register(Vote)
@@ -35,3 +40,4 @@ class VoteAdmin(admin.ModelAdmin):
 
 
 admin.site.register(CostLog)
+admin.site.register(Interest)

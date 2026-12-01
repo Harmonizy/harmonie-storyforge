@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -130,8 +131,24 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- StoryForge -------------------------------------------------------------
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "48"))
+REVIVE_THRESHOLD = int(os.environ.get("REVIVE_THRESHOLD", "20"))
+DAILY_EPISODE_LIMIT = int(os.environ.get("DAILY_EPISODE_LIMIT", "3"))
+USD_TO_THB = float(os.environ.get("USD_TO_THB", "36"))
+YOUTUBE_TOKEN_FILE = os.environ.get("YOUTUBE_TOKEN_FILE", str(BASE_DIR / "youtube_token.json"))
+# Off by default: check the YouTube API Services Terms before counting comments as votes.
+YOUTUBE_COMMENT_VOTING = os.environ.get("YOUTUBE_COMMENT_VOTING", "0") == "1"
+
+CELERY_BROKER_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+LOGIN_URL = "/admin/login/"

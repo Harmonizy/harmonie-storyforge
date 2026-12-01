@@ -1,0 +1,17 @@
+{% extends "stories/base.html" %}
+{% block content %}
+<h1>ทุกการตัดสินใจของคุณ เปลี่ยนเรื่องราว</h1>
+<p class="muted">ซีรีส์สั้นที่ผู้ชมเลือกว่าตอนต่อไปจะเกิดอะไรขึ้น</p>
+<div class="grid">
+  {% for s in series_list %}
+  <a class="card" href="{% url 'series_detail' s.slug %}" style="text-decoration:none">
+    <span class="badge {{ s.status }}">{{ s.get_status_display }}</span>
+    <h2 style="margin:.4em 0">{{ s.title }}</h2>
+    <div class="muted small">{{ s.get_genre_display }}</div>
+    <p class="small">{{ s.logline|truncatechars:140 }}</p>
+  </a>
+  {% empty %}
+  <p class="muted">ยังไม่มีซีรีส์ที่เผยแพร่</p>
+  {% endfor %}
+</div>
+{% endblock %}

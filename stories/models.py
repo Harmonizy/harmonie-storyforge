@@ -86,6 +86,23 @@ class Episode(models.Model):
         return f"{self.series.title} EP.{self.number:02d}"
 
 
+class Scene(models.Model):
+    """One shot of an episode: what the narrator says and what the image should show."""
+
+    episode = models.ForeignKey(Episode, on_delete=models.CASCADE, related_name="scenes")
+    order = models.PositiveIntegerField()
+    narration = models.TextField()
+    visual_prompt = models.TextField(help_text="Prompt for the image generator (English).")
+    duration_seconds = models.FloatField(default=6.0)
+
+    class Meta:
+        unique_together = [("episode", "order")]
+        ordering = ["episode", "order"]
+
+    def __str__(self):
+        return f"{self.episode} scene {self.order}"
+
+
 class Choice(models.Model):
     episode = models.ForeignKey(Episode, on_delete=models.CASCADE, related_name="choices")
     label = models.CharField(max_length=1, help_text="A, B, C ...")
@@ -118,6 +135,17 @@ class Vote(models.Model):
 
     def __str__(self):
         return f"{self.voter_id} -> {self.choice}"
+
+
+class Interest(models.Model):
+    """A viewer asking for a dormant series to come back. Enough of these revive it."""
+
+    series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="interests")
+    voter_id = models.CharField(max_length=128)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = [("series", "voter_id")]
 
 
 class CostLog(models.Model):

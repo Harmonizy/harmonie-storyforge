@@ -1,0 +1,36 @@
+{% extends "stories/base.html" %}
+{% block title %}{{ ep }}{% endblock %}
+{% block content %}
+<a class="small muted" href="{% url 'studio' %}">← Studio</a>
+<div class="row"><h1>{{ ep }} · {{ ep.title }}</h1><span class="badge {{ ep.status }}">{{ ep.status }}</span></div>
+<p class="muted small">ต้นทุน ฿{{ cost|floatformat:2 }}{% if ep.continues_from %} · ต่อจากตัวเลือก {{ ep.continues_from.label }}. {{ ep.continues_from.text }}{% endif %}</p>
+
+<div class="row">
+  {% if ep.status == "DRAFT" %}
+  <form method="post" action="{% url 'studio_approve' ep.pk %}">{% csrf_token %}<button>อนุมัติตอนนี้</button></form>
+  <a class="btn secondary" href="/admin/stories/episode/{{ ep.pk }}/change/">แก้ไขบท</a>
+  {% elif ep.status == "APPROVED" %}
+  <form method="post" action="{% url 'studio_publish' ep.pk %}" class="row">{% csrf_token %}
+    <input type="text" name="youtube_video_id" placeholder="YouTube video ID (ถ้ามี)">
+    <button>บันทึกว่าเผยแพร่แล้ว + เปิดโหวต</button>
+  </form>
+  {% endif %}
+  <a class="btn secondary" href="{% url 'studio_manifest' ep.pk %}">ดาวน์โหลด Render Manifest</a>
+</div>
+
+{% if decision %}
+<h2>ผลโหวต ({{ decision.total }})</h2>
+<p>{% for label, n in decision.counts.items %}{{ label }}: {{ n }} &nbsp; {% endfor %}</p>
+{% endif %}
+
+<h2>ฉาก</h2>
+<table>
+  <tr><th>#</th><th>คำบรรยาย</th><th>ภาพ</th><th>วินาที</th></tr>
+  {% for s in ep.scenes.all %}
+  <tr><td>{{ s.order }}</td><td>{{ s.narration }}</td><td class="small muted">{{ s.visual_prompt }}</td><td>{{ s.duration_seconds|floatformat:1 }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">ไม่มีฉาก</td></tr>{% endfor %}
+</table>
+
+<h2>ตัวเลือกท้ายตอน</h2>
+{% for c in ep.choices.all %}<div class="card"><strong>{{ c.label }}.</strong> {{ c.text }}</div>{% endfor %}
+{% endblock %}

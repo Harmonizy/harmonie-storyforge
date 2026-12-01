@@ -1,0 +1,44 @@
+{% extends "stories/base.html" %}
+{% block title %}Studio{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <h1>Studio</h1>
+  <form method="post" action="{% url 'studio_close_votes' %}">{% csrf_token %}<button class="secondary">ปิดโหวตที่ครบกำหนด</button></form>
+</div>
+<p class="muted">ต้นทุนเดือนนี้ ฿{{ cost_month|floatformat:2 }} · <a href="/admin/">Admin</a></p>
+
+<h2>แผนวันนี้</h2>
+<div class="grid">
+  {% for slot in plan %}
+  <div class="card"><div class="muted small">{{ slot.at|time:"H:i" }} · {{ slot.name }}</div>
+    <strong>{% if slot.series %}{{ slot.series.title }}{% else %}— ว่าง —{% endif %}</strong></div>
+  {% endfor %}
+</div>
+
+<h2>รอตรวจ (Draft)</h2>
+{% for ep in drafts %}<div class="card row" style="justify-content:space-between"><a href="{% url 'studio_episode' ep.pk %}">{{ ep }} · {{ ep.title }}</a><span class="badge DRAFT">DRAFT</span></div>
+{% empty %}<p class="muted small">ไม่มี</p>{% endfor %}
+
+<h2>อนุมัติแล้ว รอเผยแพร่</h2>
+{% for ep in approved %}<div class="card"><a href="{% url 'studio_episode' ep.pk %}">{{ ep }} · {{ ep.title }}</a></div>
+{% empty %}<p class="muted small">ไม่มี</p>{% endfor %}
+
+<h2>กำลังเปิดโหวต</h2>
+{% for ep in voting %}<div class="card row" style="justify-content:space-between"><a href="{% url 'studio_episode' ep.pk %}">{{ ep }}</a><span class="small muted">{{ ep.n_votes }} โหวต · ปิด {{ ep.voting_closes_at|date:"j M H:i" }}</span></div>
+{% empty %}<p class="muted small">ไม่มี</p>{% endfor %}
+
+<h2>ซีรีส์</h2>
+<table>
+  <tr><th>เรื่อง</th><th>สถานะ</th><th>ตอน</th><th>โหวต</th><th></th></tr>
+  {% for s in series_list %}
+  <tr>
+    <td><a href="{% url 'series_detail' s.slug %}">{{ s.title }}</a></td>
+    <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+    <td>{{ s.n_episodes }}</td><td>{{ s.n_votes }}</td>
+    <td>{% if s.status in "PILOT PRODUCING REVIVED" %}
+      <form method="post" action="{% url 'studio_generate' s.pk %}">{% csrf_token %}<button class="secondary small">ให้ AI เขียนตอนต่อไป</button></form>
+    {% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="muted">ยังไม่มีซีรีส์ — เพิ่มได้ที่ <a href="/admin/stories/series/add/">Admin</a></td></tr>{% endfor %}
+</table>
+{% endblock %}

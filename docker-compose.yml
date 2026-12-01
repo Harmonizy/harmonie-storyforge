@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: storyforge
+      POSTGRES_USER: storyforge
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-storyforge}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U storyforge"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+
+  web:
+    build: .
+    env_file: .env
+    environment: &env
+      DATABASE_NAME: storyforge
+      DATABASE_USER: storyforge
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-storyforge}
+      DATABASE_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    command: sh -c "python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    ports: ["${HOST_PORT:-8000}:8000"]
+    volumes: ["./secrets:/app/secrets"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+
+  worker:
+    build: .
+    env_file: .env
+    environment: *env
+    command: celery -A config worker -l info
+    volumes: ["./secrets:/app/secrets"]
+    depends_on: [web]
+
+  beat:
+    build: .
+    env_file: .env
+    environment: *env
+    command: celery -A config beat -l info
+    depends_on: [web]
+
+volumes:
+  pgdata:
