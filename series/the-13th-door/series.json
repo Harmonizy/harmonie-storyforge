@@ -1,0 +1,25 @@
+{
+  "slug": "the-13th-door",
+  "title": "THE 13TH DOOR",
+  "genre": "HORROR",
+  "status": "active",
+  "logline": "คุณตื่นขึ้นมาในอพาร์ตเมนต์ที่มีประตูเพิ่มขึ้นหนึ่งบานทุกเที่ยงคืน คืนนี้ประตูบานที่ 13 มีเสียงของคุณดังออกมา",
+  "bible": {
+    "rules": [
+      "ประตูใหม่ปรากฏตอนเที่ยงคืนเท่านั้น",
+      "ไม่มีใครนอกห้องมองเห็นประตู"
+    ],
+    "tone": "psychological horror, slow dread, no gore",
+    "visual_style": "muted teal and red, grainy 2D animation, 12 fps",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ต้น",
+      "personality": "นักเขียนนอนไม่หลับ ช่างสังเกต แต่ไม่เชื่อตัวเอง",
+      "appearance": "Thai man, late 20s, messy black hair, grey hoodie, dark circles under eyes",
+      "alive": true
+    }
+  ],
+  "decisions": []
+}

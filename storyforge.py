@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""StoryForge: the small, deterministic half of the channel. Standard library only.
+
+Claude Code does the creative work (writing episodes, the quality gate, the showrunner),
+following CLAUDE.md. This file does everything that must be exact and repeatable:
+talking to Windsor.ai, counting votes, validating episode files and building render manifests.
+
+Data lives in git as JSON:
+  series/<slug>/series.json   premise, story bible, characters, decisions, status
+  series/<slug>/ep01.json     one file per episode
+
+Run `python storyforge.py --help` for the commands.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SERIES_DIR = ROOT / "series"
+
+WINDSOR_URL = "https://connectors.windsor.ai"
+VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "48"))
+MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
+QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "3"))
+
+SERIES_STATUSES = {"active", "paused", "completed"}
+EPISODE_STATUSES = ["draft", "approved", "published", "closed"]
+GENRES = {"HORROR", "MYSTERY", "SCIFI", "COMEDY", "FANTASY"}
+SCORE_KEYS = ["originality", "consistency", "hook", "thai_quality"]
+FPS, WIDTH, HEIGHT = 12, 1080, 1920
+
+
+class StoryForgeError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------------- files
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def parse_ts(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00").replace(" ", "T"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def episode_path(slug: str, number: int) -> Path:
+    return SERIES_DIR / slug / f"ep{number:02d}.json"
+
+
+def load_series(slug: str) -> dict:
+    path = SERIES_DIR / slug / "series.json"
+    if not path.exists():
+        raise StoryForgeError(f"no series '{slug}'")
+    return read_json(path)
+
+
+def save_series(series: dict) -> None:
+    write_json(SERIES_DIR / series["slug"] / "series.json", series)
+
+
+def load_episode(slug: str, number: int) -> dict:
+    path = episode_path(slug, number)
+    if not path.exists():
+        raise StoryForgeError(f"no episode {slug}/ep{number:02d}.json")
+    return read_json(path)
+
+
+def load_episodes(slug: str) -> list[dict]:
+    return [read_json(p) for p in sorted((SERIES_DIR / slug).glob("ep[0-9]*.json"))]
+
+
+def all_slugs() -> list[str]:
+    return sorted(p.parent.name for p in SERIES_DIR.glob("*/series.json"))
+
+
+# --------------------------------------------------------------------------- validation
+
+def validate_series(s: dict) -> list[str]:
+    errors = []
+    for key in ("slug", "title", "genre", "status", "logline", "bible", "characters"):
+        if key not in s:
+            errors.append(f"missing '{key}'")
+    if s.get("genre") not in GENRES:
+        errors.append(f"genre must be one of {sorted(GENRES)}")
+    if s.get("status") not in SERIES_STATUSES:
+        errors.append(f"status must be one of {sorted(SERIES_STATUSES)}")
+    for i, c in enumerate(s.get("characters", [])):
+        for key in ("name", "personality", "appearance"):
+            if not str(c.get(key, "")).strip():
+                errors.append(f"character {i + 1} missing '{key}'")
+    return errors
+
+
+def quality_passes(review: dict | None) -> bool:
+    if not review or review.get("approved") is not True:
+        return False
+    scores = review.get("scores") or {}
+    try:
+        return all(int(scores[k]) >= QUALITY_MIN_SCORE for k in SCORE_KEYS)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
+    errors = []
+    if expected_number is not None and ep.get("number") != expected_number:
+        errors.append(f"number is {ep.get('number')}, file name says {expected_number}")
+    if not str(ep.get("title", "")).strip():
+        errors.append("missing title")
+    if ep.get("status") not in EPISODE_STATUSES:
+        errors.append(f"status must be one of {EPISODE_STATUSES}")
+
+    scenes = ep.get("scenes") or []
+    if not 6 <= len(scenes) <= 12:
+        errors.append(f"needs 6-12 scenes, has {len(scenes)}")
+    total = 0.0
+    for i, sc in enumerate(scenes, 1):
+        if not str(sc.get("narration", "")).strip():
+            errors.append(f"scene {i}: empty narration")
+        if not str(sc.get("visual_prompt", "")).strip():
+            errors.append(f"scene {i}: empty visual_prompt")
+        d = sc.get("duration_seconds")
+        if not isinstance(d, (int, float)) or not 3 <= d <= 12:
+            errors.append(f"scene {i}: duration_seconds must be 3-12")
+        else:
+            total += d
+    if scenes and not 60 <= total <= 120:
+        errors.append(f"total duration {total:g}s, must be 60-120s")
+
+    choices = ep.get("choices") or []
+    labels = sorted(str(c.get("label", "")).strip().upper() for c in choices)
+    if labels != ["A", "B", "C"]:
+        errors.append(f"choices must be exactly A, B, C (got {labels})")
+    texts = [str(c.get("text", "")).strip() for c in choices]
+    if any(not t for t in texts):
+        errors.append("every choice needs text")
+    elif len(set(texts)) != len(texts):
+        errors.append("choices must be different")
+
+    if ep.get("status") in ("approved", "published", "closed") and not quality_passes(ep.get("quality")):
+        errors.append(f"status '{ep.get('status')}' needs a passing quality review (all scores >= {QUALITY_MIN_SCORE})")
+    if ep.get("status") in ("published", "closed"):
+        if not ep.get("youtube_video_id"):
+            errors.append("published episode needs youtube_video_id")
+        if not parse_ts(ep.get("published_at")):
+            errors.append("published episode needs published_at (ISO 8601)")
+    return errors
+
+
+def validate_all() -> dict[str, list[str]]:
+    problems = {}
+    for slug in all_slugs():
+        errs = validate_series(load_series(slug))
+        if errs:
+            problems[f"{slug}/series.json"] = errs
+        for p in sorted((SERIES_DIR / slug).glob("ep[0-9]*.json")):
+            m = re.fullmatch(r"ep(\d+)\.json", p.name)
+            try:
+                errs = validate_episode(read_json(p), int(m.group(1)) if m else None)
+            except json.JSONDecodeError as e:
+                errs = [f"invalid JSON: {e}"]
+            if errs:
+                problems[f"{slug}/{p.name}"] = errs
+    return problems
+
+
+# --------------------------------------------------------------------------- votes
+
+# A choice letter on its own: "A", "เลือก B", "c!", "(C)". "Apple" does not count as A.
+_CHOICE_RE = re.compile(r"(?<![A-Za-z])([A-Za-z])(?![A-Za-z])")
+
+
+def parse_choice(text: str, labels=("A", "B", "C")) -> str | None:
+    """The single choice in a comment, or None if there is none or it names more than one."""
+    found = {m.upper() for m in _CHOICE_RE.findall(text or "")} & set(labels)
+    return found.pop() if len(found) == 1 else None
+
+
+def tally(comments: list[dict], closes_at: datetime | None, min_votes: int = MIN_VOTES) -> dict:
+    """Count one vote per author (their latest valid comment before closing).
+
+    Ties go to whichever tied choice reached its final count first.
+    """
+    latest: dict[str, tuple[datetime, str]] = {}
+    for c in comments:
+        author = str(c.get("author") or "").strip()
+        label = parse_choice(c.get("text", ""))
+        at = parse_ts(c.get("published_at"))
+        if not author or not label or not at or (closes_at and at > closes_at):
+            continue
+        if author not in latest or at >= latest[author][0]:
+            latest[author] = (at, label)
+
+    counts = {"A": 0, "B": 0, "C": 0}
+    reached = {}
+    for i, (at, label) in enumerate(sorted(latest.values())):
+        counts[label] += 1
+        reached[label] = i
+    total = sum(counts.values())
+    winner = None
+    if total >= min_votes:
+        top = max(counts.values())
+        leaders = sorted((l for l in counts if counts[l] == top), key=lambda l: reached[l])
+        winner = leaders[0]
+    return {"total": total, "counts": counts, "winner": winner}
+
+
+# --------------------------------------------------------------------------- Windsor.ai
+
+VIDEO_FIELDS = ["date", "video", "views", "estimated_minutes_watched", "average_view_duration",
+                "average_view_percentage", "likes", "comments", "shares", "subscribers_gained"]
+COMMENT_FIELDS = ["comment_id", "comment_video_id", "comment_text", "comment_author", "comment_published_at"]
+
+
+def windsor_query(fields: list[str], *, date_from=None, date_to=None, date_preset=None, opener=None) -> list[dict]:
+    """GET a Windsor.ai YouTube query. The key travels in the URL, so never print the URL."""
+    key = os.environ.get("WINDSOR_API_KEY", "")
+    if not key:
+        raise StoryForgeError("WINDSOR_API_KEY is not set")
+    params = {"api_key": key, "fields": ",".join(fields)}
+    if date_preset:
+        params["date_preset"] = date_preset
+    if date_from:
+        params["date_from"] = str(date_from)
+    if date_to:
+        params["date_to"] = str(date_to)
+    if os.environ.get("WINDSOR_YOUTUBE_ACCOUNT"):
+        params["select_accounts"] = os.environ["WINDSOR_YOUTUBE_ACCOUNT"]
+    req = urllib.request.Request(f"{WINDSOR_URL}/youtube?{urllib.parse.urlencode(params)}",
+                                 headers={"User-Agent": "storyforge"})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=120) as resp:
+            status, raw = resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        status, raw = e.code, e.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise StoryForgeError(f"network error talking to Windsor.ai ({type(e).__name__})") from None
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise StoryForgeError(f"Windsor.ai returned HTTP {status} with a non-JSON body") from None
+    if status != 200 or (isinstance(body, dict) and body.get("error")):
+        err = body.get("error") if isinstance(body, dict) else None
+        msg = str((err.get("message") if isinstance(err, dict) else err) or "unknown error")
+        raise StoryForgeError(f"Windsor.ai HTTP {status}: {msg.replace(key, '***')}")
+    return body.get("data", []) if isinstance(body, dict) else body
+
+
+def _num(v) -> float:
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def sync(opener=None) -> list[str]:
+    """Pull stats and comment votes for every published episode into its JSON file."""
+    tracked = {}
+    for slug in all_slugs():
+        for ep in load_episodes(slug):
+            if ep.get("status") in ("published", "closed") and ep.get("youtube_video_id"):
+                tracked[ep["youtube_video_id"]] = (slug, ep)
+    if not tracked:
+        return ["sync: no published episodes yet"]
+    date_from = min(parse_ts(ep["published_at"]) for _, ep in tracked.values()).date()
+    date_to = now().date()
+
+    stats = defaultdict(lambda: defaultdict(float))
+    for r in windsor_query(VIDEO_FIELDS, date_from=date_from, date_to=date_to, opener=opener):
+        vid = r.get("video")
+        if vid not in tracked:
+            continue
+        t, views = stats[vid], _num(r.get("views"))
+        for f in ("views", "estimated_minutes_watched", "likes", "comments", "shares", "subscribers_gained"):
+            t[f] += _num(r.get(f))
+        t["_pct"] += _num(r.get("average_view_percentage")) * views  # weight daily averages by views
+
+    comments = defaultdict(list)
+    open_ids = [v for v, (_, ep) in tracked.items() if ep["status"] == "published"]
+    if open_ids:
+        for r in windsor_query(COMMENT_FIELDS, date_from=date_from, date_to=date_to, opener=opener):
+            if r.get("comment_video_id") in open_ids:
+                comments[r["comment_video_id"]].append({
+                    "author": r.get("comment_author"), "text": r.get("comment_text"),
+                    "published_at": r.get("comment_published_at"),
+                })
+
+    report = []
+    for vid, (slug, ep) in tracked.items():
+        if vid in stats:
+            t = stats[vid]
+            views = int(t["views"])
+            ep["stats"] = {
+                "views": views, "minutes_watched": round(t["estimated_minutes_watched"], 1),
+                "average_view_percentage": round(t["_pct"] / views, 1) if views else 0,
+                "likes": int(t["likes"]), "comments": int(t["comments"]), "shares": int(t["shares"]),
+                "subscribers_gained": int(t["subscribers_gained"]), "synced_at": now().isoformat(timespec="seconds"),
+            }
+        if ep["status"] == "published":
+            ep["votes"] = tally(comments.get(vid, []), voting_closes_at(ep))
+        write_json(episode_path(slug, ep["number"]), ep)
+        report.append(f"sync: {slug} ep{ep['number']:02d} views={ep.get('stats', {}).get('views', 0)} "
+                      f"votes={ep.get('votes', {}).get('total', '-')}")
+    return report
+
+
+def voting_closes_at(ep: dict) -> datetime | None:
+    published = parse_ts(ep.get("published_at"))
+    return published + timedelta(hours=VOTING_WINDOW_HOURS) if published else None
+
+
+def close_due_votes(at: datetime | None = None) -> list[str]:
+    """Close voting on published episodes whose window has ended; record the decision."""
+    at = at or now()
+    report = []
+    for slug in all_slugs():
+        series = load_series(slug)
+        for ep in load_episodes(slug):
+            closes = voting_closes_at(ep)
+            if ep.get("status") != "published" or not closes or closes > at:
+                continue
+            votes = ep.get("votes") or tally([], closes)
+            ep["status"] = "closed"
+            write_json(episode_path(slug, ep["number"]), ep)
+            winner_text = next((c["text"] for c in ep["choices"] if c["label"] == votes["winner"]), None)
+            series.setdefault("decisions", []).append({
+                "episode": ep["number"], "winner": votes["winner"], "winner_text": winner_text,
+                "counts": votes["counts"],
+            })
+            save_series(series)
+            report.append(f"votes: {slug} ep{ep['number']:02d} closed, winner={votes['winner'] or 'none (too few votes)'}")
+    return report
+
+
+# --------------------------------------------------------------------------- status / manifest
+
+def next_action(slug: str) -> str:
+    """What the series needs next, for Claude Code's daily routine."""
+    series = load_series(slug)
+    if series["status"] != "active":
+        return f"nothing ({series['status']})"
+    eps = load_episodes(slug)
+    if not eps:
+        return "write ep01 (pilot)"
+    last = eps[-1]
+    n = last["number"]
+    if last["status"] == "draft":
+        return f"quality-review ep{n:02d}" if not last.get("quality") else f"fix ep{n:02d} (failed quality review)"
+    if last["status"] == "approved":
+        return f"publish ep{n:02d} (render + upload, then `storyforge.py publish {slug} {n} VIDEO_ID`)"
+    if last["status"] == "published":
+        return f"wait: voting on ep{n:02d} closes {voting_closes_at(last).isoformat(timespec='minutes')}"
+    decision = next((d for d in reversed(series.get("decisions", [])) if d["episode"] == n), None)
+    if decision and decision["winner"]:
+        return f"write ep{n + 1:02d} (audience chose {decision['winner']})"
+    return f"showrunner: ep{n:02d} closed without enough votes (pause, or continue anyway)"
+
+
+def channel_report() -> dict:
+    """Everything the showrunner reads, in one JSON document."""
+    out = []
+    for slug in all_slugs():
+        s = load_series(slug)
+        eps = load_episodes(slug)
+        out.append({
+            "slug": slug, "title": s["title"], "genre": s["genre"], "status": s["status"],
+            "logline": s["logline"], "learnings": s["bible"].get("learnings", []),
+            "next_action": next_action(slug),
+            "recent_episodes": [
+                {"number": e["number"], "title": e["title"], "status": e["status"],
+                 "stats": e.get("stats"), "votes": e.get("votes")}
+                for e in eps[-5:]
+            ],
+        })
+    live = sum(1 for s in out if s["status"] == "active")
+    return {"series": out, "active_series": live, "max_active_series": MAX_ACTIVE_SERIES}
+
+
+def build_manifest(slug: str, number: int) -> dict:
+    series = load_series(slug)
+    ep = load_episode(slug, number)
+    scenes, start = [], 0
+    for i, sc in enumerate(ep["scenes"], 1):
+        frames = round(sc["duration_seconds"] * FPS)
+        scenes.append({"order": i, "narration": sc["narration"], "visual_prompt": sc["visual_prompt"],
+                       "start_frame": start, "duration_frames": frames})
+        start += frames
+    return {
+        "series": series["title"], "series_slug": slug, "episode": number, "title": ep["title"],
+        "width": WIDTH, "height": HEIGHT, "fps": FPS, "duration_frames": start + 5 * FPS,
+        "scenes": scenes, "choices": ep["choices"],
+        "characters": [{"name": c["name"], "appearance": c["appearance"]} for c in series["characters"]],
+        "visual_style": series["bible"].get("visual_style", ""),
+    }
+
+
+def publish(slug: str, number: int, video_id: str, published_at: str | None = None) -> str:
+    path = episode_path(slug, number)
+    ep = load_episode(slug, number)
+    if ep["status"] != "approved":
+        raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be published")
+    ep.update(status="published", youtube_video_id=video_id,
+              published_at=published_at or now().isoformat(timespec="seconds"))
+    write_json(path, ep)
+    return f"{slug} ep{number:02d} published as {video_id}; voting closes {voting_closes_at(ep).isoformat(timespec='minutes')}"
+
+
+# --------------------------------------------------------------------------- CLI
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="storyforge", description=__doc__.split("\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("windsor-check", help="test the Windsor.ai connection (last 7 days of views)")
+    sub.add_parser("sync", help="pull stats + comment votes for published episodes from Windsor.ai")
+    sub.add_parser("close-votes", help="close voting windows that have ended and record the winners")
+    sub.add_parser("status", help="what every series needs next")
+    sub.add_parser("report", help="channel report JSON for the showrunner")
+    sub.add_parser("validate", help="check every series and episode file")
+    m = sub.add_parser("manifest", help="render manifest JSON for one episode")
+    m.add_argument("slug")
+    m.add_argument("number", type=int)
+    pub = sub.add_parser("publish", help="mark an approved episode as uploaded to YouTube")
+    pub.add_argument("slug")
+    pub.add_argument("number", type=int)
+    pub.add_argument("video_id")
+    pub.add_argument("--at", help="publish time, ISO 8601 (default: now)")
+    args = p.parse_args(argv)
+
+    try:
+        if args.cmd == "windsor-check":
+            rows = windsor_query(["video", "views"], date_preset="last_7d")
+            totals = defaultdict(int)
+            for r in rows:
+                totals[r.get("video")] += int(_num(r.get("views")))
+            print(f"Connected. {len(totals)} video(s) in the last 7 days.")
+            for vid, views in sorted(totals.items(), key=lambda x: -x[1])[:20]:
+                print(f"  {vid}: {views} views")
+        elif args.cmd == "sync":
+            print("\n".join(sync()))
+        elif args.cmd == "close-votes":
+            print("\n".join(close_due_votes()) or "votes: nothing to close")
+        elif args.cmd == "status":
+            for slug in all_slugs():
+                print(f"{slug}: {next_action(slug)}")
+        elif args.cmd == "report":
+            print(json.dumps(channel_report(), ensure_ascii=False, indent=2))
+        elif args.cmd == "validate":
+            problems = validate_all()
+            for where, errs in problems.items():
+                for e in errs:
+                    print(f"{where}: {e}")
+            if problems:
+                return 1
+            print("all files valid")
+        elif args.cmd == "manifest":
+            print(json.dumps(build_manifest(args.slug, args.number), ensure_ascii=False, indent=2))
+        elif args.cmd == "publish":
+            print(publish(args.slug, args.number, args.video_id, args.at))
+    except StoryForgeError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

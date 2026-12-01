@@ -1,80 +1,62 @@
 # HARMONIE StoryForge
 
-ระบบหลังบ้านสำหรับซีรีส์ YouTube Shorts ที่ผู้ชมโหวตเลือกเนื้อเรื่อง (ช่อง *The Audience Effect*)
+ซีรีส์ YouTube Shorts ที่ผู้ชมโหวตเลือกเนื้อเรื่องในคอมเมนต์ (ช่อง *The Audience Effect*)
 
-## วงจรการทำงาน (Autopilot)
+เวอร์ชันนี้เล็กที่สุดเท่าที่ทำได้: **ไม่มี Django, database, Docker, Celery หรือ Redis**
+มีแค่ 2 ส่วนหลัก
 
-```
-ทุก 30 นาที  Windsor.ai → ยอดวิว/การดูจนจบ/ไลก์ ต่อคลิป + คอมเมนต์ "A/B/C" นับเป็นโหวต
-ทุก 15 นาที  ปิดโหวตที่ครบเวลา → ซีรีส์ไป PRODUCING หรือ DORMANT, ปลุกเรื่องที่มีคนขอ
-06:00 ทุกวัน  Autopilot:
-   1. AI Showrunner อ่านสถิติทุกเรื่อง → ไปต่อ / พัก / จบ, จด "บทเรียน" ลง Story Bible,
-      สร้างซีรีส์ใหม่ถ้ายังมีที่ว่าง (ไม่เกิน MAX_ACTIVE_SERIES)
-   2. AI Story Director เขียนตอนใหม่ (นำบทเรียนไปใช้) → DRAFT
-   3. AI Quality Gate ตรวจบท ให้คะแนน 4 ด้าน
-      - AUTONOMY=full   : ผ่านเกณฑ์ → อนุมัติเอง → render (RENDER_COMMAND) → อัปโหลด YouTube
-                           ตั้งเวลาลงช่อง 12:00 / 18:00 / 21:00 ที่ว่าง
-      - AUTONOMY=assist : รอคนอนุมัติใน /studio/
-   ทุกขั้นตอนถูกบันทึกใน "บันทึกการทำงานของ AI" ในหน้า Studio
-```
-
-**ตัวป้องกัน:** `AUTOPILOT_ENABLED=0` หยุดทุกอย่าง · `DAILY_COST_LIMIT_THB` เพดานค่า AI ต่อวัน ·
-ตอนที่ AI ตรวจแล้วไม่ผ่านจะรอคนเสมอ · Showrunner พักเรื่องระหว่างเปิดโหวตไม่ได้
-
-## ส่วนประกอบ
-
-| ส่วน | ไฟล์ |
+| ส่วน | ทำอะไร |
 |---|---|
-| Models: Series, Character, Episode, Scene, Choice, Vote, Interest, CostLog | `stories/models.py` |
-| AI Story Director (Claude API + structured outputs) | `stories/services/director.py`, `prompts.py` |
-| Vote Decision Engine | `stories/services/voting.py` |
-| Story Evolution Engine (state machine) | `stories/services/lifecycle.py` |
-| อนุมัติ / เผยแพร่ | `stories/services/publishing.py` |
-| YouTube upload + อ่านคอมเมนต์ (ปิดไว้เป็นค่าเริ่มต้น) | `stories/services/youtube.py` |
-| Render manifest สำหรับ Remotion (1080×1920, 12 fps) | `stories/services/render.py` |
-| Automation loop + Celery tasks | `stories/services/automation.py`, `stories/tasks.py`, `config/celery.py` |
-| หน้าเว็บโหวต `/`, `/s/<slug>/` และ Studio `/studio/` | `stories/views.py`, `stories/templates/` |
-| Windsor.ai connector (สถิติ + คอมเมนต์) | `stories/services/windsor.py` |
-| AI Showrunner / AI Quality Gate | `stories/services/showrunner.py`, `quality.py` |
-| Autopilot (render, อัปโหลดตามช่องเวลา, ตัวป้องกัน) | `stories/services/autopilot.py` |
+| **Claude Code** | เขียนตอน, ตรวจคุณภาพ (Quality Gate), เป็น Showrunner — ตามกฎใน `CLAUDE.md` |
+| **Windsor.ai** | ยอดวิว / การดูจนจบ / ไลก์ ต่อคลิป + คอมเมนต์ "A/B/C" ที่นับเป็นโหวต |
 
-## รันบนเครื่อง (ไม่ใช้ Docker)
+`storyforge.py` ไฟล์เดียว (Python standard library ล้วน ไม่ต้อง pip install) ทำงานที่ต้องแม่นยำ:
+คุยกับ Windsor.ai, นับโหวต, ตรวจรูปแบบไฟล์ตอน, สร้าง render manifest
+ข้อมูลทั้งหมดเก็บเป็นไฟล์ JSON ใน git — git คือ database
+
+## วงจรรายวัน (`/daily` ใน Claude Code)
+
+```
+1. storyforge.py sync         Windsor.ai → สถิติ + โหวตจากคอมเมนต์ ลงไฟล์ตอน
+2. storyforge.py close-votes  ปิดโหวตที่ครบ 48 ชม. → บันทึกตัวเลือกที่ชนะ
+3. Showrunner (Claude Code)   อ่าน report → ไปต่อ / พัก / จบ, จดบทเรียนลง bible,
+                              สร้างซีรีส์ใหม่ถ้ายังไม่ครบ 3 เรื่อง → showrunner/YYYY-MM-DD.md
+4. เขียนตอนใหม่ (Claude Code) ตามตัวเลือกที่ผู้ชมโหวต → draft
+5. Quality Gate               ให้คะแนน 4 ด้าน ทุกด้าน ≥ 7 → approved
+6. validate + pytest → commit + push
+```
+
+ขั้นที่คนต้องทำ: render วิดีโอจาก `storyforge.py manifest SLUG N` แล้วอัปโหลด YouTube
+จากนั้น `python storyforge.py publish SLUG N VIDEO_ID` เพื่อเริ่มนับโหวต
+
+ตั้งให้รันเองทุกวันได้ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`
+
+## ไฟล์
+
+```
+CLAUDE.md                     กฎการเขียน, Quality Gate, Showrunner, ตัวป้องกัน
+.claude/commands/daily.md     ขั้นตอนรายวัน
+storyforge.py                 Windsor.ai, โหวต, validate, manifest, publish
+series/<slug>/series.json     premise, story bible, ตัวละคร, ผลโหวตที่ผ่านมา
+series/<slug>/epNN.json       หนึ่งไฟล์ต่อหนึ่งตอน (draft → approved → published → closed)
+showrunner/YYYY-MM-DD.md      บันทึกการตัดสินใจของ Showrunner
+tests/                        python -m pytest -q
+```
+
+## ตั้งค่า
+
+ต้องการแค่ Python 3.10+ และ `WINDSOR_API_KEY` ใน environment (ดู `.env.example`)
+และต้องเลือกช่อง YouTube ใน Windsor.ai ก่อน: https://onboard.windsor.ai?datasource=youtube
 
 ```bash
-pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...    # .env ไม่ถูกโหลดอัตโนมัติเมื่อรันนอก Docker
-python manage.py migrate
-python manage.py seed_demo      # สร้างซีรีส์ตัวอย่าง 3 เรื่อง
-python manage.py createsuperuser
-python manage.py runserver      # http://localhost:8000  และ  /studio/
-python -m pytest                # test ไม่เรียก API จริง ไม่เสียเงิน
+python storyforge.py windsor-check
 ```
-
-## รันด้วย Docker (web + worker + beat + Postgres + Redis)
 
 ```bash
-cp .env.example .env            # ใส่ DJANGO_SECRET_KEY และ ANTHROPIC_API_KEY
-docker compose up -d --build
-docker compose exec web python manage.py seed_demo
-docker compose exec web python manage.py createsuperuser
+python storyforge.py status
 ```
 
-## คำสั่งที่ใช้บ่อย
+## ค่าใช้จ่าย
 
-| คำสั่ง | หน้าที่ |
-|---|---|
-| `run_autopilot` | รัน Autopilot ทันที (เหมือนรอบ 06:00) |
-| `windsor_check` | ทดสอบการเชื่อม Windsor.ai |
-| `produce_episodes [--limit N]` | ให้ AI เขียนตอนสำหรับซีรีส์ที่พร้อม |
-| `close_due_votes` | ปิดโหวตที่หมดเวลา + ปลุกซีรีส์ที่มีคนขอ |
-| `export_manifest <episode_id>` | พิมพ์ JSON สำหรับ Remotion |
-| `youtube_auth --client-secret client_secret.json` | เชื่อมช่อง YouTube (ทำครั้งเดียวบนเครื่องที่มีเบราว์เซอร์) |
-
-## ข้อควรระวัง
-
-- **ต้นทุน:** ตอนหนึ่งใช้ Claude ประมาณ 10k–20k tokens บันทึกไว้ใน CostLog และแสดงใน Studio
-- **การนับคอมเมนต์เป็นโหวต** (`COMMENT_VOTES=windsor`): Windsor.ai ให้แค่ชื่อที่แสดงของผู้คอมเมนต์ ไม่ใช่ channel ID คนชื่อซ้ำจึงนับเป็นคนเดียว ควรตรวจ YouTube API Services Terms สำหรับการใช้งานนี้ด้วย
-- **Windsor.ai API key อยู่ใน URL** (Windsor รองรับแค่วิธีนี้) โค้ดซ่อน key จาก error ทุกจุดแล้ว แต่ควรเปลี่ยน key เป็นระยะ
-- **RENDER_COMMAND รันใน container `worker`** ซึ่งไม่มี Node.js ถ้า Remotion อยู่บนเครื่อง ให้รัน worker บนเครื่องโดยตรง (`celery -A config worker`) หรือทำ image ที่มี Node + Remotion
-- **โหวตบนเว็บ** แยกผู้ใช้ด้วย session cookie จึงลบคุกกี้แล้วโหวตซ้ำได้ ถ้าจะใช้จริงจังควรเพิ่มการล็อกอินหรือ rate limit
-- คลิปอัปโหลดพร้อมประกาศ `containsSyntheticMedia` (เนื้อหาสร้างด้วย AI) ตามข้อกำหนดของ YouTube
+งานเขียน/ตรวจ/Showrunner ทำโดย Claude Code จึงใช้โควตาของแพ็กเกจ Claude ที่มีอยู่
+ไม่มีบิล Claude API แยกต่อตอน และไม่ต้องตั้ง `ANTHROPIC_API_KEY`

@@ -1,0 +1,105 @@
+# StoryForge — instructions for Claude Code
+
+StoryForge runs a YouTube Shorts channel of interactive, audience-voted story series
+(psychological horror and mystery first). Viewers vote for choice A, B or C in the comments;
+the next episode follows the winning choice.
+
+Claude Code does the creative work. `storyforge.py` (standard library only) does everything
+that must be exact: Windsor.ai, vote counting, validation, render manifests. Never count votes
+or edit stats by hand — run the script.
+
+## Files
+
+- `series/<slug>/series.json` — `title`, `genre`, `status` (`active` | `paused` | `completed`),
+  `logline`, `bible` (`rules`, `tone`, `visual_style`, `learnings`), `characters`
+  (`name`, `personality`, `appearance`, `alive`), `decisions` (written by `close-votes`).
+- `series/<slug>/epNN.json` — one episode. Status goes `draft` → `approved` → `published` → `closed`.
+
+```json
+{
+  "number": 1,
+  "title": "Thai title",
+  "status": "draft",
+  "continues_from": null,
+  "scenes": [{"narration": "Thai", "visual_prompt": "English", "duration_seconds": 8}],
+  "choices": [{"label": "A", "text": "Thai"}, {"label": "B", "text": "..."}, {"label": "C", "text": "..."}],
+  "character_deaths": [],
+  "quality": null
+}
+```
+
+`continues_from` is `{"episode": N, "label": "B", "text": "..."}` copied from the series'
+last decision; `null` for a pilot.
+
+## Commands
+
+```
+python storyforge.py status          # what each series needs next
+python storyforge.py report          # channel data for the showrunner (JSON)
+python storyforge.py sync            # Windsor.ai -> stats + comment votes into episode files
+python storyforge.py close-votes     # close ended voting windows, record winners
+python storyforge.py validate        # must pass before every commit
+python storyforge.py manifest SLUG N # render manifest for the video tool
+python storyforge.py publish SLUG N VIDEO_ID   # after the video is uploaded
+python -m pytest -q
+```
+
+## Writing an episode (head writer)
+
+Write as the head writer of an interactive horror/mystery studio:
+
+- Read `series.json` and the previous episode in full first. Never contradict the bible, a rule,
+  a dead character or an earlier event. Apply every item in `bible.learnings` — they come from
+  real audience data.
+- If there is a decision, the episode must follow directly from the winning choice.
+  A pilot introduces the world and the main character, then hooks the viewer.
+- 60–120 second vertical short: 6–12 scenes, each 3–12 seconds. Narration is natural spoken
+  Thai (it will be read by a voice). `visual_prompt` is English for an image model and
+  describes each character with the same wording every time, taken from `appearance`.
+- First scene hooks in under 3 seconds. End on a cliffhanger with exactly three choices A, B, C
+  that lead in clearly different directions, each short enough to read in two seconds.
+- Original work only: no gore, sexual content, self-harm instructions, real people, or
+  copyrighted characters. Never reuse the previous episode's structure or lines.
+- Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
+  `series.json` if someone dies.
+
+## Quality gate
+
+Every draft is reviewed before it can be approved. Review as a strict script editor who did
+not write it: re-read the bible and previous episode, then the draft. Reject anything that
+contradicts the bible or earlier events, repeats the previous episode, contains disallowed
+content, has unnatural Thai, or has choices that are not clearly different. When unsure, reject.
+If you can run a subagent, give the review to a fresh one so the writer does not grade itself.
+
+Write the result into the episode:
+
+```json
+"quality": {"approved": true, "scores": {"originality": 8, "consistency": 9, "hook": 8, "thai_quality": 8},
+            "issues": [], "reviewed_at": "ISO 8601"}
+```
+
+Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
+least 7 (`QUALITY_MIN_SCORE`); `validate` enforces this. A failed draft may be rewritten once
+and reviewed again; if it fails twice, leave it as a draft for the human.
+
+## Showrunner
+
+Run `python storyforge.py report`, then decide from the data. Retention
+(`average_view_percentage`) and votes matter more than raw views. Be decisive but do not
+pause a series on one weak episode.
+
+For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
+(story reached a natural ending) or `no_change`, and add at most one concrete lesson to
+`bible.learnings` (keep the last 10). Only change status after voting has closed.
+Propose a new series only while fewer than `max_active_series` (3) are active, at most one
+per run: an original premise in the `series.json` format, not a variation of an existing one.
+
+Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
+
+## Guardrails
+
+- At most 3 new episodes per day across the channel.
+- Uploading to YouTube is a human step (or a separate tool); never mark an episode
+  `published` without a real video ID.
+- Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.
+- `python storyforge.py validate` and `python -m pytest -q` must pass before committing.

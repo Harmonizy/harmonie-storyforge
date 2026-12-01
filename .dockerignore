@@ -1,6 +1,0 @@
-.git
-.env
-db.sqlite3
-secrets/
-__pycache__/
-staticfiles/

@@ -1,0 +1,243 @@
+import io
+import json
+import shutil
+import urllib.error
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+import storyforge as sf
+
+REPO_SERIES = Path(sf.__file__).parent / "series"
+
+
+@pytest.fixture
+def data(tmp_path, monkeypatch):
+    """A private copy of series/ so tests never touch the real files."""
+    target = tmp_path / "series"
+    shutil.copytree(REPO_SERIES, target)
+    monkeypatch.setattr(sf, "SERIES_DIR", target)
+    return target
+
+
+def make_episode(**over):
+    ep = {
+        "number": 1, "title": "t", "status": "draft", "continues_from": None,
+        "scenes": [{"narration": f"n{i}", "visual_prompt": f"v{i}", "duration_seconds": 10} for i in range(8)],
+        "choices": [{"label": l, "text": f"choice {l}"} for l in "ABC"],
+        "character_deaths": [], "quality": None,
+    }
+    ep.update(over)
+    return ep
+
+
+GOOD_REVIEW = {"approved": True, "scores": {"originality": 7, "consistency": 9, "hook": 8, "thai_quality": 8}, "issues": []}
+
+
+# ---------------------------------------------------------------- repository data
+
+def test_repository_files_are_valid():
+    assert sf.validate_all() == {}
+
+
+# ---------------------------------------------------------------- votes
+
+@pytest.mark.parametrize("text,expected", [
+    ("A", "A"), ("เลือก B", "B"), ("c!", "C"), ("ตอบ (C) ครับ", "C"),
+    ("Apple", None), ("A หรือ B ดี", None), ("", None), ("D", None), ("a a a", "A"),
+])
+def test_parse_choice(text, expected):
+    assert sf.parse_choice(text) == expected
+
+
+def comment(author, text, minutes):
+    at = sf.now() - timedelta(hours=10) + timedelta(minutes=minutes)
+    return {"author": author, "text": text, "published_at": at.isoformat()}
+
+
+def test_tally_one_vote_per_author_latest_wins():
+    comments = [comment("u1", "A", 0), comment("u1", "B", 5), comment("u2", "B", 1)]
+    r = sf.tally(comments, closes_at=None, min_votes=1)
+    assert r["counts"] == {"A": 0, "B": 2, "C": 0} and r["winner"] == "B"
+
+
+def test_tally_ignores_late_and_invalid_comments():
+    closes = sf.now() - timedelta(hours=10) + timedelta(minutes=3)
+    comments = [comment("u1", "A", 0), comment("u2", "B", 10), comment("u3", "nice video", 1), comment("", "C", 1)]
+    r = sf.tally(comments, closes_at=closes, min_votes=1)
+    assert r["total"] == 1 and r["winner"] == "A"
+
+
+def test_tally_needs_minimum_votes():
+    r = sf.tally([comment("u1", "A", 0)], closes_at=None, min_votes=2)
+    assert r["total"] == 1 and r["winner"] is None
+
+
+def test_tally_tie_goes_to_choice_that_reached_count_first():
+    comments = [comment("u1", "B", 0), comment("u2", "A", 1), comment("u3", "B", 2), comment("u4", "A", 3)]
+    assert sf.tally(comments, closes_at=None, min_votes=1)["winner"] == "B"
+
+
+# ---------------------------------------------------------------- validation
+
+def test_valid_draft():
+    assert sf.validate_episode(make_episode(), 1) == []
+
+
+def test_episode_rules():
+    errs = sf.validate_episode(make_episode(number=2, scenes=[], choices=[{"label": "A", "text": "x"}]), 1)
+    assert any("file name" in e for e in errs)
+    assert any("6-12 scenes" in e for e in errs)
+    assert any("A, B, C" in e for e in errs)
+
+
+def test_duration_limits():
+    short = make_episode(scenes=[{"narration": "n", "visual_prompt": "v", "duration_seconds": 3}] * 6)
+    assert any("total duration" in e for e in sf.validate_episode(short))
+    bad = make_episode()
+    bad["scenes"][0]["duration_seconds"] = 20
+    assert any("3-12" in e for e in sf.validate_episode(bad))
+
+
+def test_duplicate_choices_rejected():
+    ep = make_episode(choices=[{"label": l, "text": "same"} for l in "ABC"])
+    assert any("different" in e for e in sf.validate_episode(ep))
+
+
+def test_approved_needs_passing_quality():
+    assert sf.validate_episode(make_episode(status="approved", quality=GOOD_REVIEW)) == []
+    low = json.loads(json.dumps(GOOD_REVIEW))
+    low["scores"]["hook"] = 6
+    assert sf.validate_episode(make_episode(status="approved", quality=low))
+    assert sf.validate_episode(make_episode(status="approved", quality={**GOOD_REVIEW, "approved": False}))
+    assert sf.validate_episode(make_episode(status="approved"))
+
+
+def test_published_needs_video_and_time():
+    errs = sf.validate_episode(make_episode(status="published", quality=GOOD_REVIEW))
+    assert any("youtube_video_id" in e for e in errs) and any("published_at" in e for e in errs)
+
+
+# ---------------------------------------------------------------- lifecycle
+
+def write_ep(data, slug, ep):
+    sf.write_json(data / slug / f"ep{ep['number']:02d}.json", ep)
+
+
+def test_status_walks_the_lifecycle(data):
+    slug = "the-13th-door"
+    assert sf.next_action(slug) == "write ep01 (pilot)"
+    write_ep(data, slug, make_episode())
+    assert sf.next_action(slug).startswith("quality-review")
+    write_ep(data, slug, make_episode(quality={**GOOD_REVIEW, "approved": False}))
+    assert sf.next_action(slug).startswith("fix")
+    write_ep(data, slug, make_episode(status="approved", quality=GOOD_REVIEW))
+    assert sf.next_action(slug).startswith("publish")
+
+    published_at = (sf.now() - timedelta(hours=sf.VOTING_WINDOW_HOURS + 1)).isoformat()
+    sf.publish(slug, 1, "vid123", published_at)
+    assert sf.next_action(slug).startswith("wait")
+
+    ep = sf.read_json(data / slug / "ep01.json")
+    ep["votes"] = {"total": 12, "counts": {"A": 3, "B": 8, "C": 1}, "winner": "B"}
+    write_ep(data, slug, ep)
+    assert sf.close_due_votes() == [f"votes: {slug} ep01 closed, winner=B"]
+    assert sf.load_series(slug)["decisions"][-1]["winner_text"] == "choice B"
+    assert sf.next_action(slug) == "write ep02 (audience chose B)"
+    assert sf.validate_all() == {}
+
+
+def test_publish_requires_approved(data):
+    write_ep(data, "the-13th-door", make_episode())
+    with pytest.raises(sf.StoryForgeError, match="only an approved"):
+        sf.publish("the-13th-door", 1, "vid")
+
+
+def test_missing_episode_is_a_clean_error(data):
+    with pytest.raises(sf.StoryForgeError, match="no episode"):
+        sf.publish("the-worst-npc", 1, "x")
+    assert sf.main(["manifest", "the-worst-npc", "1"]) == 1
+
+
+def test_close_without_votes_needs_showrunner(data):
+    slug = "the-13th-door"
+    old = (sf.now() - timedelta(hours=sf.VOTING_WINDOW_HOURS + 1)).isoformat()
+    write_ep(data, slug, make_episode(status="published", quality=GOOD_REVIEW, youtube_video_id="v", published_at=old))
+    sf.close_due_votes()
+    assert sf.next_action(slug).startswith("showrunner")
+
+
+def test_manifest(data):
+    write_ep(data, "the-13th-door", make_episode())
+    m = sf.build_manifest("the-13th-door", 1)
+    assert m["duration_frames"] == 8 * 10 * sf.FPS + 5 * sf.FPS
+    assert m["scenes"][1]["start_frame"] == 10 * sf.FPS
+    assert m["characters"][0]["name"] == "ต้น"
+
+
+# ---------------------------------------------------------------- Windsor.ai
+
+class FakeResponse(io.BytesIO):
+    status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def fake_opener(routes):
+    """routes: substring of the fields param -> response rows."""
+    def opener(req, timeout=None):
+        for key, rows in routes.items():
+            if key in req.full_url:
+                return FakeResponse(json.dumps({"data": rows}).encode())
+        raise AssertionError(req.full_url)
+    return opener
+
+
+def test_windsor_error_hides_key(monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "SECRETKEY")
+
+    def opener(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 401, "x", {}, io.BytesIO(b'{"error": "bad key SECRETKEY"}'))
+    with pytest.raises(sf.StoryForgeError) as e:
+        sf.windsor_query(["video"], opener=opener)
+    assert "SECRETKEY" not in str(e.value) and "***" in str(e.value)
+
+
+def test_windsor_requires_key(monkeypatch):
+    monkeypatch.delenv("WINDSOR_API_KEY", raising=False)
+    with pytest.raises(sf.StoryForgeError, match="not set"):
+        sf.windsor_query(["video"])
+
+
+def test_sync_stores_stats_and_votes(data, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    slug = "the-13th-door"
+    published = sf.now() - timedelta(hours=5)
+    write_ep(data, slug, make_episode(status="published", quality=GOOD_REVIEW,
+                                      youtube_video_id="vid1", published_at=published.isoformat()))
+    at = (published + timedelta(minutes=30)).isoformat()
+    routes = {
+        "comment_text": [
+            {"comment_video_id": "vid1", "comment_author": f"u{i}", "comment_text": "เลือก A", "comment_published_at": at}
+            for i in range(10)
+        ] + [{"comment_video_id": "other", "comment_author": "x", "comment_text": "B", "comment_published_at": at}],
+        "average_view_percentage": [
+            {"video": "vid1", "views": 100, "average_view_percentage": 50, "likes": 5},
+            {"video": "vid1", "views": 300, "average_view_percentage": 70, "likes": 7},
+            {"video": "other", "views": 999},
+        ],
+    }
+    sf.sync(opener=fake_opener(routes))
+    ep = sf.read_json(data / slug / "ep01.json")
+    assert ep["stats"]["views"] == 400 and ep["stats"]["likes"] == 12
+    assert ep["stats"]["average_view_percentage"] == 65.0
+    assert ep["votes"]["winner"] == "A" and ep["votes"]["total"] == 10
+
+
+def test_sync_without_published_episodes_makes_no_request(data):
+    assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor")) == ["sync: no published episodes yet"]

@@ -1,0 +1,24 @@
+{
+  "slug": "the-worst-npc",
+  "title": "THE WORST NPC",
+  "genre": "COMEDY",
+  "status": "active",
+  "logline": "ก็อบลินเจ้าของร้านขายยาค้นพบว่าตัวเองเป็น NPC ในเกม และพยายามโกงระบบเพื่อรวย",
+  "bible": {
+    "rules": [
+      "NPC พูดได้แค่ประโยคที่ตั้งไว้ เว้นแต่ไม่มีผู้เล่นอยู่"
+    ],
+    "tone": "absurd comedy",
+    "visual_style": "",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "กรุ๊ก",
+      "personality": "โลภ ฉลาดแกมโกง ใจดีลึก ๆ",
+      "appearance": "small green goblin, round glasses, potion apron",
+      "alive": true
+    }
+  ],
+  "decisions": []
+}
