@@ -1,7 +1,8 @@
-"""Voice-over and background music for StoryForge episodes. Standard library + ffmpeg only.
+"""Voice-over and background music for StoryForge episodes. Standard library + ffmpeg (+ numpy).
 
-- Voice: Google Cloud Text-to-Speech (Thai), one clip per scene, cached in media/tts/.
-  Needs GOOGLE_TTS_API_KEY; without it episodes render with captions and music only.
+- Voice: Thai narration, one clip per scene, cached in media/tts/. Uses Gemini TTS when
+  GEMINI_TTS (or GEMINI_API_KEY) is set, otherwise Google Cloud Text-to-Speech when
+  GOOGLE_TTS_API_KEY is set; with neither, episodes render with captions and music only.
 - Music: an original, quiet score synthesised with numpy from a per-genre chord progression
   (pads plus a soft arpeggio), ducked under the voice.
 """
@@ -9,16 +10,26 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import math
 import os
 import subprocess
+import time
 import urllib.error
 import urllib.request
+import wave
 from pathlib import Path
 
-TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
-DEFAULT_VOICE = os.environ.get("TTS_VOICE", "th-TH-Neural2-C")
+CLOUD_TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Tried in order; each has its own free-tier quota (10 requests/day/model), so the next model takes
+# over when one is exhausted.
+GEMINI_MODELS = [m.strip() for m in os.environ.get(
+    "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
+THAI_CHARS_PER_SECOND = 10.0  # measured 9.6-11.8 chars/s with Gemini TTS; overruns ran 2-3x longer
+DEFAULT_VOICES = {"gemini": "Kore", "cloud": os.environ.get("TTS_VOICE", "th-TH-Neural2-C")}
+RETRY_DELAYS = (3, 8)  # seconds between attempts on 429/5xx
 VOICE_LEAD_IN = 0.35   # seconds of silence before a scene's voice starts
 VOICE_TAIL = 0.6       # seconds kept after the voice ends before the next scene
 SAMPLE_RATE = 44100
@@ -28,44 +39,136 @@ class AudioError(Exception):
     pass
 
 
+class QuotaExceeded(AudioError):
+    pass
+
+
 # --------------------------------------------------------------------------- voice
 
+def _gemini_key() -> str:
+    return os.environ.get("GEMINI_TTS") or os.environ.get("GEMINI_API_KEY") or ""
+
+
+def tts_provider() -> str | None:
+    if _gemini_key():
+        return "gemini"
+    if os.environ.get("GOOGLE_TTS_API_KEY"):
+        return "cloud"
+    return None
+
+
 def tts_configured() -> bool:
-    return bool(os.environ.get("GOOGLE_TTS_API_KEY"))
+    return tts_provider() is not None
 
 
-def synthesize(text: str, out: Path, voice: str = DEFAULT_VOICE, rate: float = 1.0, opener=None) -> Path:
-    """Thai speech for `text` as MP3 at `out`. Cached by text + voice + rate."""
+def default_voice() -> str:
+    return DEFAULT_VOICES.get(tts_provider() or "cloud", "Kore")
+
+
+def _post_json(url: str, body: dict, key: str, label: str, opener=None) -> dict:
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "X-Goog-Api-Key": key})
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            with (opener or urllib.request.urlopen)(req, timeout=180) as resp:
+                return json.loads(resp.read())
+        except urllib.error.HTTPError as e:
+            detail = e.read()[:300].decode(errors="replace").replace(key, "***")
+            if e.code == 429:
+                raise QuotaExceeded(f"{label} HTTP 429 (quota): {detail}") from None
+            if e.code in (500, 502, 503, 504) and attempt < len(RETRY_DELAYS):
+                time.sleep(RETRY_DELAYS[attempt])
+                continue
+            raise AudioError(f"{label} HTTP {e.code}: {detail}") from None
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if attempt < len(RETRY_DELAYS):
+                time.sleep(RETRY_DELAYS[attempt])
+                continue
+            raise AudioError(f"network error talking to {label} ({type(e).__name__})") from None
+    raise AudioError(f"{label}: no response")
+
+
+def _pcm_to_wav(pcm: bytes, rate: int = 24000) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm)
+    return buf.getvalue()
+
+
+def max_voice_seconds(text: str) -> float:
+    """Longer than this means the TTS model said more than the text (it sometimes improvises)."""
+    return len(text) / THAI_CHARS_PER_SECOND * 1.5 + 1.5
+
+
+def wav_seconds(data: bytes) -> float:
+    with wave.open(io.BytesIO(data)) as w:
+        return w.getnframes() / w.getframerate()
+
+
+def _gemini(text: str, voice: str, opener=None) -> bytes:
+    """Speech from Gemini TTS, falling back across GEMINI_MODELS on quota errors and retrying
+    when a clip runs much longer than the text (the model added words of its own)."""
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    limit, problems = max_voice_seconds(text), []
+    for model in GEMINI_MODELS:
+        for _ in range(2):
+            try:
+                data = _post_json(GEMINI_URL.format(model=model), body, _gemini_key(), f"Gemini TTS {model}", opener)
+            except QuotaExceeded as e:
+                problems.append(str(e)[:120])
+                break  # this model's quota is used up: next model
+            try:
+                part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+            except (KeyError, IndexError, TypeError):
+                problems.append(f"{model}: no audio in reply")
+                continue
+            audio_bytes = base64.b64decode(part["data"])
+            if audio_bytes[:4] != b"RIFF":  # raw 16-bit PCM ("audio/L16;rate=24000")
+                audio_bytes = _pcm_to_wav(audio_bytes, int(part.get("mimeType", "").partition("rate=")[2] or 24000))
+            secs = wav_seconds(audio_bytes)
+            if secs <= limit:
+                return audio_bytes
+            problems.append(f"{model}: {secs:.1f}s for {len(text)} chars (limit {limit:.1f}s)")
+    if problems and all("429" in p for p in problems):
+        raise QuotaExceeded("Gemini TTS daily quota used up on every model: " + " | ".join(problems))
+    raise AudioError("Gemini TTS gave no usable clip: " + " | ".join(problems))
+
+
+def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None) -> Path:
+    """Thai speech for `text` at `out` (WAV from Gemini, MP3 from Cloud TTS). Cached on disk.
+
+    Gemini gets the text alone: a style note in the prompt made it improvise extra lines.
+    """
     if out.exists() and out.stat().st_size > 0:
         return out
-    key = os.environ.get("GOOGLE_TTS_API_KEY", "")
-    if not key:
-        raise AudioError("GOOGLE_TTS_API_KEY is not set")
-    body = {
-        "input": {"text": text},
-        "voice": {"languageCode": voice[:5], "name": voice},
-        "audioConfig": {"audioEncoding": "MP3", "speakingRate": rate, "sampleRateHertz": 24000},
-    }
-    req = urllib.request.Request(TTS_URL, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "X-Goog-Api-Key": key})
-    try:
-        with (opener or urllib.request.urlopen)(req, timeout=120) as resp:
-            data = json.loads(resp.read())
-    except urllib.error.HTTPError as e:
-        detail = e.read()[:300].decode(errors="replace").replace(key, "***")
-        raise AudioError(f"Text-to-Speech HTTP {e.code}: {detail}") from None
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise AudioError(f"network error talking to Text-to-Speech ({type(e).__name__})") from None
-    if not data.get("audioContent"):
-        raise AudioError("Text-to-Speech returned no audio")
+    provider = tts_provider()
+    if provider is None:
+        raise AudioError("no TTS key: set GEMINI_TTS or GOOGLE_TTS_API_KEY")
+    voice = voice or default_voice()
+    if provider == "gemini":
+        audio_bytes = _gemini(text, voice, opener)
+    else:
+        key = os.environ["GOOGLE_TTS_API_KEY"]
+        body = {"input": {"text": text}, "voice": {"languageCode": voice[:5], "name": voice},
+                "audioConfig": {"audioEncoding": "MP3", "speakingRate": rate, "sampleRateHertz": 24000}}
+        data = _post_json(CLOUD_TTS_URL, body, key, "Text-to-Speech", opener)
+        if not data.get("audioContent"):
+            raise AudioError("Text-to-Speech returned no audio")
+        audio_bytes = base64.b64decode(data["audioContent"])
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(base64.b64decode(data["audioContent"]))
+    out.write_bytes(audio_bytes)
     return out
 
 
-def tts_cache_path(cache_dir: Path, text: str, voice: str, rate: float) -> Path:
-    digest = hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()[:20]
-    return cache_dir / f"{digest}.mp3"
+def tts_cache_path(cache_dir: Path, text: str, voice: str, rate: float = 1.0) -> Path:
+    provider = tts_provider() or "none"
+    digest = hashlib.sha256(f"{provider}|{voice}|{rate}|{text}".encode()).hexdigest()[:20]
+    return cache_dir / f"{digest}.{'wav' if provider == 'gemini' else 'mp3'}"
 
 
 def duration(path: Path) -> float:

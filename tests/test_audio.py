@@ -48,45 +48,140 @@ def test_music_is_quiet_and_full_length(genre):
     assert 0 < abs(m).max() < 2
 
 
-def test_tts_cache_path_depends_on_text_voice_rate(tmp_path):
-    a = audio.tts_cache_path(tmp_path, "สวัสดี", "th-TH-Neural2-C", 1.0)
-    assert a == audio.tts_cache_path(tmp_path, "สวัสดี", "th-TH-Neural2-C", 1.0)
-    assert a != audio.tts_cache_path(tmp_path, "สวัสดี", "th-TH-Standard-A", 1.0)
-    assert a != audio.tts_cache_path(tmp_path, "สวัสดีครับ", "th-TH-Neural2-C", 1.0)
+@pytest.fixture
+def no_keys(monkeypatch):
+    for k in ("GEMINI_TTS", "GEMINI_API_KEY", "GOOGLE_TTS_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(audio, "RETRY_DELAYS", (0, 0))
 
 
-def test_synthesize_sends_thai_request_and_caches(tmp_path, monkeypatch):
+def test_provider_choice(no_keys, monkeypatch):
+    assert audio.tts_provider() is None and not audio.tts_configured()
+    monkeypatch.setenv("GOOGLE_TTS_API_KEY", "c")
+    assert audio.tts_provider() == "cloud" and audio.default_voice().startswith("th-TH")
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    assert audio.tts_provider() == "gemini" and audio.default_voice() == "Kore"
+
+
+def test_tts_cache_path_depends_on_text_and_voice(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    a = audio.tts_cache_path(tmp_path, "สวัสดี", "Kore")
+    assert a.suffix == ".wav" and a == audio.tts_cache_path(tmp_path, "สวัสดี", "Kore")
+    assert a != audio.tts_cache_path(tmp_path, "สวัสดี", "Puck")
+    assert a != audio.tts_cache_path(tmp_path, "สวัสดีครับ", "Kore")
+
+
+def gemini_reply(audio_bytes: bytes, mime="audio/wav"):
+    return json.dumps({"candidates": [{"content": {"parts": [{"inlineData": {
+        "mimeType": mime, "data": base64.b64encode(audio_bytes).decode()}}]}}]}).encode()
+
+
+def silence(seconds: float) -> bytes:
+    return audio._pcm_to_wav(b"\x00\x00" * int(24000 * seconds))
+
+
+def http_error(req, code):
+    return urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO(b"{}"))
+
+
+def test_gemini_sends_text_only_and_caches(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    sent = []
+
+    def opener(req, timeout=None):
+        sent.append((req.full_url, req.get_header("X-goog-api-key"), json.loads(req.data)))
+        return FakeResponse(gemini_reply(silence(1.0)))
+
+    out = tmp_path / "a.wav"
+    audio.synthesize("ฉันชื่อมายา", out, "Kore", opener=opener)
+    audio.synthesize("ฉันชื่อมายา", out, "Kore", opener=opener)
+    assert len(sent) == 1 and audio.duration(out) == pytest.approx(1.0, abs=0.05)
+    url, key, body = sent[0]
+    assert audio.GEMINI_MODELS[0] in url and key == "G"
+    assert body["contents"][0]["parts"][0]["text"] == "ฉันชื่อมายา"
+    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Kore"
+
+
+def test_gemini_raw_pcm_is_wrapped(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    out = tmp_path / "a.wav"
+    audio.synthesize("ข้อความ", out, opener=lambda req, timeout=None: FakeResponse(
+        gemini_reply(b"\x01\x00" * 24000, "audio/L16;codec=pcm;rate=24000")))
+    assert out.read_bytes()[:4] == b"RIFF" and abs(audio.duration(out) - 1.0) < 0.05
+
+
+def test_gemini_retries_busy_server(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    calls = []
+
+    def opener(req, timeout=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise http_error(req, 503)
+        return FakeResponse(gemini_reply(silence(0.5)))
+    audio.synthesize("x", tmp_path / "a.wav", opener=opener)
+    assert len(calls) == 3
+
+
+def test_gemini_falls_back_to_next_model_on_quota(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1", "m2"])
+    urls = []
+
+    def opener(req, timeout=None):
+        urls.append(req.full_url)
+        if "/m1:" in req.full_url:
+            raise http_error(req, 429)
+        return FakeResponse(gemini_reply(silence(0.5)))
+    audio.synthesize("x", tmp_path / "a.wav", opener=opener)
+    assert [u.split("/models/")[1].split(":")[0] for u in urls] == ["m1", "m2"]
+
+
+def test_gemini_rejects_improvised_long_clip(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
+    text = "ก" * 40  # limit = 40/10*1.5+1.5 = 7.5 s
+    replies = [silence(25), silence(4)]
+    audio.synthesize(text, tmp_path / "a.wav", opener=lambda req, timeout=None: FakeResponse(gemini_reply(replies.pop(0))))
+    assert audio.duration(tmp_path / "a.wav") == pytest.approx(4, abs=0.05)
+    with pytest.raises(audio.AudioError, match="no usable clip"):
+        audio.synthesize(text, tmp_path / "b.wav", opener=lambda req, timeout=None: FakeResponse(gemini_reply(silence(25))))
+
+
+def test_gemini_all_quotas_used(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1", "m2"])
+
+    def opener(req, timeout=None):
+        raise http_error(req, 429)
+    with pytest.raises(audio.QuotaExceeded, match="every model"):
+        audio.synthesize("x", tmp_path / "a.wav", opener=opener)
+
+
+def test_cloud_request(no_keys, monkeypatch, tmp_path):
     monkeypatch.setenv("GOOGLE_TTS_API_KEY", "K")
     sent = []
 
     def opener(req, timeout=None):
-        sent.append((req.get_header("X-goog-api-key"), json.loads(req.data)))
+        sent.append(json.loads(req.data))
         return FakeResponse(json.dumps({"audioContent": base64.b64encode(b"mp3data").decode()}).encode())
-
-    out = tmp_path / "a.mp3"
-    audio.synthesize("ฉันชื่อมายา", out, "th-TH-Neural2-C", opener=opener)
-    audio.synthesize("ฉันชื่อมายา", out, "th-TH-Neural2-C", opener=opener)  # cached: no second call
-    assert out.read_bytes() == b"mp3data" and len(sent) == 1
-    key, body = sent[0]
-    assert key == "K" and body["voice"] == {"languageCode": "th-TH", "name": "th-TH-Neural2-C"}
-    assert body["input"]["text"] == "ฉันชื่อมายา"
+    audio.synthesize("ฉันชื่อมายา", tmp_path / "a.mp3", "th-TH-Neural2-C", opener=opener)
+    assert sent[0]["voice"] == {"languageCode": "th-TH", "name": "th-TH-Neural2-C"}
 
 
-def test_synthesize_error_hides_key(tmp_path, monkeypatch):
-    monkeypatch.setenv("GOOGLE_TTS_API_KEY", "SECRET")
+def test_error_hides_key(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "SECRET")
 
     def opener(req, timeout=None):
         raise urllib.error.HTTPError(req.full_url, 403, "x", {}, io.BytesIO(b'{"error": "bad key SECRET"}'))
     with pytest.raises(audio.AudioError) as e:
-        audio.synthesize("x", tmp_path / "a.mp3", opener=opener)
+        audio.synthesize("x", tmp_path / "a.wav", opener=opener)
     assert "SECRET" not in str(e.value) and "403" in str(e.value)
 
 
-def test_synthesize_requires_key(tmp_path, monkeypatch):
-    monkeypatch.delenv("GOOGLE_TTS_API_KEY", raising=False)
-    assert not audio.tts_configured()
-    with pytest.raises(audio.AudioError, match="not set"):
-        audio.synthesize("x", tmp_path / "a.mp3")
+def test_synthesize_requires_a_key(no_keys, tmp_path):
+    with pytest.raises(audio.AudioError, match="no TTS key"):
+        audio.synthesize("x", tmp_path / "a.wav")
 
 
 def test_soundtrack_places_voice_and_ducks_music(tmp_path):

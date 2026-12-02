@@ -78,12 +78,16 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 - Show the moment the narration describes; vary framing (wide, close-up, detail) between scenes.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
-end card listing the choices, a Thai voice-over (Google Cloud Text-to-Speech, when
-`GOOGLE_TTS_API_KEY` is set; scenes stretch to fit the voice) and a quiet original score per
-genre that ducks under the voice (`audio.py`). Without the key the video has captions and music
-only. A series can pick its narrator with an optional `"voice"` in `series.json` (a Google
-`th-TH-*` voice name; default `th-TH-Neural2-C`, female). Write narration to be spoken aloud:
-short sentences, no symbols or abbreviations the voice would read oddly.
+end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
+under the voice (`audio.py`). Voice comes from Gemini TTS when `GEMINI_TTS` is set (models in
+`GEMINI_TTS_MODELS`, tried in order; the free tier allows 10 requests a day per model, about one
+episode a day), or Google Cloud TTS when `GOOGLE_TTS_API_KEY` is set; scenes stretch to fit the
+voice. Clips that run far longer than their text (the model improvised) are discarded and redone.
+If no voice can be made the render fails and the episode stays `approved` for the next run;
+with no key at all the video has captions and music only. A series can pick its narrator with an
+optional `"voice"` in `series.json` (a Gemini prebuilt voice name such as `Kore`, the default).
+Gemini gets the narration text alone: adding a style note made it improvise. Write narration to
+be spoken aloud: short sentences, no symbols or abbreviations the voice would read oddly.
 After rendering, look at a contact sheet before uploading:
 `ffmpeg -i media/SLUG-epNN.mp4 -vf "fps=1/8,scale=270:480,tile=10x1" -frames:v 1 /tmp/sheet.png`
 and fix any scene that is unreadable, empty or off-model.

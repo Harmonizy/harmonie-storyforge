@@ -46,7 +46,7 @@ tests/                        python -m pytest -q
 ## ตั้งค่า
 
 ต้องการ Python 3.10+, ffmpeg, Node + Playwright (มีในเครื่อง cloud อยู่แล้ว), `pip install -r requirements.txt`
-และตัวแปรใน environment (ดู `.env.example`): `WINDSOR_API_KEY` และ `GOOGLE_TTS_API_KEY` สำหรับเสียงพากย์
+และตัวแปรใน environment (ดู `.env.example`): `WINDSOR_API_KEY` และ `GEMINI_TTS` (Gemini API key จาก Google AI Studio) สำหรับเสียงพากย์
 (ไม่มีก็ได้ คลิปจะมีแค่ซับ + BGM)
 และต้องเลือกช่อง YouTube ใน Windsor.ai ก่อน: https://onboard.windsor.ai?datasource=youtube
 

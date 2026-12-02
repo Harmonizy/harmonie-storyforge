@@ -512,14 +512,15 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
     import audio
 
     series = load_series(slug)
-    voice = series.get("voice") or audio.DEFAULT_VOICE
+    voice = series.get("voice") or audio.default_voice()
     planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
     clips: list[Path | None] = [None] * len(planned)
     if audio.tts_configured():
         cache = MEDIA_DIR / "tts"
         try:
             for i, s in enumerate(manifest["scenes"]):
-                clips[i] = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice, 1.0), voice)
+                path = audio.tts_cache_path(cache, s["narration"], voice)
+                clips[i] = audio.synthesize(s["narration"], path, voice)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None
     lengths = [audio.duration(c) if c else None for c in clips]
