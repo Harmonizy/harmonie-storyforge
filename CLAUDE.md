@@ -40,9 +40,8 @@ python storyforge.py sync            # Windsor.ai -> stats + comment votes into 
 python storyforge.py close-votes     # close ended voting windows, record winners
 python storyforge.py validate        # must pass before every commit
 python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
-python storyforge.py stage-video SLUG N    # push the MP4 to the `videos` branch, print its public URL
-python storyforge.py upload-info SLUG N    # upload_video parameters incl. the next free release slot
-python storyforge.py publish SLUG N VIDEO_ID --at PUBLISH_AT   # after the upload
+python storyforge.py upload SLUG N   # render if needed, upload to YouTube via Windsor.ai, mark published
+python storyforge.py upload-info SLUG N    # preview the upload parameters (title, release slot, ...)
 python -m pytest -q
 ```
 
@@ -118,8 +117,9 @@ Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD
 
 ## Windsor.ai plugin
 
-The Windsor.ai MCP plugin (`mcp__Windsor_ai__*`) may be connected. Use it for ad-hoc questions
-about the channel; vote counting and the stats stored in episode files still go through
+`storyforge.py` calls the Windsor.ai Connectors API directly with `WINDSOR_API_KEY`, for reads and
+for `upload_video`, so the daily run does not need the plugin. The Windsor.ai MCP plugin
+(`mcp__Windsor_ai__*`) may also be connected. Use it for ad-hoc questions about the channel; vote counting and the stats stored in episode files still go through
 `storyforge.py sync` so they stay reproducible. The connected YouTube account id is `144419`.
 The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
 
@@ -129,12 +129,10 @@ The channel owner asked for a fully automatic daily upload. For one approved epi
 release slot (oldest approved first):
 
 1. `python storyforge.py render SLUG N`, then check the contact sheet.
-2. `python storyforge.py stage-video SLUG N` → public URL.
-3. `python storyforge.py upload-info SLUG N` → parameters; set `video_url` to the URL.
-4. Windsor.ai plugin: `execute_action` connector `youtube`, action `upload_video`, account
-   `144419`, with those parameters unchanged (private + `publish_at`, so YouTube releases it
-   at the slot).
-5. `python storyforge.py publish SLUG N VIDEO_ID --at PUBLISH_AT` with the returned video id.
+2. `python storyforge.py upload SLUG N` — stages the MP4 on the `videos` branch, calls Windsor.ai's
+   `upload_video` through the Connectors REST API with `WINDSOR_API_KEY` (no MCP plugin needed),
+   uploads as private with `publish_at` so YouTube releases it at the slot, and marks the
+   episode published with the returned video id. `upload-info SLUG N` previews the parameters.
 
 If any step fails, stop uploading for the day, leave the episode `approved`, and report why.
 Every other YouTube write action (`update_video_details`, `reply_to_comment`,

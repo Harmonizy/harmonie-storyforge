@@ -317,3 +317,48 @@ def test_sync_skips_episodes_not_yet_released(data):
     future = (sf.now() + timedelta(hours=3)).isoformat()
     write_ep(data, "the-13th-door", make_episode(status="published", quality=GOOD_REVIEW, youtube_video_id="v", published_at=future))
     assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor"))[0].startswith("sync: no episodes")
+
+
+def test_upload_end_to_end(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"fake mp4")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    add_art(data, "the-13th-door", 1, 8)
+    sent = {}
+
+    def opener(req, timeout=None):
+        sent["method"], sent["url"], sent["body"] = req.get_method(), req.full_url, json.loads(req.data)
+        return FakeResponse(json.dumps({"result": "Uploaded", "data": {"video_id": "abcdefghijk"}}).encode())
+
+    msg = sf.upload("the-13th-door", 1, opener=opener, push=False)
+    assert sent["method"] == "POST" and "/youtube/actions?" in sent["url"]
+    assert sent["body"]["action"] == "upload_video" and sent["body"]["account"] == sf.YOUTUBE_ACCOUNT
+    assert sent["body"]["params"]["video_url"].startswith("https://raw.githubusercontent.com/owner/repo/")
+    ep = sf.read_json(data / "the-13th-door" / "ep01.json")
+    assert ep["status"] == "published" and ep["youtube_video_id"] == "abcdefghijk"
+    assert ep["published_at"] == sent["body"]["params"]["publish_at"]
+    assert "watch?v=abcdefghijk" in msg
+
+
+def test_upload_without_video_id_keeps_episode_approved(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    with pytest.raises(sf.StoryForgeError, match="no video id"):
+        sf.upload("the-13th-door", 1, opener=lambda req, timeout=None: FakeResponse(b'{"result": "?"}'), push=False)
+    assert sf.read_json(data / "the-13th-door" / "ep01.json")["status"] == "approved"
+
+
+@pytest.mark.parametrize("result,expected", [
+    ({"data": {"video_id": "b5LDvwYFfeY"}}, "b5LDvwYFfeY"),
+    ({"result": "Uploaded. URL: https://www.youtube.com/watch?v=b5LDvwYFfeY."}, "b5LDvwYFfeY"),
+    ({"result": "nothing"}, None),
+])
+def test_find_video_id(result, expected):
+    assert sf._find_key(result, "video_id") == expected

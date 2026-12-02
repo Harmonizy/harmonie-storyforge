@@ -249,22 +249,21 @@ VIDEO_FIELDS = ["date", "video", "views", "estimated_minutes_watched", "average_
 COMMENT_FIELDS = ["comment_id", "comment_video_id", "comment_text", "comment_author", "comment_published_at"]
 
 
-def windsor_query(fields: list[str], *, date_from=None, date_to=None, date_preset=None, opener=None) -> list[dict]:
-    """GET a Windsor.ai YouTube query. The key travels in the URL, so never print the URL."""
+YOUTUBE_ACCOUNT = os.environ.get("WINDSOR_YOUTUBE_ACCOUNT", "144419")  # Windsor.ai account id of the channel
+
+
+def _windsor(path: str, params: dict, body: dict | None = None, opener=None):
+    """Call the Windsor.ai Connectors API. The key travels in the URL, so never print the URL."""
     key = os.environ.get("WINDSOR_API_KEY", "")
     if not key:
         raise StoryForgeError("WINDSOR_API_KEY is not set")
-    params = {"api_key": key, "fields": ",".join(fields)}
-    if date_preset:
-        params["date_preset"] = date_preset
-    if date_from:
-        params["date_from"] = str(date_from)
-    if date_to:
-        params["date_to"] = str(date_to)
-    if os.environ.get("WINDSOR_YOUTUBE_ACCOUNT"):
-        params["select_accounts"] = os.environ["WINDSOR_YOUTUBE_ACCOUNT"]
-    req = urllib.request.Request(f"{WINDSOR_URL}/youtube?{urllib.parse.urlencode(params)}",
-                                 headers={"User-Agent": "storyforge"})
+    url = f"{WINDSOR_URL}/{path}?{urllib.parse.urlencode({'api_key': key, **params})}"
+    headers = {"User-Agent": "storyforge"}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
         with (opener or urllib.request.urlopen)(req, timeout=WINDSOR_TIMEOUT) as resp:
             status, raw = resp.status, resp.read()
@@ -273,14 +272,48 @@ def windsor_query(fields: list[str], *, date_from=None, date_to=None, date_prese
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise StoryForgeError(f"network error talking to Windsor.ai ({type(e).__name__})") from None
     try:
-        body = json.loads(raw)
+        parsed = json.loads(raw)
     except ValueError:
         raise StoryForgeError(f"Windsor.ai returned HTTP {status} with a non-JSON body") from None
-    if status != 200 or (isinstance(body, dict) and body.get("error")):
-        err = body.get("error") if isinstance(body, dict) else None
-        msg = str((err.get("message") if isinstance(err, dict) else err) or "unknown error")
-        raise StoryForgeError(f"Windsor.ai HTTP {status}: {msg.replace(key, '***')}")
+    if status != 200 or (isinstance(parsed, dict) and parsed.get("error")):
+        err = parsed.get("error") or parsed.get("detail") if isinstance(parsed, dict) else None
+        msg = err.get("message") if isinstance(err, dict) else err
+        raise StoryForgeError(f"Windsor.ai HTTP {status}: {str(msg or 'unknown error').replace(key, '***')}")
+    return parsed
+
+
+def windsor_query(fields: list[str], *, date_from=None, date_to=None, date_preset=None, opener=None) -> list[dict]:
+    """GET a Windsor.ai YouTube query."""
+    params = {"fields": ",".join(fields), "select_accounts": YOUTUBE_ACCOUNT}
+    if date_preset:
+        params["date_preset"] = date_preset
+    if date_from:
+        params["date_from"] = str(date_from)
+    if date_to:
+        params["date_to"] = str(date_to)
+    body = _windsor("youtube", params, opener=opener)
     return body.get("data", []) if isinstance(body, dict) else body
+
+
+def windsor_action(action: str, params: dict, opener=None):
+    """Run a Windsor.ai YouTube write action (upload_video, reply_to_comment, ...) on the channel."""
+    return _windsor("youtube/actions", {}, {"account": YOUTUBE_ACCOUNT, "action": action, "params": params}, opener=opener)
+
+
+def _find_key(obj, key):
+    if isinstance(obj, dict):
+        if obj.get(key):
+            return obj[key]
+        obj = list(obj.values())
+    if isinstance(obj, list):
+        for v in obj:
+            found = _find_key(v, key)
+            if found:
+                return found
+    if isinstance(obj, str) and key == "video_id":
+        m = re.search(r"watch\?v=([\w-]{11})", obj)
+        return m.group(1) if m else None
+    return None
 
 
 def _num(v) -> float:
@@ -569,6 +602,20 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
     }
 
 
+def upload(slug: str, number: int, opener=None, push=True) -> str:
+    """Render (if needed), stage, upload via Windsor.ai and mark the episode published."""
+    if not video_path(slug, number).exists():
+        render(slug, number)
+    params = upload_info(slug, number)
+    params["video_url"] = stage_video(slug, number, push=push)
+    result = windsor_action("upload_video", params, opener=opener)
+    video_id = _find_key(result, "video_id")
+    if not video_id:
+        raise StoryForgeError(f"upload_video returned no video id: {str(result)[:300]}")
+    publish(slug, number, video_id, params["publish_at"])
+    return f"{slug} ep{number:02d} uploaded: https://www.youtube.com/watch?v={video_id} (public at {params['publish_at']})"
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None) -> int:
@@ -590,10 +637,14 @@ def main(argv=None) -> int:
     pub.add_argument("--at", help="publish time, ISO 8601 (default: now)")
     for name, help_ in (("render", "render an episode to media/<slug>-epNN.mp4"),
                         ("stage-video", "push the rendered MP4 to the videos branch and print its public URL"),
-                        ("upload-info", "JSON parameters for Windsor.ai's youtube upload_video action")):
+                        ("upload-info", "JSON parameters for Windsor.ai's youtube upload_video action"),
+                        ("upload", "render if needed, stage, upload to YouTube via Windsor.ai and mark published")):
         c = sub.add_parser(name, help=help_)
         c.add_argument("slug")
         c.add_argument("number", type=int)
+    act = sub.add_parser("action", help="run a Windsor.ai YouTube write action, e.g. reply_to_comment")
+    act.add_argument("name")
+    act.add_argument("params", help="JSON object matching the action's schema")
     args = p.parse_args(argv)
 
     try:
@@ -632,6 +683,10 @@ def main(argv=None) -> int:
             print(stage_video(args.slug, args.number))
         elif args.cmd == "upload-info":
             print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
+        elif args.cmd == "upload":
+            print(upload(args.slug, args.number))
+        elif args.cmd == "action":
+            print(json.dumps(windsor_action(args.name, json.loads(args.params)), ensure_ascii=False, indent=2))
     except StoryForgeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

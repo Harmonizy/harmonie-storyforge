@@ -26,10 +26,10 @@
 6. validate + pytest → commit + push
 ```
 
-ขั้นที่คนต้องทำ: render วิดีโอจาก `storyforge.py manifest SLUG N` แล้วอัปโหลด YouTube
-จากนั้น `python storyforge.py publish SLUG N VIDEO_ID` เพื่อเริ่มนับโหวต
+7. วาดภาพแต่ละฉาก (SVG) → `storyforge.py render` ทำ MP4 → `storyforge.py upload` อัปโหลดผ่าน
+   Windsor.ai (REST API ด้วย `WINDSOR_API_KEY`) ตั้งเวลาเผยแพร่ 18:00 น. เวลาไทย แล้วเริ่มนับโหวต
 
-ตั้งให้รันเองทุกวันได้ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`
+รันเองทุกวัน 11:17 น. (เวลาไทย) ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`
 
 ## ไฟล์
 
