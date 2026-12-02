@@ -126,14 +126,20 @@ async function main() {
     const silent = join(work, "silent.mp4");
     ff(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
 
-    const [a, b, trem] = AMBIENT[m.genre] || AMBIENT.MYSTERY;
-    const d = total.toFixed(2);
-    ff(["-i", silent, "-f", "lavfi", "-i", `${a}:d=${d}`, "-f", "lavfi", "-i", `${b}:d=${d}`,
-      "-f", "lavfi", "-i", `anoisesrc=c=brown:a=0.05:d=${d}`, "-filter_complex",
-      `[1][2][3]amix=inputs=3:normalize=0,lowpass=f=900,tremolo=f=${trem}:d=0.4,volume=0.35,` +
-      `afade=in:st=0:d=1.5,afade=out:st=${(total - 2).toFixed(2)}:d=2[aud]`,
-      "-map", "0:v", "-map", "[aud]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
-      "-movflags", "+faststart", resolve(output)]);
+    if (m.audio && existsSync(m.audio)) {
+      // voice-over + music mixed by storyforge.py (audio.py)
+      ff(["-i", silent, "-i", m.audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-t", total.toFixed(2), "-movflags", "+faststart", resolve(output)]);
+    } else {
+      const [a, b, trem] = AMBIENT[m.genre] || AMBIENT.MYSTERY;
+      const d = total.toFixed(2);
+      ff(["-i", silent, "-f", "lavfi", "-i", `${a}:d=${d}`, "-f", "lavfi", "-i", `${b}:d=${d}`,
+        "-f", "lavfi", "-i", `anoisesrc=c=brown:a=0.05:d=${d}`, "-filter_complex",
+        `[1][2][3]amix=inputs=3:normalize=0,lowpass=f=900,tremolo=f=${trem}:d=0.4,volume=0.35,` +
+        `afade=in:st=0:d=1.5,afade=out:st=${(total - 2).toFixed(2)}:d=2[aud]`,
+        "-map", "0:v", "-map", "[aud]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
+        "-movflags", "+faststart", resolve(output)]);
+    }
     console.log(`rendered ${output} (${total.toFixed(1)}s)`);
   } finally {
     rmSync(work, { recursive: true, force: true });

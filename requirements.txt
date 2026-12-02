@@ -1,3 +1,4 @@
-# storyforge.py uses only the Python standard library (3.10+).
-# This file is only for running the tests.
+# storyforge.py uses the standard library; audio.py needs numpy for the music.
+# Install with: pip install -r requirements.txt
 pytest==8.4.1
+numpy==2.5.3

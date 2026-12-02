@@ -501,18 +501,59 @@ def video_path(slug: str, number: int) -> Path:
     return MEDIA_DIR / f"{slug}-ep{number:02d}.mp4"
 
 
+END_CARD_SECONDS = 5
+
+
+def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
+    """Add voice-over (if GOOGLE_TTS_API_KEY is set) and music to a manifest.
+
+    Scenes are stretched so each voice clip fits; the mixed track's path goes in "audio".
+    """
+    import audio
+
+    series = load_series(slug)
+    voice = series.get("voice") or audio.DEFAULT_VOICE
+    planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
+    clips: list[Path | None] = [None] * len(planned)
+    if audio.tts_configured():
+        cache = MEDIA_DIR / "tts"
+        try:
+            for i, s in enumerate(manifest["scenes"]):
+                clips[i] = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice, 1.0), voice)
+        except audio.AudioError as e:
+            raise StoryForgeError(f"voice-over failed: {e}") from None
+    lengths = [audio.duration(c) if c else None for c in clips]
+    seconds = audio.fit_scenes(planned, lengths)
+    start = 0
+    for s, sec in zip(manifest["scenes"], seconds):
+        s["duration_frames"] = round(sec * manifest["fps"])
+        s["start_frame"] = start
+        start += s["duration_frames"]
+    manifest["duration_frames"] = start + END_CARD_SECONDS * manifest["fps"]
+    try:
+        track = audio.build_soundtrack(manifest["scenes"], [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]],
+                                       END_CARD_SECONDS, manifest["genre"], work, clips)
+    except audio.AudioError as e:
+        raise StoryForgeError(f"soundtrack failed: {e}") from None
+    manifest["audio"] = str(track)
+    manifest["voice"] = voice if any(clips) else None
+    return manifest
+
+
 def render(slug: str, number: int) -> Path:
-    """Render the episode to media/<slug>-epNN.mp4 with render/render.mjs (Node + Playwright + ffmpeg)."""
+    """Render the episode to media/<slug>-epNN.mp4: voice + music, then render/render.mjs."""
     ep = load_episode(slug, number)
     missing = missing_art(slug, ep)
     if missing:
         raise StoryForgeError(f"{slug} ep{number:02d} is missing art: {', '.join(missing)}")
     MEDIA_DIR.mkdir(exist_ok=True)
-    manifest = MEDIA_DIR / f"{slug}-ep{number:02d}.manifest.json"
-    write_json(manifest, build_manifest(slug, number))
     out = video_path(slug, number)
-    result = subprocess.run(["node", str(ROOT / "render" / "render.mjs"), str(manifest), str(art_dir(slug, number)), str(out)],
-                            capture_output=True, text=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        m = prepare_audio(slug, number, build_manifest(slug, number), Path(tmp))
+        manifest = MEDIA_DIR / f"{slug}-ep{number:02d}.manifest.json"
+        write_json(manifest, m)
+        result = subprocess.run(["node", str(ROOT / "render" / "render.mjs"), str(manifest), str(art_dir(slug, number)), str(out)],
+                                capture_output=True, text=True)
     if result.returncode != 0:
         raise StoryForgeError(f"render failed: {(result.stderr or result.stdout).strip()[-800:]}")
     return out

@@ -12,7 +12,8 @@ or edit stats by hand — run the script.
 
 - `series/<slug>/series.json` — `title`, `genre`, `status` (`active` | `paused` | `completed`),
   `logline`, `bible` (`rules`, `tone`, `visual_style`, `learnings`), `characters`
-  (`name`, `personality`, `appearance`, `alive`), `decisions` (written by `close-votes`).
+  (`name`, `personality`, `appearance`, `alive`), `decisions` (written by `close-votes`),
+  optional `voice` (narrator).
 - `series/<slug>/epNN.json` — one episode. Status goes `draft` → `approved` → `published` → `closed`.
 
 ```json
@@ -76,8 +77,13 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   redrawing it.
 - Show the moment the narration describes; vary framing (wide, close-up, detail) between scenes.
 
-`render` turns the art plus the Thai narration (as captions) into a vertical MP4 with a slow
-zoom, an end card listing the choices and an ambient track. There is no voice-over yet.
+`render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
+end card listing the choices, a Thai voice-over (Google Cloud Text-to-Speech, when
+`GOOGLE_TTS_API_KEY` is set; scenes stretch to fit the voice) and a quiet original score per
+genre that ducks under the voice (`audio.py`). Without the key the video has captions and music
+only. A series can pick its narrator with an optional `"voice"` in `series.json` (a Google
+`th-TH-*` voice name; default `th-TH-Neural2-C`, female). Write narration to be spoken aloud:
+short sentences, no symbols or abbreviations the voice would read oddly.
 After rendering, look at a contact sheet before uploading:
 `ffmpeg -i media/SLUG-epNN.mp4 -vf "fps=1/8,scale=270:480,tile=10x1" -frames:v 1 /tmp/sheet.png`
 and fix any scene that is unreadable, empty or off-model.
