@@ -33,6 +33,9 @@ VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "48"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
 MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "3"))
+WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
+# Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
+SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
 
 SERIES_STATUSES = {"active", "paused", "completed"}
 EPISODE_STATUSES = ["draft", "approved", "published", "closed"]
@@ -256,7 +259,7 @@ def windsor_query(fields: list[str], *, date_from=None, date_to=None, date_prese
     req = urllib.request.Request(f"{WINDSOR_URL}/youtube?{urllib.parse.urlencode(params)}",
                                  headers={"User-Agent": "storyforge"})
     try:
-        with (opener or urllib.request.urlopen)(req, timeout=120) as resp:
+        with (opener or urllib.request.urlopen)(req, timeout=WINDSOR_TIMEOUT) as resp:
             status, raw = resp.status, resp.read()
     except urllib.error.HTTPError as e:
         status, raw = e.code, e.read()
@@ -282,13 +285,16 @@ def _num(v) -> float:
 
 def sync(opener=None) -> list[str]:
     """Pull stats and comment votes for every published episode into its JSON file."""
+    since = now() - timedelta(days=SYNC_DAYS)
     tracked = {}
     for slug in all_slugs():
         for ep in load_episodes(slug):
-            if ep.get("status") in ("published", "closed") and ep.get("youtube_video_id"):
+            published = parse_ts(ep.get("published_at"))
+            if (ep.get("status") in ("published", "closed") and ep.get("youtube_video_id")
+                    and published and published >= since):
                 tracked[ep["youtube_video_id"]] = (slug, ep)
     if not tracked:
-        return ["sync: no published episodes yet"]
+        return [f"sync: no episodes published in the last {SYNC_DAYS} days"]
     date_from = min(parse_ts(ep["published_at"]) for _, ep in tracked.values()).date()
     date_to = now().date()
 

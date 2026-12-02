@@ -96,6 +96,15 @@ per run: an original premise in the `series.json` format, not a variation of an 
 
 Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
 
+## Windsor.ai plugin
+
+The Windsor.ai MCP plugin (`mcp__Windsor_ai__*`) may be connected. Use it for ad-hoc questions
+about the channel; vote counting and the stats stored in episode files still go through
+`storyforge.py sync` so they stay reproducible. The plugin's YouTube write actions
+(`upload_video`, `update_video_details`, `reply_to_comment`, `moderate_comment`,
+`delete_comment`) change the real channel: run one only after the human confirms that exact
+action. The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
+
 ## Guardrails
 
 - At most 3 new episodes per day across the channel.

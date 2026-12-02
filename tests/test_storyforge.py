@@ -240,4 +240,10 @@ def test_sync_stores_stats_and_votes(data, monkeypatch):
 
 
 def test_sync_without_published_episodes_makes_no_request(data):
-    assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor")) == ["sync: no published episodes yet"]
+    assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor")) == [f"sync: no episodes published in the last {sf.SYNC_DAYS} days"]
+
+
+def test_sync_skips_old_episodes(data):
+    old = (sf.now() - timedelta(days=sf.SYNC_DAYS + 1)).isoformat()
+    write_ep(data, "the-13th-door", make_episode(status="closed", quality=GOOD_REVIEW, youtube_video_id="v", published_at=old))
+    assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor"))[0].startswith("sync: no episodes")
