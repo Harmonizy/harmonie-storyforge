@@ -12,7 +12,8 @@ Run the StoryForge daily routine, following CLAUDE.md:
    write it as a draft, run the quality gate (a fresh subagent if you can), and for approved
    episodes draw the scene art.
 5. Upload: if an approved episode is waiting, follow "Uploading" in CLAUDE.md for one episode
-   per free release slot.
+   per free release slot. Then do the day's comment replies and moderation (the last paragraph
+   of "Uploading" in CLAUDE.md) and log them in today's showrunner note.
 6. `python storyforge.py validate` and `python -m pytest -q`; fix anything that fails.
 7. Commit with a message listing what changed, and push to the branch you started on.
 8. Report in Thai: Windsor result, decisions, episodes written with their scores, what was
