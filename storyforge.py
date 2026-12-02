@@ -17,7 +17,10 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -186,9 +189,13 @@ def validate_all() -> dict[str, list[str]]:
         for p in sorted((SERIES_DIR / slug).glob("ep[0-9]*.json")):
             m = re.fullmatch(r"ep(\d+)\.json", p.name)
             try:
-                errs = validate_episode(read_json(p), int(m.group(1)) if m else None)
+                ep = read_json(p)
             except json.JSONDecodeError as e:
-                errs = [f"invalid JSON: {e}"]
+                problems[f"{slug}/{p.name}"] = [f"invalid JSON: {e}"]
+                continue
+            errs = validate_episode(ep, int(m.group(1)) if m else None)
+            if ep.get("status") in ("approved", "published", "closed"):
+                errs += [f"missing art series/{slug}/art/ep{ep.get('number', 0):02d}/{a}" for a in missing_art(slug, ep)]
             if errs:
                 problems[f"{slug}/{p.name}"] = errs
     return problems
@@ -291,7 +298,7 @@ def sync(opener=None) -> list[str]:
         for ep in load_episodes(slug):
             published = parse_ts(ep.get("published_at"))
             if (ep.get("status") in ("published", "closed") and ep.get("youtube_video_id")
-                    and published and published >= since):
+                    and published and since <= published <= now()):
                 tracked[ep["youtube_video_id"]] = (slug, ep)
     if not tracked:
         return [f"sync: no episodes published in the last {SYNC_DAYS} days"]
@@ -380,7 +387,7 @@ def next_action(slug: str) -> str:
     if last["status"] == "draft":
         return f"quality-review ep{n:02d}" if not last.get("quality") else f"fix ep{n:02d} (failed quality review)"
     if last["status"] == "approved":
-        return f"publish ep{n:02d} (render + upload, then `storyforge.py publish {slug} {n} VIDEO_ID`)"
+        return f"upload ep{n:02d} (render, stage-video, upload_video, then publish)"
     if last["status"] == "published":
         return f"wait: voting on ep{n:02d} closes {voting_closes_at(last).isoformat(timespec='minutes')}"
     decision = next((d for d in reversed(series.get("decisions", [])) if d["episode"] == n), None)
@@ -419,7 +426,8 @@ def build_manifest(slug: str, number: int) -> dict:
                        "start_frame": start, "duration_frames": frames})
         start += frames
     return {
-        "series": series["title"], "series_slug": slug, "episode": number, "title": ep["title"],
+        "series": series["title"], "series_slug": slug, "genre": series["genre"],
+        "episode": number, "title": ep["title"],
         "width": WIDTH, "height": HEIGHT, "fps": FPS, "duration_frames": start + 5 * FPS,
         "scenes": scenes, "choices": ep["choices"],
         "characters": [{"name": c["name"], "appearance": c["appearance"]} for c in series["characters"]],
@@ -436,6 +444,129 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
               published_at=published_at or now().isoformat(timespec="seconds"))
     write_json(path, ep)
     return f"{slug} ep{number:02d} published as {video_id}; voting closes {voting_closes_at(ep).isoformat(timespec='minutes')}"
+
+
+# --------------------------------------------------------------------------- video + upload
+
+BANGKOK = timezone(timedelta(hours=7))
+# Daily public release times, Bangkok time (comma-separated HH:MM).
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "18:00").split(",") if s.strip()]
+VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
+MEDIA_DIR = ROOT / "media"
+
+
+def art_dir(slug: str, number: int) -> Path:
+    return SERIES_DIR / slug / "art" / f"ep{number:02d}"
+
+
+def missing_art(slug: str, ep: dict) -> list[str]:
+    d = art_dir(slug, ep["number"])
+    return [f"scene{i}.svg" for i in range(1, len(ep.get("scenes") or []) + 1) if not (d / f"scene{i}.svg").exists()]
+
+
+def video_path(slug: str, number: int) -> Path:
+    return MEDIA_DIR / f"{slug}-ep{number:02d}.mp4"
+
+
+def render(slug: str, number: int) -> Path:
+    """Render the episode to media/<slug>-epNN.mp4 with render/render.mjs (Node + Playwright + ffmpeg)."""
+    ep = load_episode(slug, number)
+    missing = missing_art(slug, ep)
+    if missing:
+        raise StoryForgeError(f"{slug} ep{number:02d} is missing art: {', '.join(missing)}")
+    MEDIA_DIR.mkdir(exist_ok=True)
+    manifest = MEDIA_DIR / f"{slug}-ep{number:02d}.manifest.json"
+    write_json(manifest, build_manifest(slug, number))
+    out = video_path(slug, number)
+    result = subprocess.run(["node", str(ROOT / "render" / "render.mjs"), str(manifest), str(art_dir(slug, number)), str(out)],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise StoryForgeError(f"render failed: {(result.stderr or result.stdout).strip()[-800:]}")
+    return out
+
+
+def _git(*args, cwd=None) -> str:
+    r = subprocess.run(["git", *args], cwd=cwd or ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise StoryForgeError(f"git {args[0]} failed: {r.stderr.strip()[-400:]}")
+    return r.stdout.strip()
+
+
+def github_repo() -> str:
+    """owner/name of the GitHub repository, from STORYFORGE_GITHUB_REPO or the origin remote."""
+    if os.environ.get("STORYFORGE_GITHUB_REPO"):
+        return os.environ["STORYFORGE_GITHUB_REPO"]
+    url = _git("remote", "get-url", "origin")
+    parts = re.sub(r"\.git$", "", url.rstrip("/")).replace(":", "/").split("/")
+    return f"{parts[-2]}/{parts[-1]}"
+
+
+def stage_video(slug: str, number: int, push=True) -> str:
+    """Publish the rendered MP4 at a public URL that Windsor.ai's upload_video can download.
+
+    The file goes to the VIDEOS_BRANCH branch as a single-commit branch that is replaced
+    every time, so old videos do not pile up in the repository. Needs a public repository.
+    """
+    src = video_path(slug, number)
+    if not src.exists():
+        raise StoryForgeError(f"no video media/{src.name}; run `storyforge.py render {slug} {number}` first")
+    if src.stat().st_size > 100 * 1024 * 1024:
+        raise StoryForgeError("video is over 100 MB, the Windsor.ai upload limit")
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copy2(src, Path(tmp) / src.name)
+        _git("init", "-q", cwd=tmp)
+        _git("-c", "user.name=StoryForge", "-c", "user.email=storyforge@users.noreply.github.com",
+             "commit", "-q", "--allow-empty", "-m", "placeholder", cwd=tmp)
+        _git("add", src.name, cwd=tmp)
+        _git("-c", "user.name=StoryForge", "-c", "user.email=storyforge@users.noreply.github.com",
+             "commit", "-q", "--amend", "-m", f"Video for {slug} ep{number:02d}", cwd=tmp)
+        sha = _git("rev-parse", "HEAD", cwd=tmp)
+        if push:
+            _git("push", "-q", "--force", _git("remote", "get-url", "origin"), f"HEAD:refs/heads/{VIDEOS_BRANCH}", cwd=tmp)
+    return f"https://raw.githubusercontent.com/{github_repo()}/{sha}/{src.name}"
+
+
+def next_upload_slot(at: datetime | None = None) -> datetime:
+    """The next UPLOAD_SLOTS time (Bangkok) at least an hour away that no episode already uses."""
+    at = (at or now()).astimezone(BANGKOK)
+    taken = {parse_ts(e.get("published_at")) for s in all_slugs() for e in load_episodes(s) if e.get("published_at")}
+    day = at.date()
+    for _ in range(30):
+        for hhmm in sorted(UPLOAD_SLOTS):
+            h, m = (int(x) for x in hhmm.split(":"))
+            slot = datetime(day.year, day.month, day.day, h, m, tzinfo=BANGKOK)
+            if slot >= at + timedelta(hours=1) and slot not in taken:
+                return slot
+        day += timedelta(days=1)
+    raise StoryForgeError("no free upload slot in the next 30 days")
+
+
+def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
+    """The parameters for Windsor.ai's youtube upload_video action, ready to pass as-is."""
+    series = load_series(slug)
+    ep = load_episode(slug, number)
+    if ep["status"] != "approved":
+        raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be uploaded")
+    choices = "\n".join(f"{c['label']} – {c['text']}" for c in ep["choices"])
+    title = f"{series['title']} EP.{number:02d} | {ep['title']}"
+    if len(title) > 90:
+        title = title[:89] + "…"
+    description = (
+        f"{series['logline']}\n\nคุณจะเลือกทางไหน?\n{choices}\n\n"
+        f"คอมเมนต์ A, B หรือ C ภายใน {VOTING_WINDOW_HOURS} ชั่วโมง — ทางที่ได้โหวตมากที่สุดคือตอนต่อไป\n\n"
+        "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts #เรื่องสั้น #เลือกเองได้"
+    )
+    genre_tags = {"HORROR": "สยองขวัญ", "MYSTERY": "ลึกลับ", "SCIFI": "ไซไฟ", "COMEDY": "ตลก", "FANTASY": "แฟนตาซี"}
+    return {
+        "video_url": None,  # fill in from `storyforge.py stage-video`
+        "title": title,
+        "description": description,
+        "tags": ["Shorts", "interactive story", series["title"], genre_tags.get(series["genre"], "")],
+        "category_id": "24",  # Entertainment
+        "made_for_kids": False,
+        "privacy_status": "private",  # YouTube makes it public at publish_at
+        "publish_at": next_upload_slot(at).isoformat(),
+    }
 
 
 # --------------------------------------------------------------------------- CLI
@@ -457,6 +588,12 @@ def main(argv=None) -> int:
     pub.add_argument("number", type=int)
     pub.add_argument("video_id")
     pub.add_argument("--at", help="publish time, ISO 8601 (default: now)")
+    for name, help_ in (("render", "render an episode to media/<slug>-epNN.mp4"),
+                        ("stage-video", "push the rendered MP4 to the videos branch and print its public URL"),
+                        ("upload-info", "JSON parameters for Windsor.ai's youtube upload_video action")):
+        c = sub.add_parser(name, help=help_)
+        c.add_argument("slug")
+        c.add_argument("number", type=int)
     args = p.parse_args(argv)
 
     try:
@@ -489,6 +626,12 @@ def main(argv=None) -> int:
             print(json.dumps(build_manifest(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "publish":
             print(publish(args.slug, args.number, args.video_id, args.at))
+        elif args.cmd == "render":
+            print(f"rendered {render(args.slug, args.number).relative_to(ROOT)}")
+        elif args.cmd == "stage-video":
+            print(stage_video(args.slug, args.number))
+        elif args.cmd == "upload-info":
+            print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
     except StoryForgeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

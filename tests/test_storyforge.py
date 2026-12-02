@@ -121,6 +121,13 @@ def test_published_needs_video_and_time():
 
 # ---------------------------------------------------------------- lifecycle
 
+def add_art(data, slug, number, scenes):
+    d = data / slug / "art" / f"ep{number:02d}"
+    d.mkdir(parents=True, exist_ok=True)
+    for i in range(1, scenes + 1):
+        (d / f"scene{i}.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"/>')
+
+
 def write_ep(data, slug, ep):
     sf.write_json(data / slug / f"ep{ep['number']:02d}.json", ep)
 
@@ -133,7 +140,9 @@ def test_status_walks_the_lifecycle(data):
     write_ep(data, slug, make_episode(quality={**GOOD_REVIEW, "approved": False}))
     assert sf.next_action(slug).startswith("fix")
     write_ep(data, slug, make_episode(status="approved", quality=GOOD_REVIEW))
-    assert sf.next_action(slug).startswith("publish")
+    assert sf.next_action(slug).startswith("upload")
+    assert any("missing art" in e for e in sf.validate_all()[f"{slug}/ep01.json"])
+    add_art(data, slug, 1, 8)
 
     published_at = (sf.now() - timedelta(hours=sf.VOTING_WINDOW_HOURS + 1)).isoformat()
     sf.publish(slug, 1, "vid123", published_at)
@@ -246,4 +255,65 @@ def test_sync_without_published_episodes_makes_no_request(data):
 def test_sync_skips_old_episodes(data):
     old = (sf.now() - timedelta(days=sf.SYNC_DAYS + 1)).isoformat()
     write_ep(data, "the-13th-door", make_episode(status="closed", quality=GOOD_REVIEW, youtube_video_id="v", published_at=old))
+    assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor"))[0].startswith("sync: no episodes")
+
+
+# ---------------------------------------------------------------- video + upload
+
+def test_render_needs_art(data):
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    with pytest.raises(sf.StoryForgeError, match="missing art: scene1.svg"):
+        sf.render("the-13th-door", 1)
+
+
+def test_next_upload_slot_skips_taken_and_too_soon(data, monkeypatch):
+    monkeypatch.setattr(sf, "UPLOAD_SLOTS", ["18:00"])
+    at = sf.datetime(2026, 12, 2, 17, 30, tzinfo=sf.BANGKOK)  # less than an hour before today's slot
+    assert sf.next_upload_slot(at) == sf.datetime(2026, 12, 3, 18, 0, tzinfo=sf.BANGKOK)
+    taken = sf.datetime(2026, 12, 3, 18, 0, tzinfo=sf.BANGKOK).isoformat()
+    write_ep(data, "the-13th-door", make_episode(status="published", quality=GOOD_REVIEW, youtube_video_id="v", published_at=taken))
+    assert sf.next_upload_slot(at) == sf.datetime(2026, 12, 4, 18, 0, tzinfo=sf.BANGKOK)
+
+
+def test_upload_info(data):
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, title="ประตูบานที่ 13"))
+    info = sf.upload_info("the-13th-door", 1, at=sf.datetime(2027, 1, 10, 9, 0, tzinfo=sf.BANGKOK))
+    assert info["title"] == "THE 13TH DOOR EP.01 | ประตูบานที่ 13"
+    assert info["made_for_kids"] is False and info["privacy_status"] == "private"
+    assert info["publish_at"] == "2027-01-10T18:00:00+07:00"
+    assert "A – choice A" in info["description"] and "#Shorts" in info["description"]
+
+
+def test_upload_info_requires_approved(data):
+    write_ep(data, "the-13th-door", make_episode())
+    with pytest.raises(sf.StoryForgeError, match="only an approved"):
+        sf.upload_info("the-13th-door", 1)
+
+
+def test_stage_video_builds_raw_url(data, tmp_path, monkeypatch):
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    with pytest.raises(sf.StoryForgeError, match="no video"):
+        sf.stage_video("the-13th-door", 1, push=False)
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"fake mp4")
+    url = sf.stage_video("the-13th-door", 1, push=False)
+    assert url.startswith("https://raw.githubusercontent.com/owner/repo/")
+    assert url.endswith("/the-13th-door-ep01.mp4") and len(url.split("/")[5]) == 40
+
+
+@pytest.mark.parametrize("remote,expected", [
+    ("https://github.com/Harmonizy/harmonie-storyforge.git", "Harmonizy/harmonie-storyforge"),
+    ("git@github.com:Harmonizy/harmonie-storyforge.git", "Harmonizy/harmonie-storyforge"),
+    ("http://proxy@127.0.0.1:1234/git/Harmonizy/harmonie-storyforge", "Harmonizy/harmonie-storyforge"),
+])
+def test_github_repo_from_remote(monkeypatch, remote, expected):
+    monkeypatch.delenv("STORYFORGE_GITHUB_REPO", raising=False)
+    monkeypatch.setattr(sf, "_git", lambda *a, **k: remote)
+    assert sf.github_repo() == expected
+
+
+def test_sync_skips_episodes_not_yet_released(data):
+    future = (sf.now() + timedelta(hours=3)).isoformat()
+    write_ep(data, "the-13th-door", make_episode(status="published", quality=GOOD_REVIEW, youtube_video_id="v", published_at=future))
     assert sf.sync(opener=lambda *a, **k: pytest.fail("should not call Windsor"))[0].startswith("sync: no episodes")

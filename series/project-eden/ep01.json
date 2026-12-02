@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "เพลงกล่อมจากดาวที่ว่างเปล่า",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "scenes": [
     {
@@ -74,5 +74,7 @@
       "ผู้เขียนและผู้ตรวจเป็น Claude ตัวเดียวกัน (ไม่ได้ใช้ subagent) ควรมีคนอ่านทวนก่อนอัปโหลด"
     ],
     "reviewed_at": "2026-12-01T16:32:45+00:00"
-  }
+  },
+  "youtube_video_id": "b5LDvwYFfeY",
+  "published_at": "2026-12-02T18:00:00+07:00"
 }

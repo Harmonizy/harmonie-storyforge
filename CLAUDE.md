@@ -39,8 +39,10 @@ python storyforge.py report          # channel data for the showrunner (JSON)
 python storyforge.py sync            # Windsor.ai -> stats + comment votes into episode files
 python storyforge.py close-votes     # close ended voting windows, record winners
 python storyforge.py validate        # must pass before every commit
-python storyforge.py manifest SLUG N # render manifest for the video tool
-python storyforge.py publish SLUG N VIDEO_ID   # after the video is uploaded
+python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
+python storyforge.py stage-video SLUG N    # push the MP4 to the `videos` branch, print its public URL
+python storyforge.py upload-info SLUG N    # upload_video parameters incl. the next free release slot
+python storyforge.py publish SLUG N VIDEO_ID --at PUBLISH_AT   # after the upload
 python -m pytest -q
 ```
 
@@ -62,6 +64,24 @@ Write as the head writer of an interactive horror/mystery studio:
   copyrighted characters. Never reuse the previous episode's structure or lines.
 - Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
   `series.json` if someone dies.
+
+## Drawing the scenes
+
+Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/sceneK.svg`
+(K = 1..number of scenes). Draw them after the episode passes the quality gate.
+
+- SVG with `viewBox="0 0 1080 1920"`, self-contained (no external images or fonts), no text.
+- The bottom ~40% is covered by the caption, so keep faces and the key action in the top 60%.
+- Follow `bible.visual_style` and draw each character from `appearance` with the same shapes and
+  colours every time: copy the character's SVG group from the previous episode's art instead of
+  redrawing it.
+- Show the moment the narration describes; vary framing (wide, close-up, detail) between scenes.
+
+`render` turns the art plus the Thai narration (as captions) into a vertical MP4 with a slow
+zoom, an end card listing the choices and an ambient track. There is no voice-over yet.
+After rendering, look at a contact sheet before uploading:
+`ffmpeg -i media/SLUG-epNN.mp4 -vf "fps=1/8,scale=270:480,tile=10x1" -frames:v 1 /tmp/sheet.png`
+and fix any scene that is unreadable, empty or off-model.
 
 ## Quality gate
 
@@ -100,15 +120,31 @@ Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD
 
 The Windsor.ai MCP plugin (`mcp__Windsor_ai__*`) may be connected. Use it for ad-hoc questions
 about the channel; vote counting and the stats stored in episode files still go through
-`storyforge.py sync` so they stay reproducible. The plugin's YouTube write actions
-(`upload_video`, `update_video_details`, `reply_to_comment`, `moderate_comment`,
-`delete_comment`) change the real channel: run one only after the human confirms that exact
-action. The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
+`storyforge.py sync` so they stay reproducible. The connected YouTube account id is `144419`.
+The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
+
+## Uploading (authorised to run without a human)
+
+The channel owner asked for a fully automatic daily upload. For one approved episode per free
+release slot (oldest approved first):
+
+1. `python storyforge.py render SLUG N`, then check the contact sheet.
+2. `python storyforge.py stage-video SLUG N` → public URL.
+3. `python storyforge.py upload-info SLUG N` → parameters; set `video_url` to the URL.
+4. Windsor.ai plugin: `execute_action` connector `youtube`, action `upload_video`, account
+   `144419`, with those parameters unchanged (private + `publish_at`, so YouTube releases it
+   at the slot).
+5. `python storyforge.py publish SLUG N VIDEO_ID --at PUBLISH_AT` with the returned video id.
+
+If any step fails, stop uploading for the day, leave the episode `approved`, and report why.
+Every other YouTube write action (`update_video_details`, `reply_to_comment`,
+`moderate_comment`, `delete_comment`, playlists) still needs the owner's confirmation.
 
 ## Guardrails
 
-- At most 3 new episodes per day across the channel.
-- Uploading to YouTube is a human step (or a separate tool); never mark an episode
-  `published` without a real video ID.
+- At most 3 new episodes written and one upload per release slot (`UPLOAD_SLOTS`, default
+  18:00 Bangkok) per day across the channel.
+- Never mark an episode `published` without the video id that `upload_video` returned.
+- Only approved episodes (quality gate passed) are ever uploaded; always `made_for_kids: false`.
 - Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.
 - `python storyforge.py validate` and `python -m pytest -q` must pass before committing.
