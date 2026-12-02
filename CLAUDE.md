@@ -99,7 +99,7 @@ Write the result into the episode:
 
 Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
 least 7 (`QUALITY_MIN_SCORE`); `validate` enforces this. A failed draft may be rewritten once
-and reviewed again; if it fails twice, leave it as a draft for the human.
+and reviewed again; if it fails twice, delete that draft and write a new take from scratch on the next run. Nobody reviews the channel by hand, so keep the gate strict.
 
 ## Showrunner
 
@@ -135,8 +135,11 @@ release slot (oldest approved first):
    episode published with the returned video id. `upload-info SLUG N` previews the parameters.
 
 If any step fails, stop uploading for the day, leave the episode `approved`, and report why.
-Every other YouTube write action (`update_video_details`, `reply_to_comment`,
-`moderate_comment`, `delete_comment`, playlists) still needs the owner's confirmation.
+The owner also authorises the other YouTube write actions without confirmation, run with
+`python storyforge.py action NAME '<json params>'`: reply to a few comments on the newest
+episode (short, friendly Thai, never revealing the next episode), hold or reject spam and
+abuse, and fix StoryForge videos' titles or descriptions. At most about 10 such actions a
+day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-DD.md`.
 
 ## Guardrails
 
