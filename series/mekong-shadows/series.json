@@ -1,0 +1,35 @@
+{
+  "slug": "mekong-shadows",
+  "title": "เงาริมโขง",
+  "genre": "MYSTERY",
+  "status": "active",
+  "logline": "ครูสาวที่ถูกส่งไปสอนหมู่บ้านริมแม่น้ำโขง สังเกตว่าหลังคืนลอยกระทงเงาของชาวบ้านหายไปทีละคน และทุกคนที่ไร้เงาจะลืมชื่อของตัวเอง",
+  "bible": {
+    "rules": [
+      "ห้ามเรียกชื่อใครริมแม่น้ำหลังพระอาทิตย์ตก ไม่อย่างนั้นแม่น้ำจะได้ยิน",
+      "คนที่เงาหายจะค่อย ๆ ลืมชื่อตัวเองภายในเจ็ดคืน",
+      "เงาที่หายไปลอยอยู่ใต้ผิวน้ำ มองเห็นได้เฉพาะตอนพระจันทร์เต็มดวง",
+      "ไม่มีพระหรือบุคคลจริงในเรื่อง และไม่ล้อเลียนศาสนา"
+    ],
+    "tone": "slow-burn Thai folk mystery, eerie but respectful, no gore",
+    "visual_style": "flat 2D vector art, deep indigo night and river teal with warm lantern orange, mist over water, simple faceless figures",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ครูดาว",
+      "personality": "ครูสาวจากกรุงเทพฯ มีเหตุผล ช่างจดบันทึก แต่กลัวน้ำลึกตั้งแต่เด็ก",
+      "appearance": "Thai woman in her late 20s, black hair in a low ponytail, white blouse, dark blue long skirt, canvas shoulder bag",
+      "alive": true
+    },
+    {
+      "name": "ยายคำ",
+      "personality": "หญิงชราผู้รู้ธรรมเนียมเก่าของหมู่บ้าน พูดน้อย เตือนด้วยปริศนา",
+      "appearance": "elderly Thai woman, grey hair in a bun, indigo hand-woven shawl, wooden walking stick",
+      "alive": true
+    }
+  ],
+  "decisions": [],
+  "vachana_voice": "th_f_2",
+  "created_by": "showrunner (2026-12-03 vidIQ trend scan: Thai folklore and belief stories lead)"
+}

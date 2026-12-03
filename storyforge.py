@@ -422,7 +422,7 @@ def next_action(slug: str) -> str:
     if last["status"] == "approved":
         return f"upload ep{n:02d} (render, stage-video, upload_video, then publish)"
     if last["status"] == "published":
-        return f"wait: voting on ep{n:02d} closes {voting_closes_at(last).isoformat(timespec='minutes')}"
+        return f"wait: voting on ep{n:02d} closes {voting_closes_at(last).astimezone(BANGKOK).isoformat(timespec='minutes')}"
     decision = next((d for d in reversed(series.get("decisions", [])) if d["episode"] == n), None)
     if decision and decision["winner"]:
         return f"write ep{n + 1:02d} (audience chose {decision['winner']})"
@@ -700,18 +700,25 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
     }
 
 
-def upload(slug: str, number: int, opener=None, push=True) -> str:
-    """Render (if needed), stage, upload via Windsor.ai and mark the episode published."""
+def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -> str:
+    """Render (if needed), stage, upload via Windsor.ai and mark the episode published.
+
+    Normally the video is private until its release slot; with now_ it goes public at once.
+    """
     if not video_path(slug, number).exists():
         render(slug, number)
     params = upload_info(slug, number)
+    if now_:
+        params["privacy_status"] = "public"
+        params.pop("publish_at")
     params["video_url"] = stage_video(slug, number, push=push)
     result = windsor_action("upload_video", params, opener=opener)
     video_id = _find_key(result, "video_id")
     if not video_id:
         raise StoryForgeError(f"upload_video returned no video id: {str(result)[:300]}")
-    publish(slug, number, video_id, params["publish_at"])
-    return f"{slug} ep{number:02d} uploaded: https://www.youtube.com/watch?v={video_id} (public at {params['publish_at']})"
+    released = params.get("publish_at") or now().isoformat(timespec="seconds")
+    publish(slug, number, video_id, released)
+    return f"{slug} ep{number:02d} uploaded: https://www.youtube.com/watch?v={video_id} (public {'now' if now_ else 'at ' + released})"
 
 
 # --------------------------------------------------------------------------- long-form compilations
@@ -1141,6 +1148,8 @@ def main(argv=None) -> int:
     sub.add_parser("trend-feed", help="free trend feeds -> filtered in Python -> 10 ideas from a free AI")
     sub.add_parser("health", help="which services work right now")
     act = sub.add_parser("action", help="run a Windsor.ai YouTube write action, e.g. reply_to_comment")
+    sub.choices["upload"].add_argument("--now", action="store_true",
+                                        help="publish immediately as public instead of at the next release slot")
     act.add_argument("name")
     act.add_argument("params", help="JSON object matching the action's schema")
     args = p.parse_args(argv)
@@ -1184,7 +1193,7 @@ def main(argv=None) -> int:
         elif args.cmd == "upload-info":
             print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "upload":
-            print(upload(args.slug, args.number))
+            print(upload(args.slug, args.number, now_=args.now))
         elif args.cmd == "compile":
             path, chapters = compile_series(args.slug)
             print(_rel(path))

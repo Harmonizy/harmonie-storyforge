@@ -1,0 +1,77 @@
+{
+  "number": 1,
+  "title": "NPC ขาดทุนสามแสนขวด",
+  "status": "published",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ผมขายยามาแล้วสามแสนขวด และขาดทุนทุกขวด",
+      "visual_prompt": "small green goblin, round glasses, potion apron, smiling stiffly behind a counter piled with red potions, a tiny sad coin pile",
+      "duration_seconds": 5.3
+    },
+    {
+      "narration": "ผู้เล่นคนนี้ซื้อยาเก้าสิบเก้าขวด ในใจผมกรีดร้อง แต่ปากพูดได้แค่ ยินดีต้อนรับครับท่าน",
+      "visual_prompt": "a hero buying a mountain of potions while small green goblin, round glasses, potion apron keeps a frozen smile, one eye twitching",
+      "duration_seconds": 9.9
+    },
+    {
+      "narration": "ผมชื่อกรุ๊ก ก็อบลินเจ้าของร้านขายยา เป็นเอ็นพีซี พูดได้แค่ประโยคที่ตั้งไว้ ตราบใดที่ยังมีผู้เล่นอยู่",
+      "visual_prompt": "small green goblin, round glasses, potion apron, under a floating counter showing 300,000",
+      "duration_seconds": 11.5
+    },
+    {
+      "narration": "พอผู้เล่นออกจากร้านไป ผมถึงจะพูดเรื่องอื่นได้ และเรื่องแรกที่ผมพูดเสมอคือ ขาดทุนอีกแล้ว",
+      "visual_prompt": "the hero leaving through the shop door, small green goblin, round glasses, potion apron, slumping onto the counter",
+      "duration_seconds": 10.2
+    },
+    {
+      "narration": "ขาดทุนขวดละสองเหรียญ รวมแล้วหกแสนเหรียญ ผมไม่รู้ว่าเงินไปไหน แต่ผมสงสัยระบบ",
+      "visual_prompt": "small green goblin, round glasses, potion apron, glaring at a glowing game menu window showing a red number",
+      "duration_seconds": 9.0
+    },
+    {
+      "narration": "คืนนี้ผมเจอบั๊กในเกม เป็นเส้นแสงบาง ๆ ใต้ชั้นวางขวดยา",
+      "visual_prompt": "a thin glowing line of code under a potion shelf, small green goblin, round glasses, potion apron, kneeling with a candle",
+      "duration_seconds": 6.8
+    },
+    {
+      "narration": "ถ้าผมเอื้อมมือเข้าไป ผมอาจโกงระบบได้ทั้งหมด… หรือโดนลบทิ้งทั้งตัว",
+      "visual_prompt": "small green goblin, round glasses, potion apron, reaching a trembling hand toward the glowing line of code",
+      "duration_seconds": 8.0
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "แก้ราคายาเป็นพันเหรียญ"
+    },
+    {
+      "label": "B",
+      "text": "เสกตัวเองเป็นผู้เล่น"
+    },
+    {
+      "label": "C",
+      "text": "แจ้งบั๊กให้ระบบรู้"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 7,
+      "hook": 7,
+      "thai_quality": 7
+    },
+    "reviewed_at": "2026-12-03T15:51:26+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; rewritten with the reviewer's fixes",
+      "round 2 approved; polish applied"
+    ]
+  },
+  "drafted_by": "gemini/gemini-flash-lite-latest",
+  "polished_by": "claude",
+  "youtube_video_id": "FhLSwqJd1Zc",
+  "published_at": "2026-12-03T15:55:44+00:00"
+}

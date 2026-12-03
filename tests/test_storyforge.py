@@ -465,3 +465,21 @@ def test_draft_prompt_follows_the_vote(data):
     prompt, number, continues = sf.draft_prompt("the-13th-door")
     assert number == 2 and continues == {"episode": 1, "label": "C", "text": "พูดตอบกลับ"}
     assert "The audience chose C" in prompt and "Previous episode 1" in prompt
+
+
+def test_upload_now_is_public_immediately(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    sent = {}
+
+    def opener(req, timeout=None):
+        sent.update(json.loads(req.data)["params"])
+        return FakeResponse(json.dumps({"data": {"video_id": "abcdefghijk"}}).encode())
+    msg = sf.upload("the-13th-door", 1, opener=opener, push=False, now_=True)
+    assert sent["privacy_status"] == "public" and "publish_at" not in sent and "public now" in msg
+    ep = sf.load_episode("the-13th-door", 1)
+    assert ep["status"] == "published" and sf.parse_ts(ep["published_at"]) <= sf.now()

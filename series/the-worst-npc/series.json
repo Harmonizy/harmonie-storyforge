@@ -9,7 +9,7 @@
       "NPC พูดได้แค่ประโยคที่ตั้งไว้ เว้นแต่ไม่มีผู้เล่นอยู่"
     ],
     "tone": "absurd comedy",
-    "visual_style": "",
+    "visual_style": "bright cel-shaded 2D, pastel fantasy potion shop, chunky outlines, comic timing",
     "learnings": []
   },
   "characters": [
@@ -20,5 +20,6 @@
       "alive": true
     }
   ],
-  "decisions": []
+  "decisions": [],
+  "voice": "Puck"
 }
