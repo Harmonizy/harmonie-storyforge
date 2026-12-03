@@ -180,6 +180,9 @@ Use evidence, not guesses, and fall back when a service is out of quota:
 ### vidIQ plugin (when its `mcp__vidIQ__*` tools are available)
 
 The best source for Thai trend data, used to validate shortlisted ideas rather than to browse.
+The channel is connected to vidIQ: "น้องขจีน้อย", channel id `UC2PMSmVh59qdB7_cy9ZC8Zw` (the same
+channel Windsor uploads to), so `vidiq_channel_analytics_extended` with report `shorts_stayed_to_watch`
+gives the real stayed-to-watch vs swiped-away of our Shorts.
 The plan has **150 credits a month** (check
 `vidiq_balance`, free), so spend about **30 a week** and keep 20 in reserve; log every paid call
 and its result in `research/<date>-*-vidiq.md`.
