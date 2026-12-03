@@ -43,6 +43,12 @@ python storyforge.py validate        # must pass before every commit
 python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
 python storyforge.py upload SLUG N   # render if needed, upload to YouTube via Windsor.ai, mark published
 python storyforge.py upload-info SLUG N    # preview the upload parameters (title, release slot, ...)
+python storyforge.py upload-long SLUG     # build + upload the 16:9 long-form compilation ("compile" = build only)
+python storyforge.py analyze SLUG N       # Gemini watches a released episode: what works, what not, LESSON
+python storyforge.py analyze-url URL      # same for any public YouTube video (e.g. a competitor's hit)
+python storyforge.py trends               # trend research with Gemini + Google Search (paid tier only)
+python storyforge.py comments SLUG N      # comments with ids, newest first (for replies)
+python storyforge.py action NAME '<json>' # any other Windsor.ai YouTube write action
 python -m pytest -q
 ```
 
@@ -79,9 +85,12 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
-under the voice (`audio.py`). Voice comes from Gemini TTS when `GEMINI_TTS` is set (models in
-`GEMINI_TTS_MODELS`, tried in order; the free tier allows 10 requests a day per model, about one
-episode a day), or Google Cloud TTS when `GOOGLE_TTS_API_KEY` is set; scenes stretch to fit the
+under the voice (`audio.py`). TTS providers are tried in order, each only if its key is set:
+Gemini TTS (`GEMINI_TTS`; models in `GEMINI_TTS_MODELS`, the free tier allows 10 requests a day
+per model), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`, voice `AZURE_TTS_VOICE`),
+Google Cloud TTS (`GOOGLE_TTS_API_KEY`). Every clip is saved in git under
+`series/<slug>/voice/epNN/` (commit it), so re-renders and compilations never spend TTS quota
+again; a clip is redone only if its narration or voice changed. Scenes stretch to fit the
 voice. Clips that run far longer than their text (the model improvised) are discarded and redone.
 If no voice can be made the render fails and the episode stays `approved` for the next run;
 with no key at all the video has captions and music only. A series can pick its narrator with an
@@ -120,10 +129,34 @@ pause a series on one weak episode.
 For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
 (story reached a natural ending) or `no_change`, and add at most one concrete lesson to
 `bible.learnings` (keep the last 10). Only change status after voting has closed.
-Propose a new series only while fewer than `max_active_series` (3) are active, at most one
+Propose a new series only while fewer than `max_active_series` (5) are active, at most one
 per run: an original premise in the `series.json` format, not a variation of an existing one.
 
 Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
+
+## Research (feeds the showrunner)
+
+Use evidence, not guesses, and fall back when a service is out of quota:
+
+- **Why an episode worked or not:** about 48 hours after release (stats synced), run
+  `analyze SLUG N` once per episode. It saves `research/<date>-<slug>-epNN-analysis.md` and a
+  `LESSON:` in the episode file; weigh it with the real retention and votes before adding it to
+  `bible.learnings`. If Gemini is unavailable, judge from the stats and comments yourself.
+- **Trends (weekly, e.g. Mondays):** `trends`. It needs Gemini's Google Search tool (paid tier);
+  when it fails, research with your own web search instead: what story formats, hooks and themes
+  are rising on Thai and global YouTube Shorts / TikTok this week. Save notes in
+  `research/<date>-trends.md`. Pick one or two competitor hits and run `analyze-url` on them.
+- **Comments:** read `comments SLUG N` for the newest episodes: what viewers liked, were
+  confused by, or asked for. Feed real patterns into learnings and new series ideas.
+
+## Long-form videos
+
+Besides Shorts, each series gets a 16:9 "full story" compilation: title card, then every released
+episode (centred on a blurred background) with a card showing what the audience chose, chapters
+in the description. `status` says when one is due (at least 3 released episodes, new ones since
+the last compilation, and 7+ days since it, or right away when the series completes); then run
+`upload-long SLUG`. It is released at `LONG_UPLOAD_SLOTS` (default 20:00 Bangkok) and recorded
+under `compilations` in `series.json`.
 
 ## Windsor.ai plugin
 
@@ -153,8 +186,9 @@ day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-
 
 ## Guardrails
 
-- At most 3 new episodes written and one upload per release slot (`UPLOAD_SLOTS`, default
-  18:00 Bangkok) per day across the channel.
+- At most 3 new episodes written per day; one Short per release slot (`UPLOAD_SLOTS`, default
+  12:00 and 18:00 Bangkok) and at most one long-form video per day. Up to `MAX_ACTIVE_SERIES`
+  (default 5) series run at once, so there is usually an episode for every slot.
 - Never mark an episode `published` without the video id that `upload_video` returned.
 - Only approved episodes (quality gate passed) are ever uploaded; always `made_for_kids: false`.
 - Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.

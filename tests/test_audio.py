@@ -50,7 +50,7 @@ def test_music_is_quiet_and_full_length(genre):
 
 @pytest.fixture
 def no_keys(monkeypatch):
-    for k in ("GEMINI_TTS", "GEMINI_API_KEY", "GOOGLE_TTS_API_KEY"):
+    for k in ("GEMINI_TTS", "GEMINI_API_KEY", "GOOGLE_TTS_API_KEY", "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(audio, "RETRY_DELAYS", (0, 0))
 
@@ -154,7 +154,7 @@ def test_gemini_all_quotas_used(no_keys, monkeypatch, tmp_path):
 
     def opener(req, timeout=None):
         raise http_error(req, 429)
-    with pytest.raises(audio.QuotaExceeded, match="every model"):
+    with pytest.raises(audio.AudioError, match="every TTS provider failed.*quota used up on every model"):
         audio.synthesize("x", tmp_path / "a.wav", opener=opener)
 
 
@@ -164,9 +164,37 @@ def test_cloud_request(no_keys, monkeypatch, tmp_path):
 
     def opener(req, timeout=None):
         sent.append(json.loads(req.data))
-        return FakeResponse(json.dumps({"audioContent": base64.b64encode(b"mp3data").decode()}).encode())
-    audio.synthesize("ฉันชื่อมายา", tmp_path / "a.mp3", "th-TH-Neural2-C", opener=opener)
-    assert sent[0]["voice"] == {"languageCode": "th-TH", "name": "th-TH-Neural2-C"}
+        return FakeResponse(json.dumps({"audioContent": base64.b64encode(silence(0.2)).decode()}).encode())
+    audio.synthesize("ฉันชื่อมายา", tmp_path / "a.wav", opener=opener)
+    assert sent[0]["voice"]["languageCode"] == "th-TH" and sent[0]["audioConfig"]["audioEncoding"] == "LINEAR16"
+
+
+def test_provider_order(no_keys, monkeypatch):
+    monkeypatch.setenv("GOOGLE_TTS_API_KEY", "c")
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "a")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "southeastasia")
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    assert audio.tts_providers() == ["gemini", "azure", "cloud"]
+
+
+def test_falls_back_from_gemini_to_azure(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "AZ")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "southeastasia")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
+    seen = []
+
+    def opener(req, timeout=None):
+        seen.append(req.full_url)
+        if "generativelanguage" in req.full_url:
+            raise http_error(req, 429)
+        assert req.get_header("Ocp-apim-subscription-key") == "AZ"
+        assert req.get_header("X-microsoft-outputformat") == "riff-24khz-16bit-mono-pcm"
+        body = req.data.decode()
+        assert "th-TH-PremwadeeNeural" in body and "ฉัน &amp; เธอ" in body
+        return FakeResponse(silence(0.5))
+    out = audio.synthesize("ฉัน & เธอ", tmp_path / "a.wav", opener=opener)
+    assert "southeastasia.tts.speech.microsoft.com" in seen[-1] and audio.duration(out) == pytest.approx(0.5, abs=0.05)
 
 
 def test_error_hides_key(no_keys, monkeypatch, tmp_path):

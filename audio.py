@@ -1,8 +1,8 @@
 """Voice-over and background music for StoryForge episodes. Standard library + ffmpeg (+ numpy).
 
-- Voice: Thai narration, one clip per scene, cached in media/tts/. Uses Gemini TTS when
-  GEMINI_TTS (or GEMINI_API_KEY) is set, otherwise Google Cloud Text-to-Speech when
-  GOOGLE_TTS_API_KEY is set; with neither, episodes render with captions and music only.
+- Voice: Thai narration, one clip per scene, cached in media/tts/. Providers in fallback order:
+  Gemini TTS (GEMINI_TTS / GEMINI_API_KEY), Azure Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION),
+  Google Cloud TTS (GOOGLE_TTS_API_KEY); with none, episodes render with captions and music only.
 - Music: an original, quiet score synthesised with numpy from a per-genre chord progression
   (pads plus a soft arpeggio), ducked under the voice.
 """
@@ -28,7 +28,8 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 GEMINI_MODELS = [m.strip() for m in os.environ.get(
     "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
 THAI_CHARS_PER_SECOND = 10.0  # measured 9.6-11.8 chars/s with Gemini TTS; overruns ran 2-3x longer
-DEFAULT_VOICES = {"gemini": "Kore", "cloud": os.environ.get("TTS_VOICE", "th-TH-Neural2-C")}
+DEFAULT_VOICES = {"gemini": "Kore", "azure": os.environ.get("AZURE_TTS_VOICE", "th-TH-PremwadeeNeural"),
+                  "cloud": os.environ.get("TTS_VOICE", "th-TH-Neural2-C")}
 RETRY_DELAYS = (3, 8)  # seconds between attempts on 429/5xx
 VOICE_LEAD_IN = 0.35   # seconds of silence before a scene's voice starts
 VOICE_TAIL = 0.6       # seconds kept after the voice ends before the next scene
@@ -49,20 +50,29 @@ def _gemini_key() -> str:
     return os.environ.get("GEMINI_TTS") or os.environ.get("GEMINI_API_KEY") or ""
 
 
-def tts_provider() -> str | None:
+def tts_providers() -> list[str]:
+    """Configured TTS providers in fallback order: Gemini, then Azure, then Google Cloud."""
+    out = []
     if _gemini_key():
-        return "gemini"
+        out.append("gemini")
+    if os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION"):
+        out.append("azure")
     if os.environ.get("GOOGLE_TTS_API_KEY"):
-        return "cloud"
-    return None
+        out.append("cloud")
+    return out
+
+
+def tts_provider() -> str | None:
+    providers = tts_providers()
+    return providers[0] if providers else None
 
 
 def tts_configured() -> bool:
-    return tts_provider() is not None
+    return bool(tts_providers())
 
 
 def default_voice() -> str:
-    return DEFAULT_VOICES.get(tts_provider() or "cloud", "Kore")
+    return DEFAULT_VOICES.get(tts_provider() or "gemini", "Kore")
 
 
 def _post_json(url: str, body: dict, key: str, label: str, opener=None) -> dict:
@@ -139,36 +149,71 @@ def _gemini(text: str, voice: str, opener=None) -> bytes:
     raise AudioError("Gemini TTS gave no usable clip: " + " | ".join(problems))
 
 
-def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None) -> Path:
-    """Thai speech for `text` at `out` (WAV from Gemini, MP3 from Cloud TTS). Cached on disk.
+def _azure(text: str, opener=None) -> bytes:
+    from xml.sax.saxutils import escape
 
-    Gemini gets the text alone: a style note in the prompt made it improvise extra lines.
+    region, key = os.environ["AZURE_SPEECH_REGION"], os.environ["AZURE_SPEECH_KEY"]
+    voice = DEFAULT_VOICES["azure"]
+    ssml = (f"<speak version='1.0' xml:lang='th-TH'><voice name='{voice}'>{escape(text)}</voice></speak>").encode()
+    req = urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1", data=ssml,
+                                 method="POST", headers={"Ocp-Apim-Subscription-Key": key,
+                                                         "Content-Type": "application/ssml+xml",
+                                                         "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm",
+                                                         "User-Agent": "storyforge"})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=120) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise QuotaExceeded("Azure TTS HTTP 429 (quota)") from None
+        raise AudioError(f"Azure TTS HTTP {e.code}") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise AudioError(f"network error talking to Azure TTS ({type(e).__name__})") from None
+
+
+def _cloud(text: str, opener=None) -> bytes:
+    key, voice = os.environ["GOOGLE_TTS_API_KEY"], DEFAULT_VOICES["cloud"]
+    body = {"input": {"text": text}, "voice": {"languageCode": voice[:5], "name": voice},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
+    data = _post_json(CLOUD_TTS_URL, body, key, "Text-to-Speech", opener)
+    if not data.get("audioContent"):
+        raise AudioError("Text-to-Speech returned no audio")
+    return base64.b64decode(data["audioContent"])
+
+
+def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None) -> Path:
+    """Thai speech for `text` as WAV at `out`, cached on disk.
+
+    Providers are tried in order (Gemini, Azure, Google Cloud: whichever have keys), so a quota
+    or outage at one falls through to the next. `voice` is a Gemini voice name; Azure and Cloud
+    use AZURE_TTS_VOICE / TTS_VOICE. Gemini gets the text alone: a style note made it improvise.
     """
     if out.exists() and out.stat().st_size > 0:
         return out
-    provider = tts_provider()
-    if provider is None:
-        raise AudioError("no TTS key: set GEMINI_TTS or GOOGLE_TTS_API_KEY")
-    voice = voice or default_voice()
-    if provider == "gemini":
-        audio_bytes = _gemini(text, voice, opener)
-    else:
-        key = os.environ["GOOGLE_TTS_API_KEY"]
-        body = {"input": {"text": text}, "voice": {"languageCode": voice[:5], "name": voice},
-                "audioConfig": {"audioEncoding": "MP3", "speakingRate": rate, "sampleRateHertz": 24000}}
-        data = _post_json(CLOUD_TTS_URL, body, key, "Text-to-Speech", opener)
-        if not data.get("audioContent"):
-            raise AudioError("Text-to-Speech returned no audio")
-        audio_bytes = base64.b64decode(data["audioContent"])
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(audio_bytes)
-    return out
+    providers = tts_providers()
+    if not providers:
+        raise AudioError("no TTS key: set GEMINI_TTS, AZURE_SPEECH_KEY + AZURE_SPEECH_REGION, or GOOGLE_TTS_API_KEY")
+    problems = []
+    for provider in providers:
+        try:
+            if provider == "gemini":
+                audio_bytes = _gemini(text, voice or DEFAULT_VOICES["gemini"], opener)
+            elif provider == "azure":
+                audio_bytes = _azure(text, opener)
+            else:
+                audio_bytes = _cloud(text, opener)
+        except AudioError as e:
+            problems.append(str(e)[:200])
+            continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(audio_bytes)
+        return out
+    raise AudioError("every TTS provider failed: " + " || ".join(problems))
 
 
 def tts_cache_path(cache_dir: Path, text: str, voice: str, rate: float = 1.0) -> Path:
-    provider = tts_provider() or "none"
-    digest = hashlib.sha256(f"{provider}|{voice}|{rate}|{text}".encode()).hexdigest()[:20]
-    return cache_dir / f"{digest}.{'wav' if provider == 'gemini' else 'mp3'}"
+    digest = hashlib.sha256(f"{','.join(tts_providers())}|{voice}|{rate}|{text}".encode()).hexdigest()[:20]
+    return cache_dir / f"{digest}.wav"
 
 
 def duration(path: Path) -> float:

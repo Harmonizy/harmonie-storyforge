@@ -1,6 +1,7 @@
 import io
 import json
 import shutil
+import subprocess
 import urllib.error
 from datetime import timedelta
 from pathlib import Path
@@ -16,7 +17,7 @@ REPO_SERIES = Path(sf.__file__).parent / "series"
 def data(tmp_path, monkeypatch):
     """A private copy of series/ so tests never touch the real files."""
     target = tmp_path / "series"
-    shutil.copytree(REPO_SERIES, target)
+    shutil.copytree(REPO_SERIES, target, ignore=shutil.ignore_patterns("ep[0-9]*.json", "art", "voice"))
     monkeypatch.setattr(sf, "SERIES_DIR", target)
     return target
 
@@ -280,7 +281,7 @@ def test_upload_info(data):
     info = sf.upload_info("the-13th-door", 1, at=sf.datetime(2027, 1, 10, 9, 0, tzinfo=sf.BANGKOK))
     assert info["title"] == "THE 13TH DOOR EP.01 | ประตูบานที่ 13"
     assert info["made_for_kids"] is False and info["privacy_status"] == "private"
-    assert info["publish_at"] == "2027-01-10T18:00:00+07:00"
+    assert info["publish_at"] == "2027-01-10T12:00:00+07:00"  # first default slot
     assert "A – choice A" in info["description"] and "#Shorts" in info["description"]
 
 
@@ -362,3 +363,68 @@ def test_upload_without_video_id_keeps_episode_approved(data, tmp_path, monkeypa
 ])
 def test_find_video_id(result, expected):
     assert sf._find_key(result, "video_id") == expected
+
+
+# ---------------------------------------------------------------- voice clips, long-form
+
+def test_saved_voice_matches_narration_and_voice(data, tmp_path):
+    raw = tmp_path / "raw.wav"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", str(raw)], check=True)
+    clip = sf.save_voice("project-eden", 1, 2, "บรรยาย", "Kore", raw)
+    assert clip.suffix == ".m4a" and clip.exists()
+    assert sf.saved_voice("project-eden", 1, 2, "บรรยาย", "Kore") == clip
+    assert sf.saved_voice("project-eden", 1, 2, "บรรยายใหม่", "Kore") is None  # narration edited: redo
+    assert sf.saved_voice("project-eden", 1, 2, "บรรยาย", "Puck") is None
+    assert sf.saved_voice("project-eden", 1, 3, "บรรยาย", "Kore") is None
+
+
+def released(n, days_ago):
+    at = (sf.now() - timedelta(days=days_ago)).isoformat()
+    return make_episode(number=n, status="closed", quality=GOOD_REVIEW, youtube_video_id=f"v{n}", published_at=at)
+
+
+def test_compile_due_rules(data):
+    slug = "the-13th-door"
+    for n in (1, 2):
+        write_ep(data, slug, released(n, 10 - n))
+    assert sf.compile_due(slug) == []                      # fewer than 3 released
+    write_ep(data, slug, released(3, 5))
+    assert sf.compile_due(slug) == [1, 2, 3]
+    s = sf.load_series(slug)
+    s["compilations"] = [{"episodes": [1, 2, 3], "video_id": "L1", "published_at": (sf.now() - timedelta(days=2)).isoformat()}]
+    sf.save_series(s)
+    assert sf.compile_due(slug) == []                      # nothing new
+    write_ep(data, slug, released(4, 1))
+    assert sf.compile_due(slug) == []                      # last compilation only 2 days ago
+    s["status"] = "completed"
+    sf.save_series(s)
+    assert sf.compile_due(slug) == [1, 2, 3, 4]            # story ended: compile now
+
+
+def test_compilation_cards_show_audience_choice(data):
+    slug = "the-13th-door"
+    for n in (1, 2):
+        write_ep(data, slug, released(n, 3))
+    s = sf.load_series(slug)
+    s["decisions"] = [{"episode": 1, "winner": "B", "winner_text": "ทำลายประตู", "counts": {"A": 3, "B": 9, "C": 1}}]
+    sf.save_series(s)
+    cards = sf.compilation_cards(slug, [1, 2])
+    assert cards[0]["title"] == "THE 13TH DOOR" and cards[1]["kicker"] == "ตอนที่ 1"
+    assert cards[2]["subtitle"] == "ผู้ชมเลือก B: ทำลายประตู (13 โหวต)"
+    assert "Shorts" in cards[-1]["subtitle"]
+
+
+@pytest.mark.parametrize("secs,expected", [(0, "0:00"), (65.4, "1:05"), (3725, "1:02:05")])
+def test_chapter_time(secs, expected):
+    assert sf._chapter_time(secs) == expected
+
+
+def test_analyze_episode_stores_lesson(data, monkeypatch):
+    import insights
+    write_ep(data, "the-13th-door", released(1, 2))
+    monkeypatch.setattr(sf, "RESEARCH_DIR", data.parent / "research")
+    monkeypatch.setattr(insights, "analyze_video", lambda url, stats=None, opener=None: {
+        "url": url, "model": "m", "analysis": "ดี\nLESSON: เปิดเรื่องให้เร็วขึ้น", "lesson": "เปิดเรื่องให้เร็วขึ้น"})
+    out = sf.analyze_episode("the-13th-door", 1)
+    assert "LESSON: เปิดเรื่องให้เร็วขึ้น" in out
+    assert sf.load_episode("the-13th-door", 1)["analysis"]["lesson"] == "เปิดเรื่องให้เร็วขึ้น"

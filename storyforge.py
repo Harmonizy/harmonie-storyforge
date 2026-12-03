@@ -35,7 +35,7 @@ WINDSOR_URL = "https://connectors.windsor.ai"
 VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "48"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
-MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "3"))
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "5"))
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
 # Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
 SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
@@ -483,7 +483,8 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
 
 BANGKOK = timezone(timedelta(hours=7))
 # Daily public release times, Bangkok time (comma-separated HH:MM).
-UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "18:00").split(",") if s.strip()]
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "12:00,18:00").split(",") if s.strip()]
+LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "20:00").split(",") if s.strip()]
 VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
 MEDIA_DIR = ROOT / "media"
 
@@ -504,8 +505,50 @@ def video_path(slug: str, number: int) -> Path:
 END_CARD_SECONDS = 5
 
 
+def voice_dir(slug: str, number: int) -> Path:
+    return SERIES_DIR / slug / "voice" / f"ep{number:02d}"
+
+
+def _voice_tag(narration: str, voice: str) -> str:
+    import hashlib
+    return hashlib.sha256(f"{voice}|{narration}".encode()).hexdigest()[:16]
+
+
+def saved_voice(slug: str, number: int, scene: int, narration: str, voice: str) -> Path | None:
+    """The committed voice clip for a scene, if it was made from this exact narration and voice.
+
+    Clips live in git (series/<slug>/voice/epNN/) so re-renders and long-form compilations
+    never spend TTS quota again.
+    """
+    d = voice_dir(slug, number)
+    try:
+        index = json.loads((d / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    clip = d / f"scene{scene}.m4a"
+    return clip if index.get(str(scene)) == _voice_tag(narration, voice) and clip.exists() else None
+
+
+def save_voice(slug: str, number: int, scene: int, narration: str, voice: str, raw: Path) -> Path:
+    d = voice_dir(slug, number)
+    d.mkdir(parents=True, exist_ok=True)
+    clip = d / f"scene{scene}.m4a"
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(raw), "-ac", "1",
+                        "-c:a", "aac", "-b:a", "64k", str(clip)], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise StoryForgeError(f"could not save voice clip: {r.stderr.strip()[-300:]}")
+    index_path = d / "index.json"
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        index = {}
+    index[str(scene)] = _voice_tag(narration, voice)
+    write_json(index_path, index)
+    return clip
+
+
 def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
-    """Add voice-over (if GOOGLE_TTS_API_KEY is set) and music to a manifest.
+    """Add voice-over (saved clips, else a TTS provider) and music to a manifest.
 
     Scenes are stretched so each voice clip fits; the mixed track's path goes in "audio".
     """
@@ -514,13 +557,15 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
     series = load_series(slug)
     voice = series.get("voice") or audio.default_voice()
     planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
-    clips: list[Path | None] = [None] * len(planned)
-    if audio.tts_configured():
+    clips: list[Path | None] = [saved_voice(slug, number, i + 1, s["narration"], voice)
+                                for i, s in enumerate(manifest["scenes"])]
+    if audio.tts_configured() and not all(clips):
         cache = MEDIA_DIR / "tts"
         try:
             for i, s in enumerate(manifest["scenes"]):
-                path = audio.tts_cache_path(cache, s["narration"], voice)
-                clips[i] = audio.synthesize(s["narration"], path, voice)
+                if not clips[i]:
+                    raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice), voice)
+                    clips[i] = save_voice(slug, number, i + 1, s["narration"], voice, raw)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None
     lengths = [audio.duration(c) if c else None for c in clips]
@@ -576,15 +621,14 @@ def github_repo() -> str:
     return f"{parts[-2]}/{parts[-1]}"
 
 
-def stage_video(slug: str, number: int, push=True) -> str:
-    """Publish the rendered MP4 at a public URL that Windsor.ai's upload_video can download.
+def stage_file(src: Path, label: str, push=True) -> str:
+    """Publish a rendered MP4 at a public URL that Windsor.ai's upload_video can download.
 
     The file goes to the VIDEOS_BRANCH branch as a single-commit branch that is replaced
     every time, so old videos do not pile up in the repository. Needs a public repository.
     """
-    src = video_path(slug, number)
     if not src.exists():
-        raise StoryForgeError(f"no video media/{src.name}; run `storyforge.py render {slug} {number}` first")
+        raise StoryForgeError(f"no video media/{src.name}; render it first")
     if src.stat().st_size > 100 * 1024 * 1024:
         raise StoryForgeError("video is over 100 MB, the Windsor.ai upload limit")
     with tempfile.TemporaryDirectory() as tmp:
@@ -594,20 +638,30 @@ def stage_video(slug: str, number: int, push=True) -> str:
              "commit", "-q", "--allow-empty", "-m", "placeholder", cwd=tmp)
         _git("add", src.name, cwd=tmp)
         _git("-c", "user.name=StoryForge", "-c", "user.email=storyforge@users.noreply.github.com",
-             "commit", "-q", "--amend", "-m", f"Video for {slug} ep{number:02d}", cwd=tmp)
+             "commit", "-q", "--amend", "-m", f"Video for {label}", cwd=tmp)
         sha = _git("rev-parse", "HEAD", cwd=tmp)
         if push:
             _git("push", "-q", "--force", _git("remote", "get-url", "origin"), f"HEAD:refs/heads/{VIDEOS_BRANCH}", cwd=tmp)
     return f"https://raw.githubusercontent.com/{github_repo()}/{sha}/{src.name}"
 
 
-def next_upload_slot(at: datetime | None = None) -> datetime:
-    """The next UPLOAD_SLOTS time (Bangkok) at least an hour away that no episode already uses."""
-    at = (at or now()).astimezone(BANGKOK)
+def stage_video(slug: str, number: int, push=True) -> str:
+    return stage_file(video_path(slug, number), f"{slug} ep{number:02d}", push)
+
+
+def _taken_slots() -> set:
     taken = {parse_ts(e.get("published_at")) for s in all_slugs() for e in load_episodes(s) if e.get("published_at")}
+    taken |= {parse_ts(c.get("published_at")) for s in all_slugs() for c in load_series(s).get("compilations", [])}
+    return taken
+
+
+def next_upload_slot(at: datetime | None = None, slots: list[str] | None = None) -> datetime:
+    """The next release time (Bangkok) from `slots` at least an hour away that nothing uses yet."""
+    at = (at or now()).astimezone(BANGKOK)
+    taken = _taken_slots()
     day = at.date()
     for _ in range(30):
-        for hhmm in sorted(UPLOAD_SLOTS):
+        for hhmm in sorted(slots or UPLOAD_SLOTS):
             h, m = (int(x) for x in hhmm.split(":"))
             slot = datetime(day.year, day.month, day.day, h, m, tzinfo=BANGKOK)
             if slot >= at + timedelta(hours=1) and slot not in taken:
@@ -658,6 +712,230 @@ def upload(slug: str, number: int, opener=None, push=True) -> str:
     return f"{slug} ep{number:02d} uploaded: https://www.youtube.com/watch?v={video_id} (public at {params['publish_at']})"
 
 
+# --------------------------------------------------------------------------- long-form compilations
+
+LONG_MIN_EPISODES = 3
+LONG_EVERY_DAYS = 7
+CARD_SECONDS = 4
+
+
+def released_episodes(slug: str) -> list[dict]:
+    return [e for e in load_episodes(slug) if e.get("status") in ("published", "closed") and e.get("youtube_video_id")]
+
+
+def compile_due(slug: str, at: datetime | None = None) -> list[int]:
+    """Episode numbers for a new long-form video, or [] when none is due.
+
+    Due when at least LONG_MIN_EPISODES episodes are out and there are new ones since the last
+    compilation, which was LONG_EVERY_DAYS or more ago (immediately when the series completed).
+    """
+    at = at or now()
+    series = load_series(slug)
+    eps = [e["number"] for e in released_episodes(slug)]
+    if len(eps) < LONG_MIN_EPISODES:
+        return []
+    last = (series.get("compilations") or [None])[-1]
+    if last and max(last["episodes"]) >= eps[-1]:
+        return []
+    if last and series["status"] != "completed":
+        last_at = parse_ts(last.get("published_at"))
+        if last_at and at - last_at < timedelta(days=LONG_EVERY_DAYS):
+            return []
+    return eps
+
+
+def _chapter_time(seconds: float) -> str:
+    s = int(seconds)
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def _ff_seg(args: list[str]) -> None:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise StoryForgeError(f"ffmpeg failed: {r.stderr.strip()[-500:]}")
+
+
+def _seconds(path: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
+
+
+def compilation_cards(slug: str, numbers: list[int]) -> list[dict]:
+    series = load_series(slug)
+    decisions = {d["episode"]: d for d in series.get("decisions", [])}
+    first_art = art_dir(slug, numbers[0]) / "scene1.svg"
+    cards = [{"kicker": "STORYFORGE · เรื่องเต็ม", "title": series["title"], "subtitle": series["logline"],
+              "art": str(first_art) if first_art.exists() else None}]
+    for n in numbers:
+        ep = load_episode(slug, n)
+        prev = decisions.get(n - 1)
+        if prev and prev.get("winner"):
+            votes = sum((prev.get("counts") or {}).values())
+            sub = f"ผู้ชมเลือก {prev['winner']}: {prev['winner_text']} ({votes} โหวต)"
+        else:
+            sub = "ตอนแรก" if n == 1 else ""
+        art = art_dir(slug, n) / "scene1.svg"
+        cards.append({"kicker": f"ตอนที่ {n}", "title": ep["title"], "subtitle": sub,
+                      "art": str(art) if art.exists() else None})
+    ending = "จบบริบูรณ์" if series["status"] == "completed" else "ตอนต่อไปมาใน Shorts — ไปโหวตเลือกทางกันได้เลย"
+    cards.append({"kicker": series["title"], "title": "ขอบคุณที่ติดตาม", "subtitle": ending, "art": None})
+    return cards
+
+
+def compile_series(slug: str, numbers: list[int] | None = None) -> tuple[Path, list[tuple[float, str]]]:
+    """Stitch released episodes into one 16:9 video with title cards. Returns (mp4, chapters)."""
+    numbers = numbers or [e["number"] for e in released_episodes(slug)]
+    if not numbers:
+        raise StoryForgeError(f"{slug} has no released episodes to compile")
+    MEDIA_DIR.mkdir(exist_ok=True)
+    out = MEDIA_DIR / f"{slug}-full-ep{numbers[0]:02d}-{numbers[-1]:02d}.mp4"
+    with tempfile.TemporaryDirectory() as tmp:
+        tmpd = Path(tmp)
+        cards = compilation_cards(slug, numbers)
+        write_json(tmpd / "cards.json", cards)
+        r = subprocess.run(["node", str(ROOT / "render" / "cards.mjs"), str(tmpd / "cards.json"), str(tmpd)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise StoryForgeError(f"cards failed: {(r.stderr or r.stdout).strip()[-500:]}")
+        enc = ["-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p",
+               "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2"]
+
+        def card_clip(i: int) -> Path:
+            clip = tmpd / f"seg-card{i}.mp4"
+            _ff_seg(["-loop", "1", "-t", str(CARD_SECONDS), "-i", str(tmpd / f"card{i}.png"), "-f", "lavfi", "-t",
+                     str(CARD_SECONDS), "-i", "anullsrc=r=44100:cl=stereo", "-vf",
+                     f"fade=in:st=0:d=0.5,fade=out:st={CARD_SECONDS - 0.5}:d=0.5", "-shortest", *enc, str(clip)])
+            return clip
+
+        decided = {d["episode"] for d in load_series(slug).get("decisions", []) if d.get("winner")}
+        segments, chapters, clock = [card_clip(0)], [(0.0, load_series(slug)["title"])], float(CARD_SECONDS)
+        for i, n in enumerate(numbers, start=1):
+            ep_video = render(slug, n)  # uses committed voice clips, so no TTS quota is spent
+            card = card_clip(i)
+            body = tmpd / f"seg-ep{n}.mp4"
+            # voting on this episode is over: drop its "comment A/B/C" end card; the next card shows the result
+            trim = ["-t", f"{_seconds(ep_video) - END_CARD_SECONDS:.2f}"] if n in decided else []
+            _ff_seg(["-i", str(ep_video), *trim, "-filter_complex",
+                     "[0:v]split[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,"
+                     "boxblur=30:5,eq=brightness=-0.25[bg];[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0[v]",
+                     "-map", "[v]", "-map", "0:a", *enc, str(body)])
+            chapters.append((clock, f"ตอนที่ {n} — {load_episode(slug, n)['title']}"))
+            clock += CARD_SECONDS + _seconds(body)
+            segments += [card, body]
+        segments.append(card_clip(len(numbers) + 1))
+        lst = tmpd / "list.txt"
+        lst.write_text("".join(f"file '{s}'\n" for s in segments))
+        _ff_seg(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
+    if out.stat().st_size > 95 * 1024 * 1024:  # keep under Windsor.ai's 100 MB upload limit
+        smaller = out.with_name(out.stem + "-small.mp4")
+        kbps = int(95 * 8 * 1024 / max(1.0, _seconds(out))) - 140
+        _ff_seg(["-i", str(out), "-c:v", "libx264", "-preset", "veryfast", "-b:v", f"{max(kbps, 300)}k",
+                 "-maxrate", f"{max(kbps, 300)}k", "-bufsize", f"{2 * max(kbps, 300)}k", "-c:a", "copy", str(smaller)])
+        smaller.replace(out)
+    return out, chapters
+
+
+def upload_compilation(slug: str, numbers: list[int] | None = None, opener=None, push=True) -> str:
+    """Build and upload a long-form compilation; record it in series.json."""
+    series = load_series(slug)
+    numbers = numbers or compile_due(slug) or [e["number"] for e in released_episodes(slug)]
+    video, chapters = compile_series(slug, numbers)
+    span = f"{numbers[0]}" if len(numbers) == 1 else f"{numbers[0]}–{numbers[-1]}"
+    title = f"{series['title']} | รวมตอน {span} (เรื่องเต็ม)"
+    chapter_lines = "\n".join(f"{_chapter_time(t)} {name}" for t, name in chapters)
+    description = (f"{series['logline']}\n\nเรื่องที่ผู้ชมเป็นคนเลือกทางเดินเอง รวมทุกตอนไว้ในคลิปเดียว\n\n{chapter_lines}\n\n"
+                   "ตอนใหม่และการโหวตอยู่ใน Shorts ของช่อง — คอมเมนต์ A, B หรือ C เพื่อเลือกทางต่อไป\n\n"
+                   "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#เรื่องเล่า #เรื่องสั้น #เลือกเองได้")
+    publish_at = next_upload_slot(slots=LONG_UPLOAD_SLOTS).isoformat()
+    params = {"video_url": stage_file(video, f"{slug} full {span}", push=push), "title": title[:100],
+              "description": description[:5000], "tags": ["interactive story", series["title"], "เรื่องเต็ม"],
+              "category_id": "24", "made_for_kids": False, "privacy_status": "private", "publish_at": publish_at}
+    result = windsor_action("upload_video", params, opener=opener)
+    video_id = _find_key(result, "video_id")
+    if not video_id:
+        raise StoryForgeError(f"upload_video returned no video id: {str(result)[:300]}")
+    series = load_series(slug)
+    series.setdefault("compilations", []).append({"episodes": numbers, "video_id": video_id, "published_at": publish_at})
+    save_series(series)
+    return f"{slug} long-form {span} uploaded: https://www.youtube.com/watch?v={video_id} (public at {publish_at})"
+
+
+# --------------------------------------------------------------------------- research + comments
+
+RESEARCH_DIR = ROOT / "research"
+
+
+def _rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def _save_research(name: str, body: str) -> Path:
+    path = RESEARCH_DIR / f"{now().astimezone(BANGKOK).date().isoformat()}-{name}.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(body.rstrip() + "\n", encoding="utf-8")
+    return path
+
+
+def analyze_episode(slug: str, number: int, opener=None) -> str:
+    """Gemini watches the published episode; the analysis and lesson go into the episode file."""
+    import insights
+
+    ep = load_episode(slug, number)
+    if not ep.get("youtube_video_id"):
+        raise StoryForgeError(f"{slug} ep{number:02d} has no YouTube video yet")
+    try:
+        r = insights.analyze_video(f"https://www.youtube.com/watch?v={ep['youtube_video_id']}", ep.get("stats"), opener)
+    except insights.InsightUnavailable as e:
+        raise StoryForgeError(f"video analysis unavailable: {e}") from None
+    ep["analysis"] = {"model": r["model"], "lesson": r["lesson"], "analyzed_at": now().isoformat(timespec="seconds"),
+                      "stats_at_analysis": ep.get("stats")}
+    write_json(episode_path(slug, number), ep)
+    path = _save_research(f"{slug}-ep{number:02d}-analysis", f"# {slug} ep{number:02d}\n\n{r['analysis']}\n\n_model: {r['model']}_")
+    return f"{_rel(path)}\nLESSON: {r['lesson'] or '(none)'}"
+
+
+def analyze_url(url: str, opener=None) -> str:
+    import insights
+
+    try:
+        r = insights.analyze_video(url, opener=opener)
+    except insights.InsightUnavailable as e:
+        raise StoryForgeError(f"video analysis unavailable: {e}") from None
+    slug = re.sub(r"[^A-Za-z0-9_-]", "", url.rsplit("=", 1)[-1].rsplit("/", 1)[-1])[:20] or "video"
+    path = _save_research(f"competitor-{slug}", f"# {url}\n\n{r['analysis']}\n\n_model: {r['model']}_")
+    return f"{_rel(path)}\nLESSON: {r['lesson'] or '(none)'}"
+
+
+def research_trends(scope: str, opener=None) -> str:
+    import insights
+
+    try:
+        r = insights.trends(scope, opener)
+    except insights.InsightUnavailable as e:
+        raise StoryForgeError(f"trend search unavailable ({e}); research with your own web search instead") from None
+    sources = "\n".join(f"- {s}" for s in r["sources"])
+    path = _save_research("trends", f"# Trends — {scope}\n\n{r['report']}\n\n## Sources\n{sources}\n\n_model: {r['model']}_")
+    return _rel(path)
+
+
+def episode_comments(slug: str, number: int, opener=None) -> list[dict]:
+    """Comments on a published episode, newest first, with ids for reply_to_comment."""
+    ep = load_episode(slug, number)
+    vid = ep.get("youtube_video_id")
+    if not vid:
+        raise StoryForgeError(f"{slug} ep{number:02d} has no YouTube video yet")
+    published = parse_ts(ep.get("published_at")) or now()
+    rows = windsor_query(COMMENT_FIELDS, date_from=published.date(), date_to=now().date(), opener=opener)
+    out = [{"id": r.get("comment_id"), "author": r.get("comment_author"), "text": r.get("comment_text"),
+            "at": r.get("comment_published_at"), "vote": parse_choice(r.get("comment_text") or "")}
+           for r in rows if r.get("comment_video_id") == vid]
+    return sorted(out, key=lambda c: str(c["at"] or ""), reverse=True)
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None) -> int:
@@ -684,6 +962,19 @@ def main(argv=None) -> int:
         c = sub.add_parser(name, help=help_)
         c.add_argument("slug")
         c.add_argument("number", type=int)
+    for name, help_ in (("analyze", "Gemini watches a published episode: what works, what does not, one lesson"),
+                        ("comments", "comments on a published episode with ids, newest first")):
+        c = sub.add_parser(name, help=help_)
+        c.add_argument("slug")
+        c.add_argument("number", type=int)
+    for name, help_ in (("compile", "build the long-form 16:9 compilation of a series' released episodes"),
+                        ("upload-long", "build and upload the long-form compilation (due episodes, else all)")):
+        c = sub.add_parser(name, help=help_)
+        c.add_argument("slug")
+    au = sub.add_parser("analyze-url", help="Gemini analyses any public YouTube video (e.g. a competitor's hit)")
+    au.add_argument("url")
+    tr = sub.add_parser("trends", help="search what story videos are trending (needs Gemini search; paid tier)")
+    tr.add_argument("--scope", default="Thailand and worldwide")
     act = sub.add_parser("action", help="run a Windsor.ai YouTube write action, e.g. reply_to_comment")
     act.add_argument("name")
     act.add_argument("params", help="JSON object matching the action's schema")
@@ -704,7 +995,9 @@ def main(argv=None) -> int:
             print("\n".join(close_due_votes()) or "votes: nothing to close")
         elif args.cmd == "status":
             for slug in all_slugs():
-                print(f"{slug}: {next_action(slug)}")
+                due = compile_due(slug)
+                extra = f" | long-form due (eps {due[0]}-{due[-1]}): upload-long {slug}" if due else ""
+                print(f"{slug}: {next_action(slug)}{extra}")
         elif args.cmd == "report":
             print(json.dumps(channel_report(), ensure_ascii=False, indent=2))
         elif args.cmd == "validate":
@@ -720,13 +1013,27 @@ def main(argv=None) -> int:
         elif args.cmd == "publish":
             print(publish(args.slug, args.number, args.video_id, args.at))
         elif args.cmd == "render":
-            print(f"rendered {render(args.slug, args.number).relative_to(ROOT)}")
+            print(f"rendered {_rel(render(args.slug, args.number))}")
         elif args.cmd == "stage-video":
             print(stage_video(args.slug, args.number))
         elif args.cmd == "upload-info":
             print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "upload":
             print(upload(args.slug, args.number))
+        elif args.cmd == "compile":
+            path, chapters = compile_series(args.slug)
+            print(_rel(path))
+            print("\n".join(f"{_chapter_time(s)} {n}" for s, n in chapters))
+        elif args.cmd == "upload-long":
+            print(upload_compilation(args.slug))
+        elif args.cmd == "analyze":
+            print(analyze_episode(args.slug, args.number))
+        elif args.cmd == "analyze-url":
+            print(analyze_url(args.url))
+        elif args.cmd == "trends":
+            print(research_trends(args.scope))
+        elif args.cmd == "comments":
+            print(json.dumps(episode_comments(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "action":
             print(json.dumps(windsor_action(args.name, json.loads(args.params)), ensure_ascii=False, indent=2))
     except StoryForgeError as e:
