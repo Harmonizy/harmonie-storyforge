@@ -9,7 +9,7 @@
 |---|---|
 | **Claude Code** | ตัดสินใจ, เกลาบท, ตรวจคุณภาพ (Quality Gate), วาดภาพ, เป็น Showrunner — ตามกฎใน `CLAUDE.md` |
 | **AI ฟรี** (Gemini, Groq, OpenRouter `:free`) | ร่างตอน, สรุปคอมเมนต์, คัดเทรนด์เป็นไอเดีย — สลับตัวสำรองอัตโนมัติ (`llm.py`) |
-| **เสียงพากย์ฟรี** | Gemini TTS → VachanaTTS (โมเดลไทย MIT รันบน CPU) ตรวจทุกคลิปด้วย Groq Whisper |
+| **เสียงพากย์ฟรี** | Gemini TTS → VachanaTTS (โมเดลไทย MIT รันบน CPU) — พากย์ครั้งเดียวแล้วใช้เลย ไม่มีการทดสอบหรือสร้างซ้ำ |
 | **Windsor.ai** | ยอดวิว / การดูจนจบ / ไลก์ ต่อคลิป + คอมเมนต์ "A/B/C" ที่นับเป็นโหวต |
 
 `storyforge.py` ไฟล์เดียว (Python standard library ล้วน ไม่ต้อง pip install) ทำงานที่ต้องแม่นยำ:

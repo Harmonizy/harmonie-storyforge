@@ -146,31 +146,37 @@ def wav_seconds(data: bytes) -> float:
 
 
 def _gemini(text: str, voice: str, opener=None) -> bytes:
-    """Speech from Gemini TTS, falling back across GEMINI_MODELS on quota errors and retrying
-    when a clip runs much longer than the text (the model added words of its own)."""
+    """Speech from Gemini TTS: one request per clip, never a retry that spends quota.
+
+    Moves to the next of GEMINI_MODELS only when a model refuses for quota (which costs nothing).
+    A clip much longer than its text (the model improvised) is not redone with Gemini: the next
+    provider (VachanaTTS, no quota) makes it instead.
+    """
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     limit, problems = max_voice_seconds(text), []
     for model in GEMINI_MODELS:
-        for _ in range(2):
-            try:
-                data = _post_json(GEMINI_URL.format(model=model), body, _gemini_key(), f"Gemini TTS {model}", opener)
-            except QuotaExceeded as e:
-                problems.append(str(e)[:120])
-                break  # this model's quota is used up: next model
-            try:
-                part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-            except (KeyError, IndexError, TypeError):
-                problems.append(f"{model}: no audio in reply")
-                continue
-            audio_bytes = base64.b64decode(part["data"])
-            if audio_bytes[:4] != b"RIFF":  # raw 16-bit PCM ("audio/L16;rate=24000")
-                audio_bytes = _pcm_to_wav(audio_bytes, int(part.get("mimeType", "").partition("rate=")[2] or 24000))
-            secs = wav_seconds(audio_bytes)
-            if secs <= limit:
-                return audio_bytes
-            problems.append(f"{model}: {secs:.1f}s for {len(text)} chars (limit {limit:.1f}s)")
+        # One request per clip: a successful request spends quota, so it is never repeated.
+        # Only a refused request (quota, HTTP 429), which spends nothing, moves on to the next model.
+        try:
+            data = _post_json(GEMINI_URL.format(model=model), body, _gemini_key(), f"Gemini TTS {model}", opener)
+        except QuotaExceeded as e:
+            problems.append(str(e)[:120])
+            continue
+        try:
+            part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        except (KeyError, IndexError, TypeError):
+            problems.append(f"{model}: no audio in reply")
+            break
+        audio_bytes = base64.b64decode(part["data"])
+        if audio_bytes[:4] != b"RIFF":  # raw 16-bit PCM ("audio/L16;rate=24000")
+            audio_bytes = _pcm_to_wav(audio_bytes, int(part.get("mimeType", "").partition("rate=")[2] or 24000))
+        secs = wav_seconds(audio_bytes)
+        if secs <= limit:
+            return audio_bytes
+        problems.append(f"{model}: {secs:.1f}s for {len(text)} chars (limit {limit:.1f}s)")
+        break  # improvised: do not spend another Gemini request; the next provider takes over
     if problems and all("429" in p for p in problems):
         raise QuotaExceeded("Gemini TTS daily quota used up on every model: " + " | ".join(problems))
     raise AudioError("Gemini TTS gave no usable clip: " + " | ".join(problems))
@@ -309,7 +315,7 @@ def speech_match(text: str, audio_bytes: bytes, opener=None) -> float | None:
     import difflib
     import uuid
 
-    if os.environ.get("SPEECH_CHECK", "1") != "1":
+    if os.environ.get("SPEECH_CHECK", "0") != "1":  # off by default: the owner wants no test calls
         return None
     boundary = uuid.uuid4().hex
     fields = [("model", "whisper-large-v3"), ("language", "th"), ("response_format", "text")]
@@ -344,7 +350,7 @@ def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0
                          "or GOOGLE_TTS_API_KEY")
     problems = []
     for provider in providers:
-        for attempt in range(2):  # a clip that fails the speech check gets one more try
+        for attempt in range(1):  # one try per provider: voice quota is never spent on a redo
             try:
                 if provider == "elevenlabs":
                     audio_bytes = _elevenlabs(text, eleven_voice, opener)

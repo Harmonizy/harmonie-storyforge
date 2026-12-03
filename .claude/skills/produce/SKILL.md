@@ -12,5 +12,5 @@ For each series that `python storyforge.py status` says needs an episode (at mos
 3. Quality gate (CLAUDE.md), preferably by a fresh subagent. Approve or rewrite once.
 4. Draw the scene SVGs for approved episodes (CLAUDE.md "Drawing the scenes"); reuse character
    groups from earlier episodes.
-5. `python storyforge.py render SLUG N` — voice-over (each clip is checked by Whisper), music,
-   captions. Look at the contact sheet and fix bad scenes. Commit the new `series/*/voice/` clips.
+5. `python storyforge.py render SLUG N` — voice-over (one TTS request per clip, never a test or a
+   redo), music, captions. Look at the contact sheet and fix bad scenes. Commit the new `series/*/voice/` clips.

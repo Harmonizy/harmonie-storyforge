@@ -139,15 +139,27 @@ def test_gemini_falls_back_to_next_model_on_quota(no_keys, monkeypatch, tmp_path
     assert [u.split("/models/")[1].split(":")[0] for u in urls] == ["m1", "m2"]
 
 
-def test_gemini_rejects_improvised_long_clip(no_keys, monkeypatch, tmp_path):
+def test_gemini_never_spends_a_second_request_on_an_improvised_clip(no_keys, monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_TTS", "G")
-    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1", "m2"])
     text = "ก" * 40  # limit = 40/10*1.5+1.5 = 7.5 s
-    replies = [silence(25), silence(4)]
-    audio.synthesize(text, tmp_path / "a.wav", opener=lambda req, timeout=None: FakeResponse(gemini_reply(replies.pop(0))))
-    assert audio.duration(tmp_path / "a.wav") == pytest.approx(4, abs=0.05)
+    calls = []
+
+    def opener(req, timeout=None):
+        calls.append(req.full_url)
+        return FakeResponse(gemini_reply(silence(25)))
     with pytest.raises(audio.AudioError, match="no usable clip"):
-        audio.synthesize(text, tmp_path / "b.wav", opener=lambda req, timeout=None: FakeResponse(gemini_reply(silence(25))))
+        audio.synthesize(text, tmp_path / "a.wav", opener=opener)
+    assert len(calls) == 1  # no retry on m1, no second model
+
+
+def test_improvised_gemini_clip_goes_to_vachana(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_TTS", "G")
+    monkeypatch.setenv("VACHANA_ENABLED", "1")
+    monkeypatch.setattr(audio, "_vachana_available", lambda: True)
+    monkeypatch.setattr(audio, "_vachana", lambda text, voice=None: silence(2))
+    out = audio.synthesize("ก" * 40, tmp_path / "a.wav", opener=lambda req, timeout=None: FakeResponse(gemini_reply(silence(25))))
+    assert audio.duration(out) == pytest.approx(2, abs=0.05)
 
 
 def test_gemini_all_quotas_used(no_keys, monkeypatch, tmp_path):
@@ -302,8 +314,8 @@ def test_tts_order_override(no_keys, monkeypatch):
 
 
 def test_speech_check_rejects_and_falls_back(no_keys, monkeypatch, tmp_path):
-    """A Gemini clip that does not say the text (e.g. it read its instructions) is redone, then
-    the next provider is used."""
+    """With SPEECH_CHECK=1, a Gemini clip that does not say the text goes to the next provider
+    without spending a second Gemini request."""
     monkeypatch.setenv("GEMINI_TTS", "g")
     monkeypatch.setenv("SPEECH_CHECK", "1")
     monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
@@ -316,12 +328,12 @@ def test_speech_check_rejects_and_falls_back(no_keys, monkeypatch, tmp_path):
         if "audio/transcriptions" in req.full_url:
             calls["whisper"] += 1
             assert b'name="language"' in req.data and b"whisper-large-v3" in req.data
-            # first two transcripts (Gemini) are wrong, the third (Vachana) matches
-            return FakeResponse("อ่านด้วยน้ำเสียงลึกลับ".encode() if calls["whisper"] <= 2 else "ฉันชื่อมายา".encode())
+            # the Gemini transcript is wrong, the Vachana one matches
+            return FakeResponse("อ่านด้วยน้ำเสียงลึกลับ".encode() if calls["whisper"] == 1 else "ฉันชื่อมายา".encode())
         calls["gemini"] += 1
         return FakeResponse(gemini_reply(silence(0.5)))
     out = audio.synthesize("ฉันชื่อมายา", tmp_path / "a.wav", opener=opener)
-    assert calls == {"gemini": 2, "whisper": 3}
+    assert calls == {"gemini": 1, "whisper": 2}  # Gemini is not asked twice
     assert audio.duration(out) == pytest.approx(0.4, abs=0.05)
 
 

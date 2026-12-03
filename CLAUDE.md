@@ -108,14 +108,20 @@ model run on the CPU, no quota; its 63 MB voice downloads from HuggingFace on fi
 `VACHANA_VOICE`, default `th_f_2`, or a series' `"vachana_voice"`: `th_f_1`, `th_f_2`, `th_m_1`,
 `th_m_2`), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`), Google Cloud TTS
 (`GOOGLE_TTS_API_KEY`). ElevenLabs is off by default because its free plan does not allow
-commercial use; add `elevenlabs` to `TTS_ORDER` only on a commercial plan. Every clip is
-transcribed by Groq Whisper and compared with its text: below `MIN_SPEECH_MATCH` (0.8) it is
-redone, then the next provider is used (this caught Gemini reading its instructions aloud). Every clip is saved in git under
+commercial use; add `elevenlabs` to `TTS_ORDER` only on a commercial plan.
+
+**Voice quota rule (from the owner): voice each clip once and use it — no tests, no redos.**
+Never synthesise speech to try a voice, a model or a setting, and never regenerate a clip that
+already exists. `audio.py` makes one request per clip; only a request refused for quota (which
+costs nothing) moves to the next model. A Gemini clip that runs far longer than its text is not
+redone with Gemini: VachanaTTS (no quota) makes it instead. The Groq Whisper check is off
+(`SPEECH_CHECK=0`); turn it on only if the owner asks. Every clip is saved in git under
 `series/<slug>/voice/epNN/` (commit it), so re-renders and compilations never spend TTS quota
 again; a clip is redone only if its narration or voice changed. Scenes stretch to fit the
 voice. When a provider runs out mid-episode the next one fills in, so an episode can mix two
 voices: if that happens, say so in the report and consider re-rendering it once the first
-provider has quota again (delete that episode's `voice/epNN/` folder first). Clips that run far longer than their text (the model improvised) are discarded and redone.
+provider has quota again (delete that episode's `voice/epNN/` folder first) — only if the owner
+asks, since that spends quota again.
 If no voice can be made the render fails and the episode stays `approved` for the next run;
 with no key at all the video has captions and music only. A series can pick its narrator with an
 optional `"voice"` in `series.json` (a Gemini prebuilt voice name such as `Kore`, the default).
