@@ -149,6 +149,28 @@ Use evidence, not guesses, and fall back when a service is out of quota:
 - **Comments:** read `comments SLUG N` for the newest episodes: what viewers liked, were
   confused by, or asked for. Feed real patterns into learnings and new series ideas.
 
+### vidIQ plugin (when its `mcp__vidIQ__*` tools are available)
+
+The best source for Thai trend data. The plan has **150 credits a month** (check
+`vidiq_balance`, free), so spend about **30 a week** and keep 20 in reserve; log every paid call
+and its result in `research/<date>-*-vidiq.md`.
+
+| Need | Tool (credits) | Notes |
+|---|---|---|
+| What Thai story Shorts are hot | `vidiq_trending_videos` (5) | `videoFormat: short`, `videoTitleLanguage: th`, `titleQuery` in Thai, `sortBy: recentVphEngaged`. Weekly. |
+| Rising search topics | `vidiq_keyword_research` mode `rising` (5) | `niche` in English, `language: th`. Every two weeks. |
+| What the niche's viewers ask for | `vidiq_comment_insights` mode `discover` (5) | `niche` in English, `language: th`. Monthly. |
+| Why a hit works | `vidiq_watch_shortform_content` | one Short from the trending list, when a format looks worth copying. |
+| Breakout long-form | `vidiq_outliers` (5) | long-form only: Thai Shorts are not indexed. |
+| Free | `vidiq_voiceover_list_voices`, `vidiq_trend_categories`, `vidiq_balance` | |
+
+Avoid `vidiq_video_watch` (25 per long video) unless a compilation needs a deep comparison.
+vidIQ also has Thai ElevenLabs voices (`vidiq_voiceover_generate`; Songkran = male narrator,
+Nikita = female broadcaster): a last-resort voice when every TTS provider in `audio.py` fails.
+Without the plugin, use Gemini (`analyze`, `trends`) and your own web search as above.
+The 2026-12-03 scan (`research/2026-12-03-trends-vidiq.md`) found Thai folklore and belief
+stories far ahead of other story Shorts; read it before planning a new series.
+
 ## Long-form videos
 
 Besides Shorts, each series gets a 16:9 "full story" compilation: title card, then every released
