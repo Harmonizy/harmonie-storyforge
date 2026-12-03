@@ -85,13 +85,17 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
-under the voice (`audio.py`). TTS providers are tried in order, each only if its key is set:
-Gemini TTS (`GEMINI_TTS`; models in `GEMINI_TTS_MODELS`, the free tier allows 10 requests a day
+under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER`, each only if its key is set:
+ElevenLabs (`ELEVENLAB_KEY`; voice `ELEVENLABS_VOICE`, default Nikita, a Thai female broadcaster;
+a series may set `"elevenlabs_voice"`, e.g. Songkran `xYmBpJREC3WfqEFpbPvO` for a male narrator;
+the model is the first one ElevenLabs lists as speaking Thai), Gemini TTS (`GEMINI_TTS`; models in `GEMINI_TTS_MODELS`, the free tier allows 10 requests a day
 per model), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`, voice `AZURE_TTS_VOICE`),
 Google Cloud TTS (`GOOGLE_TTS_API_KEY`). Every clip is saved in git under
 `series/<slug>/voice/epNN/` (commit it), so re-renders and compilations never spend TTS quota
 again; a clip is redone only if its narration or voice changed. Scenes stretch to fit the
-voice. Clips that run far longer than their text (the model improvised) are discarded and redone.
+voice. When a provider runs out mid-episode the next one fills in, so an episode can mix two
+voices: if that happens, say so in the report and consider re-rendering it once the first
+provider has quota again (delete that episode's `voice/epNN/` folder first). Clips that run far longer than their text (the model improvised) are discarded and redone.
 If no voice can be made the render fails and the episode stays `approved` for the next run;
 with no key at all the video has captions and music only. A series can pick its narrator with an
 optional `"voice"` in `series.json` (a Gemini prebuilt voice name such as `Kore`, the default).

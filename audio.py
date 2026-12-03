@@ -1,7 +1,7 @@
 """Voice-over and background music for StoryForge episodes. Standard library + ffmpeg (+ numpy).
 
 - Voice: Thai narration, one clip per scene, cached in media/tts/. Providers in fallback order:
-  Gemini TTS (GEMINI_TTS / GEMINI_API_KEY), Azure Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION),
+  ElevenLabs (ELEVENLAB_KEY / ELEVENLABS_API_KEY), Gemini TTS (GEMINI_TTS / GEMINI_API_KEY), Azure Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION),
   Google Cloud TTS (GOOGLE_TTS_API_KEY); with none, episodes render with captions and music only.
 - Music: an original, quiet score synthesised with numpy from a per-genre chord progression
   (pads plus a soft arpeggio), ducked under the voice.
@@ -28,7 +28,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 GEMINI_MODELS = [m.strip() for m in os.environ.get(
     "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
 THAI_CHARS_PER_SECOND = 10.0  # measured 9.6-11.8 chars/s with Gemini TTS; overruns ran 2-3x longer
-DEFAULT_VOICES = {"gemini": "Kore", "azure": os.environ.get("AZURE_TTS_VOICE", "th-TH-PremwadeeNeural"),
+DEFAULT_VOICES = {"elevenlabs": "", "gemini": "Kore", "azure": os.environ.get("AZURE_TTS_VOICE", "th-TH-PremwadeeNeural"),
                   "cloud": os.environ.get("TTS_VOICE", "th-TH-Neural2-C")}
 RETRY_DELAYS = (3, 8)  # seconds between attempts on 429/5xx
 VOICE_LEAD_IN = 0.35   # seconds of silence before a scene's voice starts
@@ -50,16 +50,28 @@ def _gemini_key() -> str:
     return os.environ.get("GEMINI_TTS") or os.environ.get("GEMINI_API_KEY") or ""
 
 
+ELEVENLABS_URL = "https://api.elevenlabs.io/v1"
+# Nikita (Thai female broadcaster) from the ElevenLabs voice library; Songkran (Thai male narrator)
+# is xYmBpJREC3WfqEFpbPvO. A series can set "elevenlabs_voice" in series.json.
+ELEVENLABS_VOICE = os.environ.get("ELEVENLABS_VOICE", "8NwLQzLG93MiNxGxKyvC")
+ELEVENLABS_MODEL_PREFERENCE = ["eleven_v4", "eleven_v3", "eleven_multilingual_v2"]
+_elevenlabs_model_cache: list[str] = []
+
+
+def _elevenlabs_key() -> str:
+    return os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("ELEVENLAB_KEY") or ""
+
+
 def tts_providers() -> list[str]:
-    """Configured TTS providers in fallback order: Gemini, then Azure, then Google Cloud."""
-    out = []
-    if _gemini_key():
-        out.append("gemini")
-    if os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION"):
-        out.append("azure")
-    if os.environ.get("GOOGLE_TTS_API_KEY"):
-        out.append("cloud")
-    return out
+    """Configured TTS providers in fallback order (TTS_ORDER, default ElevenLabs, Gemini, Azure, Cloud)."""
+    configured = {
+        "elevenlabs": bool(_elevenlabs_key()),
+        "gemini": bool(_gemini_key()),
+        "azure": bool(os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION")),
+        "cloud": bool(os.environ.get("GOOGLE_TTS_API_KEY")),
+    }
+    order = [p.strip() for p in os.environ.get("TTS_ORDER", "elevenlabs,gemini,azure,cloud").split(",") if p.strip()]
+    return [p for p in order if configured.get(p)]
 
 
 def tts_provider() -> str | None:
@@ -72,7 +84,10 @@ def tts_configured() -> bool:
 
 
 def default_voice() -> str:
-    return DEFAULT_VOICES.get(tts_provider() or "gemini", "Kore")
+    """The narrator name used for caching and saved-clip matching (ElevenLabs uses its own voice id)."""
+    first = next((p for p in tts_providers() if p != "elevenlabs"), "gemini")
+    voice = DEFAULT_VOICES.get(first, "Kore")
+    return f"eleven:{ELEVENLABS_VOICE}|{voice}" if tts_provider() == "elevenlabs" else voice
 
 
 def _post_json(url: str, body: dict, key: str, label: str, opener=None) -> dict:
@@ -181,23 +196,92 @@ def _cloud(text: str, opener=None) -> bytes:
     return base64.b64decode(data["audioContent"])
 
 
-def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None) -> Path:
+def elevenlabs_model(opener=None) -> str:
+    """ELEVENLABS_MODEL, else the first preferred model whose language list includes Thai."""
+    if os.environ.get("ELEVENLABS_MODEL"):
+        return os.environ["ELEVENLABS_MODEL"]
+    if _elevenlabs_model_cache:
+        return _elevenlabs_model_cache[0]
+    req = urllib.request.Request(f"{ELEVENLABS_URL}/models", headers={"xi-api-key": _elevenlabs_key()})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=60) as resp:
+            models = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise AudioError(f"ElevenLabs models HTTP {e.code}") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise AudioError(f"network error talking to ElevenLabs ({type(e).__name__})") from None
+    thai = {m.get("model_id") for m in models if m.get("can_do_text_to_speech", True)
+            and any(l.get("language_id") == "th" for l in m.get("languages") or [])}
+    for model in ELEVENLABS_MODEL_PREFERENCE + sorted(thai):
+        if model in thai:
+            _elevenlabs_model_cache.append(model)
+            return model
+    raise AudioError("no ElevenLabs model lists Thai")
+
+
+def _to_wav(data: bytes) -> bytes:
+    """Any audio ffmpeg can read -> 24 kHz mono 16-bit WAV (via a file: a piped WAV has no length)."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp) / "in", Path(tmp) / "out.wav"
+        src.write_bytes(data)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1",
+                            "-ar", "24000", str(dst)], capture_output=True)
+        if r.returncode != 0 or not dst.exists():
+            raise AudioError("could not decode ElevenLabs audio")
+        return dst.read_bytes()
+
+
+def _elevenlabs(text: str, voice: str | None = None, opener=None) -> bytes:
+    body = {"text": text, "model_id": elevenlabs_model(opener)}
+    req = urllib.request.Request(f"{ELEVENLABS_URL}/text-to-speech/{voice or ELEVENLABS_VOICE}?output_format=mp3_44100_128",
+                                 data=json.dumps(body).encode(), method="POST",
+                                 headers={"xi-api-key": _elevenlabs_key(), "Content-Type": "application/json",
+                                          "Accept": "audio/mpeg"})
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            with (opener or urllib.request.urlopen)(req, timeout=180) as resp:
+                audio_bytes = _to_wav(resp.read())
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read()[:300].decode(errors="replace")
+            if e.code in (401, 402, 429) and ("quota" in detail or "credit" in detail or e.code != 401):
+                raise QuotaExceeded(f"ElevenLabs HTTP {e.code} (quota): {detail[:150]}") from None
+            if e.code >= 500 and attempt < len(RETRY_DELAYS):
+                time.sleep(RETRY_DELAYS[attempt])
+                continue
+            raise AudioError(f"ElevenLabs HTTP {e.code}: {detail[:150]}") from None
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            raise AudioError(f"network error talking to ElevenLabs ({type(e).__name__})") from None
+    secs = wav_seconds(audio_bytes)
+    if secs > max_voice_seconds(text):
+        raise AudioError(f"ElevenLabs clip {secs:.1f}s is too long for {len(text)} chars")
+    return audio_bytes
+
+
+def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None,
+               eleven_voice: str | None = None) -> Path:
     """Thai speech for `text` as WAV at `out`, cached on disk.
 
-    Providers are tried in order (Gemini, Azure, Google Cloud: whichever have keys), so a quota
-    or outage at one falls through to the next. `voice` is a Gemini voice name; Azure and Cloud
-    use AZURE_TTS_VOICE / TTS_VOICE. Gemini gets the text alone: a style note made it improvise.
+    Providers are tried in TTS_ORDER (default ElevenLabs, Gemini, Azure, Google Cloud: whichever
+    have keys), so a quota or outage at one falls through to the next. `voice` is a Gemini voice
+    name and `eleven_voice` an ElevenLabs voice id; Azure and Cloud use AZURE_TTS_VOICE / TTS_VOICE. Gemini gets the text alone: a style note made it improvise.
     """
     if out.exists() and out.stat().st_size > 0:
         return out
     providers = tts_providers()
     if not providers:
-        raise AudioError("no TTS key: set GEMINI_TTS, AZURE_SPEECH_KEY + AZURE_SPEECH_REGION, or GOOGLE_TTS_API_KEY")
+        raise AudioError("no TTS key: set ELEVENLAB_KEY, GEMINI_TTS, AZURE_SPEECH_KEY + AZURE_SPEECH_REGION, "
+                         "or GOOGLE_TTS_API_KEY")
     problems = []
     for provider in providers:
         try:
-            if provider == "gemini":
-                audio_bytes = _gemini(text, voice or DEFAULT_VOICES["gemini"], opener)
+            if provider == "elevenlabs":
+                audio_bytes = _elevenlabs(text, eleven_voice, opener)
+            elif provider == "gemini":
+                gemini_voice = (voice or "").rsplit("|", 1)[-1] or DEFAULT_VOICES["gemini"]
+                audio_bytes = _gemini(text, gemini_voice, opener)
             elif provider == "azure":
                 audio_bytes = _azure(text, opener)
             else:

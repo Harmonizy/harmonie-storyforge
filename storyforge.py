@@ -564,7 +564,8 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
         try:
             for i, s in enumerate(manifest["scenes"]):
                 if not clips[i]:
-                    raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice), voice)
+                    raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice), voice,
+                                           eleven_voice=series.get("elevenlabs_voice"))
                     clips[i] = save_voice(slug, number, i + 1, s["narration"], voice, raw)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None

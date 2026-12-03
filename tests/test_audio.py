@@ -50,9 +50,11 @@ def test_music_is_quiet_and_full_length(genre):
 
 @pytest.fixture
 def no_keys(monkeypatch):
-    for k in ("GEMINI_TTS", "GEMINI_API_KEY", "GOOGLE_TTS_API_KEY", "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"):
+    for k in ("GEMINI_TTS", "GEMINI_API_KEY", "GOOGLE_TTS_API_KEY", "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION",
+              "ELEVENLAB_KEY", "ELEVENLABS_API_KEY", "ELEVENLABS_MODEL", "TTS_ORDER"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(audio, "RETRY_DELAYS", (0, 0))
+    audio._elevenlabs_model_cache.clear()
 
 
 def test_provider_choice(no_keys, monkeypatch):
@@ -224,3 +226,69 @@ def test_soundtrack_places_voice_and_ducks_music(tmp_path):
 def test_soundtrack_without_voice_is_music(tmp_path):
     track = audio.build_soundtrack([{}, {}], [3.0, 3.0], 2.0, "HORROR", tmp_path, [None, None])
     assert abs(audio.duration(track) - 8.0) < 0.1
+
+
+def mp3(seconds: float) -> bytes:
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=d={seconds}", "-f", "mp3", "pipe:1"],
+                       capture_output=True, check=True)
+    return r.stdout
+
+
+MODELS = [
+    {"model_id": "eleven_flash_v2_5", "can_do_text_to_speech": True, "languages": [{"language_id": "en"}]},
+    {"model_id": "eleven_v3", "can_do_text_to_speech": True, "languages": [{"language_id": "en"}, {"language_id": "th"}]},
+]
+
+
+def test_elevenlabs_first_picks_thai_model_and_converts_to_wav(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("ELEVENLAB_KEY", "EL")
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    assert audio.tts_providers() == ["elevenlabs", "gemini"]
+    sent = []
+
+    def opener(req, timeout=None):
+        sent.append(req)
+        if req.full_url.endswith("/models"):
+            return FakeResponse(json.dumps(MODELS).encode())
+        return FakeResponse(mp3(1.0))
+    out = audio.synthesize("ฉันชื่อมายา", tmp_path / "a.wav", eleven_voice="VOICE1", opener=opener)
+    tts = sent[-1]
+    assert "/text-to-speech/VOICE1?output_format=mp3_44100_128" in tts.full_url
+    assert tts.get_header("Xi-api-key") == "EL" and json.loads(tts.data) == {"text": "ฉันชื่อมายา", "model_id": "eleven_v3"}
+    assert out.read_bytes()[:4] == b"RIFF" and audio.duration(out) == pytest.approx(1.0, abs=0.1)
+
+
+def test_elevenlabs_quota_falls_back_to_gemini(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("ELEVENLAB_KEY", "EL")
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_v3")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
+    hosts = []
+
+    def opener(req, timeout=None):
+        hosts.append(req.full_url.split("/")[2])
+        if "elevenlabs" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 401, "x", {}, io.BytesIO(b'{"detail":{"status":"quota_exceeded"}}'))
+        return FakeResponse(gemini_reply(silence(0.5)))
+    audio.synthesize("x", tmp_path / "a.wav", opener=opener)
+    assert hosts == ["api.elevenlabs.io", "generativelanguage.googleapis.com"]
+
+
+def test_elevenlabs_rejects_overlong_clip(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("ELEVENLAB_KEY", "EL")
+    monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_v3")
+    with pytest.raises(audio.AudioError, match="too long"):
+        audio.synthesize("สั้น", tmp_path / "a.wav", opener=lambda req, timeout=None: FakeResponse(mp3(20)))
+
+
+def test_no_thai_model(no_keys, monkeypatch):
+    monkeypatch.setenv("ELEVENLAB_KEY", "EL")
+    with pytest.raises(audio.AudioError, match="no ElevenLabs model lists Thai"):
+        audio.elevenlabs_model(opener=lambda req, timeout=None: FakeResponse(json.dumps(MODELS[:1]).encode()))
+
+
+def test_tts_order_override(no_keys, monkeypatch):
+    monkeypatch.setenv("ELEVENLAB_KEY", "EL")
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    monkeypatch.setenv("TTS_ORDER", "gemini,elevenlabs")
+    assert audio.tts_providers() == ["gemini", "elevenlabs"]
