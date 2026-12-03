@@ -1,7 +1,8 @@
 """Voice-over and background music for StoryForge episodes. Standard library + ffmpeg (+ numpy).
 
-- Voice: Thai narration, one clip per scene, cached in media/tts/. Providers in fallback order:
-  ElevenLabs (ELEVENLAB_KEY / ELEVENLABS_API_KEY), Gemini TTS (GEMINI_TTS / GEMINI_API_KEY), Azure Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION),
+- Voice: Thai narration, one clip per scene, cached in media/tts/. Providers in TTS_ORDER, default
+  Gemini TTS, then VachanaTTS (free Thai model on the CPU), then Azure / Google Cloud; ElevenLabs
+  only when added to TTS_ORDER. Every clip is checked against its text with Groq Whisper. Gemini TTS (GEMINI_TTS / GEMINI_API_KEY), Azure Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION),
   Google Cloud TTS (GOOGLE_TTS_API_KEY); with none, episodes render with captions and music only.
 - Music: an original, quiet score synthesised with numpy from a per-genre chord progression
   (pads plus a soft arpeggio), ducked under the voice.
@@ -28,7 +29,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 GEMINI_MODELS = [m.strip() for m in os.environ.get(
     "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
 THAI_CHARS_PER_SECOND = 10.0  # measured 9.6-11.8 chars/s with Gemini TTS; overruns ran 2-3x longer
-DEFAULT_VOICES = {"elevenlabs": "", "gemini": "Kore", "azure": os.environ.get("AZURE_TTS_VOICE", "th-TH-PremwadeeNeural"),
+DEFAULT_VOICES = {"elevenlabs": "", "vachana": "", "gemini": "Kore", "azure": os.environ.get("AZURE_TTS_VOICE", "th-TH-PremwadeeNeural"),
                   "cloud": os.environ.get("TTS_VOICE", "th-TH-Neural2-C")}
 RETRY_DELAYS = (3, 8)  # seconds between attempts on 429/5xx
 VOICE_LEAD_IN = 0.35   # seconds of silence before a scene's voice starts
@@ -62,15 +63,26 @@ def _elevenlabs_key() -> str:
     return os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("ELEVENLAB_KEY") or ""
 
 
+def _vachana_available() -> bool:
+    import importlib.util
+    return os.environ.get("VACHANA_ENABLED", "1") == "1" and importlib.util.find_spec("vachanatts") is not None
+
+
 def tts_providers() -> list[str]:
-    """Configured TTS providers in fallback order (TTS_ORDER, default ElevenLabs, Gemini, Azure, Cloud)."""
+    """Configured TTS providers in fallback order.
+
+    TTS_ORDER, default Gemini, then VachanaTTS (free MIT Thai model run on the CPU, no quota),
+    then Azure and Google Cloud if their keys are set. ElevenLabs is left out by default (its free
+    plan does not allow commercial use); add it to TTS_ORDER on a commercial plan.
+    """
     configured = {
         "elevenlabs": bool(_elevenlabs_key()),
         "gemini": bool(_gemini_key()),
+        "vachana": _vachana_available(),
         "azure": bool(os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION")),
         "cloud": bool(os.environ.get("GOOGLE_TTS_API_KEY")),
     }
-    order = [p.strip() for p in os.environ.get("TTS_ORDER", "elevenlabs,gemini,azure,cloud").split(",") if p.strip()]
+    order = [p.strip() for p in os.environ.get("TTS_ORDER", "gemini,vachana,azure,cloud").split(",") if p.strip()]
     return [p for p in order if configured.get(p)]
 
 
@@ -260,8 +272,64 @@ def _elevenlabs(text: str, voice: str | None = None, opener=None) -> bytes:
     return audio_bytes
 
 
+VACHANA_VOICE = os.environ.get("VACHANA_VOICE", "th_f_2")  # th_f_1, th_f_2, th_m_1, th_m_2
+VACHANA_DIR = Path(os.environ.get("VACHANA_DIR", Path(__file__).resolve().parent / "media" / "vachana"))
+
+
+def _vachana(text: str, voice: str | None = None) -> bytes:
+    """VachanaTTS on the CPU. Its voice model (63 MB) downloads from HuggingFace on first use."""
+    import tempfile
+
+    VACHANA_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "v.wav"
+        code = "import sys; from vachanatts import TTS; TTS(sys.argv[1], voice=sys.argv[2], output=sys.argv[3])"
+        r = subprocess.run(["python", "-W", "ignore", "-c", code, text, voice or VACHANA_VOICE, str(out)],
+                           cwd=VACHANA_DIR, capture_output=True, text=True, timeout=600)
+        if r.returncode != 0 or not out.exists():
+            raise AudioError(f"VachanaTTS failed: {(r.stderr or r.stdout).strip()[-200:]}")
+        return _to_wav(out.read_bytes())
+
+
+WHISPER_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+MIN_SPEECH_MATCH = float(os.environ.get("MIN_SPEECH_MATCH", "0.8"))
+
+
+def _normalise(s: str) -> str:
+    import re
+    return re.sub(r"[\s\W_]+", "", s)
+
+
+def speech_match(text: str, audio_bytes: bytes, opener=None) -> float | None:
+    """How closely Groq Whisper's transcript of the clip matches the narration (0-1).
+
+    None when the check cannot run (Groq unreachable or not configured): the clip is then kept.
+    It catches a TTS model reading its instructions aloud, improvising or garbling words.
+    """
+    import difflib
+    import uuid
+
+    if os.environ.get("SPEECH_CHECK", "1") != "1":
+        return None
+    boundary = uuid.uuid4().hex
+    fields = [("model", "whisper-large-v3"), ("language", "th"), ("response_format", "text")]
+    body = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+                    for k, v in fields)
+    body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"clip.wav\"\r\n"
+             "Content-Type: audio/wav\r\n\r\n").encode() + audio_bytes + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(WHISPER_URL, data=body, method="POST",
+                                 headers={"Authorization": "Bearer proxy-injected",
+                                          "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=120) as resp:
+            transcript = resp.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None
+    return difflib.SequenceMatcher(None, _normalise(text), _normalise(transcript)).ratio()
+
+
 def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0, opener=None,
-               eleven_voice: str | None = None) -> Path:
+               eleven_voice: str | None = None, vachana_voice: str | None = None) -> Path:
     """Thai speech for `text` as WAV at `out`, cached on disk.
 
     Providers are tried in TTS_ORDER (default ElevenLabs, Gemini, Azure, Google Cloud: whichever
@@ -276,22 +344,29 @@ def synthesize(text: str, out: Path, voice: str | None = None, rate: float = 1.0
                          "or GOOGLE_TTS_API_KEY")
     problems = []
     for provider in providers:
-        try:
-            if provider == "elevenlabs":
-                audio_bytes = _elevenlabs(text, eleven_voice, opener)
-            elif provider == "gemini":
-                gemini_voice = (voice or "").rsplit("|", 1)[-1] or DEFAULT_VOICES["gemini"]
-                audio_bytes = _gemini(text, gemini_voice, opener)
-            elif provider == "azure":
-                audio_bytes = _azure(text, opener)
-            else:
-                audio_bytes = _cloud(text, opener)
-        except AudioError as e:
-            problems.append(str(e)[:200])
-            continue
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(audio_bytes)
-        return out
+        for attempt in range(2):  # a clip that fails the speech check gets one more try
+            try:
+                if provider == "elevenlabs":
+                    audio_bytes = _elevenlabs(text, eleven_voice, opener)
+                elif provider == "gemini":
+                    gemini_voice = (voice or "").rsplit("|", 1)[-1] or DEFAULT_VOICES["gemini"]
+                    audio_bytes = _gemini(text, gemini_voice, opener)
+                elif provider == "vachana":
+                    audio_bytes = _vachana(text, vachana_voice)
+                elif provider == "azure":
+                    audio_bytes = _azure(text, opener)
+                else:
+                    audio_bytes = _cloud(text, opener)
+            except AudioError as e:
+                problems.append(str(e)[:200])
+                break
+            match = speech_match(text, audio_bytes, opener)
+            if match is not None and match < MIN_SPEECH_MATCH:
+                problems.append(f"{provider}: speech check {match:.2f} < {MIN_SPEECH_MATCH}")
+                continue
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(audio_bytes)
+            return out
     raise AudioError("every TTS provider failed: " + " || ".join(problems))
 
 

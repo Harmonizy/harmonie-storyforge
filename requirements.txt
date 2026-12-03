@@ -1,4 +1,5 @@
-# storyforge.py uses the standard library; audio.py needs numpy for the music.
+# storyforge.py uses the standard library; audio.py needs numpy (music) and vachanatts (free Thai voice).
 # Install with: pip install -r requirements.txt
 pytest==8.4.1
 numpy==2.5.3
+vachanatts==0.0.7

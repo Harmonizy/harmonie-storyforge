@@ -428,3 +428,40 @@ def test_analyze_episode_stores_lesson(data, monkeypatch):
     out = sf.analyze_episode("the-13th-door", 1)
     assert "LESSON: เปิดเรื่องให้เร็วขึ้น" in out
     assert sf.load_episode("the-13th-door", 1)["analysis"]["lesson"] == "เปิดเรื่องให้เร็วขึ้น"
+
+
+# ---------------------------------------------------------------- free-AI drafting
+
+def test_draft_episode_builds_valid_draft(data, monkeypatch):
+    import llm
+    reply = {"title": "ประตู", "scenes": [{"narration": f"ฉาก {i}", "visual_prompt": "door", "duration_seconds": 6}
+                                         for i in range(7)],
+             "choices": [{"label": l, "text": f"ทาง {l}"} for l in "abc"], "character_deaths": []}
+
+    def fake_generate(task, system, prompt, json_mode=False, validate=None, opener=None):
+        assert task == "write" and "pilot" in prompt and "THE 13TH DOOR" in prompt
+        assert validate(reply) == []          # 42 s is scaled into range, labels upper-cased
+        return reply, "groq/q1"
+    monkeypatch.setattr(llm, "generate", fake_generate)
+    out = sf.draft_episode("the-13th-door")
+    ep = sf.load_episode("the-13th-door", 1)
+    assert "drafted by groq/q1" in out and ep["drafted_by"] == "groq/q1" and ep["status"] == "draft"
+    assert 60 <= sum(s["duration_seconds"] for s in ep["scenes"]) <= 120
+    assert [c["label"] for c in ep["choices"]] == ["A", "B", "C"]
+    assert sf.validate_episode(ep, 1) == []
+
+
+def test_draft_refuses_when_not_needed(data):
+    write_ep(data, "the-13th-door", make_episode())
+    with pytest.raises(sf.StoryForgeError, match="does not need"):
+        sf.draft_episode("the-13th-door")
+
+
+def test_draft_prompt_follows_the_vote(data):
+    write_ep(data, "the-13th-door", released(1, 3))
+    s = sf.load_series("the-13th-door")
+    s["decisions"] = [{"episode": 1, "winner": "C", "winner_text": "พูดตอบกลับ", "counts": {}}]
+    sf.save_series(s)
+    prompt, number, continues = sf.draft_prompt("the-13th-door")
+    assert number == 2 and continues == {"episode": 1, "label": "C", "text": "พูดตอบกลับ"}
+    assert "The audience chose C" in prompt and "Previous episode 1" in prompt

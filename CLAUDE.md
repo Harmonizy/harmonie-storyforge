@@ -4,9 +4,19 @@ StoryForge runs a YouTube Shorts channel of interactive, audience-voted story se
 (psychological horror and mystery first). Viewers vote for choice A, B or C in the comments;
 the next episode follows the winning choice.
 
-Claude Code does the creative work. `storyforge.py` (standard library only) does everything
-that must be exact: Windsor.ai, vote counting, validation, render manifests. Never count votes
-or edit stats by hand — run the script.
+## How the work is split (keep Claude Pro usage low)
+
+- **Scripts** (`storyforge.py`, `trends.py`, `audio.py`, `llm.py`) do everything repetitive or
+  exact: Windsor.ai, vote counting, trend feeds, validation, rendering, voice-over, uploads.
+  Never count votes or edit stats by hand — run the script.
+- **Free AIs** (`llm.py`: Gemini, Groq, OpenRouter free models, tried in order) draft episodes,
+  digest comments and turn trend feeds into ideas.
+- **Claude** decides, polishes the Thai, runs the quality gate, draws the scenes and fixes what the
+  scripts cannot. Read the digests and research files the scripts write rather than raw data.
+
+The daily routine is split into skills under `.claude/skills/` (`/daily` chains `/health`,
+`/research`, `/produce`, `/publish`, `/comments`; `/weekly`, `/analyze`, `/resume` on demand).
+There is no database: everything lives in JSON / Markdown files in git.
 
 ## Files
 
@@ -48,13 +58,19 @@ python storyforge.py analyze SLUG N       # Gemini watches a released episode: w
 python storyforge.py analyze-url URL      # same for any public YouTube video (e.g. a competitor's hit)
 python storyforge.py trends               # trend research with Gemini + Google Search (paid tier only)
 python storyforge.py comments SLUG N      # comments with ids, newest first (for replies)
+python storyforge.py comment-digest SLUG N  # free AI groups comments + drafts replies -> research/
+python storyforge.py draft SLUG           # free AI drafts the next episode (then you polish it)
+python storyforge.py trend-feed           # free trend feeds -> filtered in Python -> 10 ideas
+python storyforge.py health               # which services work right now
 python storyforge.py action NAME '<json>' # any other Windsor.ai YouTube write action
 python -m pytest -q
 ```
 
 ## Writing an episode (head writer)
 
-Write as the head writer of an interactive horror/mystery studio:
+Start from `python storyforge.py draft SLUG` (a free AI's draft, marked `drafted_by`); if every
+free AI is down, write it yourself. Then polish it as the head writer of an interactive
+horror/mystery studio:
 
 - Read `series.json` and the previous episode in full first. Never contradict the bible, a rule,
   a dead character or an earlier event. Apply every item in `bible.learnings` — they come from
@@ -85,12 +101,16 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
-under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER`, each only if its key is set:
-ElevenLabs (`ELEVENLAB_KEY`; voice `ELEVENLABS_VOICE`, default Nikita, a Thai female broadcaster;
-a series may set `"elevenlabs_voice"`, e.g. Songkran `xYmBpJREC3WfqEFpbPvO` for a male narrator;
-the model is the first one ElevenLabs lists as speaking Thai), Gemini TTS (`GEMINI_TTS`; models in `GEMINI_TTS_MODELS`, the free tier allows 10 requests a day
-per model), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`, voice `AZURE_TTS_VOICE`),
-Google Cloud TTS (`GOOGLE_TTS_API_KEY`). Every clip is saved in git under
+under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER` (default Gemini, VachanaTTS,
+Azure, Google Cloud), each only if available: Gemini TTS (`GEMINI_TTS`; models in
+`GEMINI_TTS_MODELS`, the free tier allows 10 requests a day per model), VachanaTTS (free MIT Thai
+model run on the CPU, no quota; its 63 MB voice downloads from HuggingFace on first use; voice
+`VACHANA_VOICE`, default `th_f_2`, or a series' `"vachana_voice"`: `th_f_1`, `th_f_2`, `th_m_1`,
+`th_m_2`), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`), Google Cloud TTS
+(`GOOGLE_TTS_API_KEY`). ElevenLabs is off by default because its free plan does not allow
+commercial use; add `elevenlabs` to `TTS_ORDER` only on a commercial plan. Every clip is
+transcribed by Groq Whisper and compared with its text: below `MIN_SPEECH_MATCH` (0.8) it is
+redone, then the next provider is used (this caught Gemini reading its instructions aloud). Every clip is saved in git under
 `series/<slug>/voice/epNN/` (commit it), so re-renders and compilations never spend TTS quota
 again; a clip is redone only if its narration or voice changed. Scenes stretch to fit the
 voice. When a provider runs out mid-episode the next one fills in, so an episode can mix two
@@ -150,12 +170,17 @@ Use evidence, not guesses, and fall back when a service is out of quota:
   when it fails, research with your own web search instead: what story formats, hooks and themes
   are rising on Thai and global YouTube Shorts / TikTok this week. Save notes in
   `research/<date>-trends.md`. Pick one or two competitor hits and run `analyze-url` on them.
-- **Comments:** read `comments SLUG N` for the newest episodes: what viewers liked, were
-  confused by, or asked for. Feed real patterns into learnings and new series ideas.
+- **Comments:** run `comment-digest SLUG N` for the newest episodes and read the digest (what
+  viewers liked, were confused by, asked for, spam ids, draft replies) instead of every comment.
+  Feed real patterns into learnings and new series ideas.
+- **Free trend feed (weekly):** `trend-feed` collects Google Trends RSS (TH, US, GB, JP, KR, IN),
+  Google News RSS and top Thai Wikipedia pages, filters them in Python, and asks a free AI for 10
+  ideas. Use vidIQ only to validate the few ideas you would actually produce.
 
 ### vidIQ plugin (when its `mcp__vidIQ__*` tools are available)
 
-The best source for Thai trend data. The plan has **150 credits a month** (check
+The best source for Thai trend data, used to validate shortlisted ideas rather than to browse.
+The plan has **150 credits a month** (check
 `vidiq_balance`, free), so spend about **30 a week** and keep 20 in reserve; log every paid call
 and its result in `research/<date>-*-vidiq.md`.
 

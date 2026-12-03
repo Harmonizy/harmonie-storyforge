@@ -177,6 +177,9 @@ def test_provider_order(no_keys, monkeypatch):
     monkeypatch.setenv("AZURE_SPEECH_REGION", "southeastasia")
     monkeypatch.setenv("GEMINI_TTS", "g")
     assert audio.tts_providers() == ["gemini", "azure", "cloud"]
+    monkeypatch.setenv("VACHANA_ENABLED", "1")
+    monkeypatch.setattr(audio, "_vachana_available", lambda: True)
+    assert audio.tts_providers() == ["gemini", "vachana", "azure", "cloud"]
 
 
 def test_falls_back_from_gemini_to_azure(no_keys, monkeypatch, tmp_path):
@@ -243,6 +246,8 @@ MODELS = [
 def test_elevenlabs_first_picks_thai_model_and_converts_to_wav(no_keys, monkeypatch, tmp_path):
     monkeypatch.setenv("ELEVENLAB_KEY", "EL")
     monkeypatch.setenv("GEMINI_TTS", "g")
+    assert audio.tts_providers() == ["gemini"]          # off by default: free plan is not commercial
+    monkeypatch.setenv("TTS_ORDER", "elevenlabs,gemini")
     assert audio.tts_providers() == ["elevenlabs", "gemini"]
     sent = []
 
@@ -259,6 +264,7 @@ def test_elevenlabs_first_picks_thai_model_and_converts_to_wav(no_keys, monkeypa
 
 
 def test_elevenlabs_quota_falls_back_to_gemini(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("TTS_ORDER", "elevenlabs,gemini")
     monkeypatch.setenv("ELEVENLAB_KEY", "EL")
     monkeypatch.setenv("GEMINI_TTS", "g")
     monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_v3")
@@ -275,6 +281,7 @@ def test_elevenlabs_quota_falls_back_to_gemini(no_keys, monkeypatch, tmp_path):
 
 
 def test_elevenlabs_rejects_overlong_clip(no_keys, monkeypatch, tmp_path):
+    monkeypatch.setenv("TTS_ORDER", "elevenlabs")
     monkeypatch.setenv("ELEVENLAB_KEY", "EL")
     monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_v3")
     with pytest.raises(audio.AudioError, match="too long"):
@@ -292,3 +299,41 @@ def test_tts_order_override(no_keys, monkeypatch):
     monkeypatch.setenv("GEMINI_TTS", "g")
     monkeypatch.setenv("TTS_ORDER", "gemini,elevenlabs")
     assert audio.tts_providers() == ["gemini", "elevenlabs"]
+
+
+def test_speech_check_rejects_and_falls_back(no_keys, monkeypatch, tmp_path):
+    """A Gemini clip that does not say the text (e.g. it read its instructions) is redone, then
+    the next provider is used."""
+    monkeypatch.setenv("GEMINI_TTS", "g")
+    monkeypatch.setenv("SPEECH_CHECK", "1")
+    monkeypatch.setattr(audio, "GEMINI_MODELS", ["m1"])
+    monkeypatch.setattr(audio, "_vachana_available", lambda: True)
+    monkeypatch.setenv("VACHANA_ENABLED", "1")
+    monkeypatch.setattr(audio, "_vachana", lambda text, voice=None: silence(0.4))
+    calls = {"gemini": 0, "whisper": 0}
+
+    def opener(req, timeout=None):
+        if "audio/transcriptions" in req.full_url:
+            calls["whisper"] += 1
+            assert b'name="language"' in req.data and b"whisper-large-v3" in req.data
+            # first two transcripts (Gemini) are wrong, the third (Vachana) matches
+            return FakeResponse("อ่านด้วยน้ำเสียงลึกลับ".encode() if calls["whisper"] <= 2 else "ฉันชื่อมายา".encode())
+        calls["gemini"] += 1
+        return FakeResponse(gemini_reply(silence(0.5)))
+    out = audio.synthesize("ฉันชื่อมายา", tmp_path / "a.wav", opener=opener)
+    assert calls == {"gemini": 2, "whisper": 3}
+    assert audio.duration(out) == pytest.approx(0.4, abs=0.05)
+
+
+def test_speech_check_unavailable_keeps_clip(no_keys, monkeypatch):
+    monkeypatch.setenv("SPEECH_CHECK", "1")
+
+    def opener(req, timeout=None):
+        raise urllib.error.URLError("down")
+    assert audio.speech_match("x", b"RIFF", opener=opener) is None
+
+
+def test_speech_match_scores(monkeypatch):
+    monkeypatch.setenv("SPEECH_CHECK", "1")
+    same = audio.speech_match("ฉันชื่อ มายา!", b"x", opener=lambda req, timeout=None: FakeResponse("ฉันชื่อมายา".encode()))
+    assert same == 1.0

@@ -565,7 +565,8 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
             for i, s in enumerate(manifest["scenes"]):
                 if not clips[i]:
                     raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice), voice,
-                                           eleven_voice=series.get("elevenlabs_voice"))
+                                           eleven_voice=series.get("elevenlabs_voice"),
+                                           vachana_voice=series.get("vachana_voice"))
                     clips[i] = save_voice(slug, number, i + 1, s["narration"], voice, raw)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None
@@ -937,6 +938,162 @@ def episode_comments(slug: str, number: int, opener=None) -> list[dict]:
     return sorted(out, key=lambda c: str(c["at"] or ""), reverse=True)
 
 
+# --------------------------------------------------------------------------- free-AI work (saves Claude quota)
+
+DRAFT_SYSTEM = """You are the head writer of an interactive Thai psychological-horror and mystery studio
+making 60-120 second vertical YouTube Shorts. Viewers vote A, B or C in the comments for what happens next.
+Rules: never contradict the story bible, a rule, a dead character or an earlier event; apply every item in
+"learnings" (real audience data); if the audience chose an option, the episode follows directly from it;
+a pilot introduces the world and the main character, then hooks the viewer. 6-12 scenes of 3-12 seconds,
+60-120 seconds in total. Narration is natural spoken Thai in short sentences (a voice reads it; no symbols
+or abbreviations). visual_prompt is English and describes each character with the same words every time,
+taken from their appearance. The first scene hooks in under 3 seconds. End on a cliffhanger with exactly three
+choices A, B, C leading in clearly different directions, each readable in two seconds. Original work only:
+no gore, sexual content, self-harm instructions, real people or copyrighted characters; never reuse the
+previous episode's structure or lines. Reply with JSON only."""
+
+
+def draft_prompt(slug: str) -> tuple[str, int, dict | None]:
+    series = load_series(slug)
+    eps = load_episodes(slug)
+    number = (eps[-1]["number"] + 1) if eps else 1
+    decision = next((d for d in reversed(series.get("decisions", [])) if eps and d["episode"] == eps[-1]["number"]), None)
+    continues = ({"episode": decision["episode"], "label": decision["winner"], "text": decision["winner_text"]}
+                 if decision and decision.get("winner") else None)
+    parts = [f"Series: {series['title']} ({series['genre']})", f"Premise: {series['logline']}",
+             "Story bible:\n" + json.dumps(series["bible"], ensure_ascii=False, indent=1),
+             "Characters:\n" + json.dumps(series["characters"], ensure_ascii=False, indent=1)]
+    if eps:
+        prev = eps[-1]
+        parts.append(f"Previous episode {prev['number']} \"{prev['title']}\":\n" +
+                     "\n".join(s["narration"] for s in prev["scenes"]))
+    if continues:
+        parts.append(f"The audience chose {continues['label']}: \"{continues['text']}\". Continue directly from it.")
+    if not eps:
+        parts.append("This is the pilot (episode 1).")
+    parts.append(f"Write episode {number}. JSON shape: "
+                 '{"title": "Thai", "scenes": [{"narration": "Thai", "visual_prompt": "English", "duration_seconds": 8}], '
+                 '"choices": [{"label": "A", "text": "Thai"}, {"label": "B", "text": "Thai"}, {"label": "C", "text": "Thai"}], '
+                 '"character_deaths": []}')
+    return "\n\n".join(parts), number, continues
+
+
+def draft_episode(slug: str, opener=None) -> str:
+    """A free AI drafts the next episode; Claude then polishes it and runs the quality gate."""
+    import llm
+
+    if next_action(slug).split()[0] not in ("write",):
+        raise StoryForgeError(f"{slug} does not need a new episode now ({next_action(slug)})")
+    prompt, number, continues = draft_prompt(slug)
+
+    def build(result: dict) -> dict:
+        scenes = [{"narration": str(s.get("narration", "")).strip(), "visual_prompt": str(s.get("visual_prompt", "")).strip(),
+                   "duration_seconds": float(s.get("duration_seconds") or 8)} for s in result.get("scenes") or []]
+        total = sum(s["duration_seconds"] for s in scenes)
+        if scenes and not 60 <= total <= 120:  # planned times only: render stretches scenes to the voice
+            factor = (75 if total < 60 else 110) / total
+            for s in scenes:
+                s["duration_seconds"] = round(min(12.0, max(3.0, s["duration_seconds"] * factor)), 1)
+        return {"number": number, "title": str(result.get("title", "")).strip(), "status": "draft",
+                "continues_from": continues, "scenes": scenes,
+                "choices": [{"label": str(c.get("label", "")).strip().upper(), "text": str(c.get("text", "")).strip()}
+                            for c in result.get("choices") or []],
+                "character_deaths": result.get("character_deaths") or [], "quality": None}
+
+    def check(result) -> list[str]:
+        if not isinstance(result, dict):
+            return ["not an object"]
+        try:
+            return validate_episode(build(result), number)
+        except (TypeError, ValueError, AttributeError) as e:
+            return [f"bad shape: {e}"]
+
+    try:
+        result, model = llm.generate("write", DRAFT_SYSTEM, prompt, json_mode=True, validate=check, opener=opener)
+    except llm.LLMUnavailable as e:
+        raise StoryForgeError(f"no free AI could draft it ({e}); write it yourself") from None
+    ep = build(result)
+    ep["drafted_by"] = model
+    write_json(episode_path(slug, number), ep)
+    return f"{slug} ep{number:02d} drafted by {model}: polish the Thai, then run the quality gate"
+
+
+def comment_digest(slug: str, number: int, opener=None) -> str:
+    """A free AI groups an episode's comments and drafts replies; Claude decides what to post."""
+    import llm
+
+    comments = episode_comments(slug, number, opener=opener)
+    if not comments:
+        return f"{slug} ep{number:02d}: no comments yet"
+    sample = comments[:150]
+    prompt = ("Comments on a Thai interactive horror/mystery Short (newest first):\n" +
+              "\n".join(f"[{c['id']}] {c['author']}: {c['text']}" for c in sample) +
+              '\n\nReply as JSON: {"liked": ["..."], "confused": ["..."], "requests": ["..."], '
+              '"spam_ids": ["comment ids that are spam, scams or abuse"], '
+              '"replies": [{"comment_id": "...", "text": "short friendly Thai reply, no spoilers"}]} '
+              "with at most 5 replies, chosen for the most-liked or most useful comments.")
+    try:
+        digest, model = llm.generate("digest", "You analyse YouTube comments for a Thai story channel.", prompt,
+                                     json_mode=True, opener=opener,
+                                     validate=lambda r: [] if isinstance(r, dict) and "replies" in r else ["missing replies"])
+    except llm.LLMUnavailable as e:
+        raise StoryForgeError(f"no free AI could digest the comments ({e}); read them with `comments`") from None
+    path = _save_research(f"{slug}-ep{number:02d}-comments", "```json\n" + json.dumps(
+        {"model": model, "comments": len(comments), **digest}, ensure_ascii=False, indent=2) + "\n```")
+    return f"{_rel(path)} ({len(comments)} comments, {model})"
+
+
+def trend_feed(opener=None) -> str:
+    """Collect free trend feeds, filter in Python, and ask a free AI for 10 series ideas."""
+    import llm
+    import trends
+
+    data = trends.collect(opener)
+    top = [i for i in data["items"] if i["score"] > 0][:30] or data["items"][:30]
+    feed_path = _save_research("trend-feed", "```json\n" + json.dumps(
+        {k: v for k, v in data.items() if k != "items"} | {"top": top}, ensure_ascii=False, indent=1) + "\n```")
+    titles = [load_series(s)["title"] for s in all_slugs()]
+    try:
+        ideas, model = llm.generate("digest", trends.IDEAS_SYSTEM, trends.ideas_prompt(top, titles), json_mode=True,
+                                    validate=trends.validate_ideas, opener=opener)
+    except llm.LLMUnavailable as e:
+        return f"{_rel(feed_path)} ({data['unique']} topics; no free AI for ideas: {e})"
+    lines = [f"# Trend ideas — {model}", ""] + [
+        f"## {i['title']}\n{i['logline_th']}\n- inspired by: {i.get('inspired_by', '')}\n- why now: {i.get('why_now', '')}\n"
+        f"- hook: {i.get('hook_th', '')}\n" for i in ideas["ideas"]]
+    ideas_path = _save_research("trend-ideas", "\n".join(lines))
+    errors = f"; feed errors: {', '.join(data['errors'])}" if data["errors"] else ""
+    return f"{_rel(feed_path)} ({data['collected']} items, {data['unique']} unique)\n{_rel(ideas_path)}{errors}"
+
+
+def health(opener=None) -> list[tuple[str, str]]:
+    """Which services work right now (cheap calls only; nothing is generated)."""
+    import audio
+    import llm
+
+    def probe(url, headers=None):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "storyforge", **(headers or {})})
+            with (opener or urllib.request.urlopen)(req, timeout=30) as r:
+                return f"ok ({r.status})"
+        except urllib.error.HTTPError as e:
+            return f"HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            return f"unreachable ({type(e).__name__})"
+
+    rows = [("windsor", "ok" if os.environ.get("WINDSOR_API_KEY") else "no WINDSOR_API_KEY")]
+    gem = os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_TTS")
+    rows.append(("gemini", probe("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+                                 {"X-Goog-Api-Key": gem}) if gem else "no key"))
+    rows.append(("groq", probe("https://api.groq.com/openai/v1/models", {"Authorization": "Bearer proxy-injected"})))
+    rows.append(("openrouter", probe("https://openrouter.ai/api/v1/key", {"Authorization": "Bearer proxy-injected"})))
+    rows.append(("google-trends rss", probe("https://trends.google.com/trending/rss?geo=TH")))
+    rows.append(("tts order", ", ".join(audio.tts_providers()) or "none (captions + music only)"))
+    rows.append(("text-AI providers", ", ".join(llm.enabled_providers())))
+    rows.append(("github remote", "ok" if _git("remote", "get-url", "origin") else "missing"))
+    return rows
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None) -> int:
@@ -976,6 +1133,13 @@ def main(argv=None) -> int:
     au.add_argument("url")
     tr = sub.add_parser("trends", help="search what story videos are trending (needs Gemini search; paid tier)")
     tr.add_argument("--scope", default="Thailand and worldwide")
+    dr = sub.add_parser("draft", help="a free AI drafts the next episode of a series (then Claude polishes it)")
+    dr.add_argument("slug")
+    cd = sub.add_parser("comment-digest", help="a free AI groups an episode's comments and drafts replies")
+    cd.add_argument("slug")
+    cd.add_argument("number", type=int)
+    sub.add_parser("trend-feed", help="free trend feeds -> filtered in Python -> 10 ideas from a free AI")
+    sub.add_parser("health", help="which services work right now")
     act = sub.add_parser("action", help="run a Windsor.ai YouTube write action, e.g. reply_to_comment")
     act.add_argument("name")
     act.add_argument("params", help="JSON object matching the action's schema")
@@ -1035,6 +1199,15 @@ def main(argv=None) -> int:
             print(research_trends(args.scope))
         elif args.cmd == "comments":
             print(json.dumps(episode_comments(args.slug, args.number), ensure_ascii=False, indent=2))
+        elif args.cmd == "draft":
+            print(draft_episode(args.slug))
+        elif args.cmd == "comment-digest":
+            print(comment_digest(args.slug, args.number))
+        elif args.cmd == "trend-feed":
+            print(trend_feed())
+        elif args.cmd == "health":
+            for name, state in health():
+                print(f"{name:18s} {state}")
         elif args.cmd == "action":
             print(json.dumps(windsor_action(args.name, json.loads(args.params)), ensure_ascii=False, indent=2))
     except StoryForgeError as e:
