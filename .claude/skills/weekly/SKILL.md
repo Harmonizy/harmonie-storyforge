@@ -10,7 +10,7 @@ description: Weekly StoryForge strategy - free trend feed and ideas, vidIQ valid
 3. If the vidIQ tools are available and the weekly budget (about 30 credits) allows: validate the
    shortlist with `vidiq_trending_videos` (Thai, Shorts) and, for the best idea,
    `vidiq_comment_insights` mode `validate`. Log calls and credits in `research/<date>-*-vidiq.md`.
-4. Competitors and craft (free): pick one recent hit from a popular Thai story/horror Shorts channel
+4. Competitors and craft (free): pick one recent hit from a popular Shorts channel in any genre
    (from the vidIQ trending list) and one from a channel that teaches prompting / AI video making;
    `python storyforge.py analyze-url URL` on each. Keep only usable techniques in
    `research/<date>-craft.md` (5 lines at most).

@@ -1,8 +1,17 @@
 # StoryForge — instructions for Claude Code
 
-StoryForge runs a YouTube Shorts channel of interactive, audience-voted story series
-(psychological horror and mystery first). Viewers vote for choice A, B or C in the comments;
-the next episode follows the winning choice.
+StoryForge runs a YouTube Shorts channel ("น้องขจีน้อย") of interactive, audience-voted story series
+in many genres. Viewers vote for choice A, B or C in the comments; the next episode follows the
+winning choice.
+
+**The lead is ขจี (Khajee)** (`characters/khajee.json`, SVG group in `characters/khajee.svg`): every new
+series stars him, in any genre: cozy mystery, adventure, fantasy, comedy, heartwarming slice of life,
+what-if science of a fantasy, gentle Thai folklore, light spooky. He is gentle, cheerful, curious,
+playful and innocent, so keep stories suitable for a wide audience (no gore, no cruelty to him).
+Art style, proportions and setting may change per series, but his colours and identity never do
+(the `identity_lock` in the JSON); use the JSON's `appearance` wording verbatim in visual prompts and
+start his art from the SVG group. Study hits for formats and craft (`research/2026-12-04-hits-vidiq.md`),
+never copy a concept, title or character.
 
 ## How the work is split (keep Claude Pro usage low)
 
@@ -74,7 +83,7 @@ python -m pytest -q
 
 Start from `python storyforge.py draft SLUG` (a free AI's draft, marked `drafted_by`); if every
 free AI is down, write it yourself. Then polish it as the head writer of an interactive
-horror/mystery studio:
+story studio:
 
 - Read `series.json` and the previous episode in full first. Never contradict the bible, a rule,
   a dead character or an earlier event. Apply every item in `bible.learnings` — they come from
@@ -173,8 +182,8 @@ For each series choose `continue`, `pause` (keeps failing to hold viewers), `com
 the saved effort on craft and analysis. `status` prints today's count and how many approved episodes
 are waiting. Each series gives about one episode every two days (24-hour vote), so keep about 4 series
 active (`max_active_series`, 4): pause or complete the weakest by retention and subscribers first. Open a
-new series only when today's writable plus approved episodes are fewer than 2: an original premise in
-the `series.json` format, guided by the research files (Thai folklore and belief stories lead). Give every new series
+new series only when today's writable plus approved episodes are fewer than 2: an original premise starring
+ขจี in the `series.json` format, in a genre the channel has not run lately, guided by the research files. Give every new series
 `"tts_order": ["vachana"]` and a `vachana_voice` matching its narrator (`th_m_1`, `th_m_2`,
 `th_f_1`, `th_f_2`): Gemini TTS covers only about 2-3 episodes a day, and a series keeps one voice.
 
