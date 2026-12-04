@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "ถนนที่ไม่เคยเสร็จ",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "scenes": [
     {
@@ -70,5 +70,8 @@
     ]
   },
   "drafted_by": "gemini/gemini-3.1-flash-lite",
-  "polished_by": "claude"
+  "polished_by": "claude",
+  "youtube_video_id": "tM1zNvFrdoI",
+  "published_at": "2026-12-04T20:00:00+07:00",
+  "voting_closes_at": "2026-12-05T20:00:00+07:00"
 }
