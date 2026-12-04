@@ -1,0 +1,74 @@
+{
+  "number": 1,
+  "title": "ผู้โดยสารเลขศูนย์",
+  "status": "approved",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "มิเตอร์รถผม ไม่ได้นับค่าโดยสาร มันนับชั่วโมงที่ผู้โดยสารเหลืออยู่",
+      "visual_prompt": "a red digital taxi meter glowing inside a pink taxi at night, rain on the windshield",
+      "duration_seconds": 8.3
+    },
+    {
+      "narration": "ผมชื่อเอก ขับแท็กซี่กะดึกมายี่สิบปี และมองเห็นตัวเลขพวกนี้มาตั้งแต่คืนที่ลูกสาวจากไป",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, gripping the steering wheel in heavy rain, city lights blurred",
+      "duration_seconds": 10.3
+    },
+    {
+      "narration": "ผู้โดยสารส่วนใหญ่มีเลขเป็นแสน บางคนเหลือไม่กี่ร้อย แต่ผมไม่เคยบอกใคร",
+      "visual_prompt": "a row of meter displays showing different large numbers, faceless passengers in the back seat",
+      "duration_seconds": 8.3
+    },
+    {
+      "narration": "เพราะถ้าผมบอกตัวเลขกับผู้โดยสาร ชีวิตที่เหลือของผมเองจะหายไปครึ่งหนึ่ง",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, staring at the meter with a worried face in the rear-view mirror",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "คืนนี้ชายหนุ่มในชุดสูท โบกรถไปสนามบิน เขาบอกว่าจะไปเริ่มงานใหม่ที่ต่างประเทศ",
+      "visual_prompt": "a young man in a suit with a suitcase stepping into the pink taxi under rain",
+      "duration_seconds": 9.5
+    },
+    {
+      "narration": "ผมเหลือบมองมิเตอร์ หัวใจแทบหยุดเต้น ตัวเลขของเขาคือ ศูนย์",
+      "visual_prompt": "close-up of the red taxi meter showing 0, rain drops on the glass",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "แต่ผมรู้กฎข้อหนึ่ง ถ้าพาเขาไปที่ที่เขาไม่ได้ตั้งใจไป ชะตาอาจเปลี่ยนได้",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, hands tight on the wheel at a fork in the road, airport sign to one side",
+      "duration_seconds": 8.8
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ขับไปสนามบินตามสั่ง"
+    },
+    {
+      "label": "B",
+      "text": "แกล้งขับไปทางอื่น"
+    },
+    {
+      "label": "C",
+      "text": "บอกเลขศูนย์กับเขา"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; fixed with the reviewer's rewrites"
+    ]
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude"
+}

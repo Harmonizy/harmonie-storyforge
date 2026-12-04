@@ -1,0 +1,74 @@
+{
+  "number": 1,
+  "title": "ถนนที่ไม่เคยเสร็จ",
+  "status": "approved",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "หมวกนิรภัยสีเหลืองใบหนึ่ง วางอยู่กลางถนน แต่เจ้าของมันหายไปแล้ว",
+      "visual_prompt": "a single yellow hard hat lying in the middle of an unfinished night road, sodium orange work lights, dust haze",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "ผมชื่อภูมิ วิศวกรคุมงานคนที่เจ็ด ของถนนที่สร้างมายี่สิบปีแล้วยังไม่เสร็จ",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, standing with blueprints beside an unfinished road at night",
+      "duration_seconds": 9.6
+    },
+    {
+      "narration": "คนงานเก่าเล่าว่า ทุกครั้งที่ถนนใกล้เสร็จ จะมีคนงานหายไปหนึ่งคน ผมหัวเราะ ผมเชื่อแต่ตัวเลข",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, laughing beside a group of simple faceless workers who look worried",
+      "duration_seconds": 11.5
+    },
+    {
+      "narration": "คืนนี้ถนนเหลืออีกแค่สามร้อยเมตร แล้วรถขุดก็กระแทกเข้ากับอะไรบางอย่างใต้ดิน",
+      "visual_prompt": "an excavator bucket striking something hard under the asphalt, sparks and dust, night",
+      "duration_seconds": 9.9
+    },
+    {
+      "narration": "มันไม่ใช่หิน แต่เป็นเสาไม้โบราณ มีผ้าสามสีพันไว้ เหมือนเพิ่งมีคนผูก",
+      "visual_prompt": "close-up of an old wooden post half buried in the road, wrapped in faded three-colour cloth",
+      "duration_seconds": 9.1
+    },
+    {
+      "narration": "ผมนับคนงานอีกครั้ง เมื่อกี้มีสิบสองคน ตอนนี้เหลือสิบเอ็ด",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, counting simple faceless workers under work lights, one empty spot in the line where the missing worker's yellow hard hat lies",
+      "duration_seconds": 7.9
+    },
+    {
+      "narration": "และในหมวกใบนั้น มีกระดาษเก่าพับไว้ เป็นสัญญาเมื่อยี่สิบปีก่อน คนที่ลงชื่อไว้ คือผม",
+      "visual_prompt": "close-up of a folded yellowed contract inside the missing worker's yellow hard hat, a signature, orange light",
+      "duration_seconds": 9.7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ขุดเสาต้นนั้นทิ้ง"
+    },
+    {
+      "label": "B",
+      "text": "ถามคนงานเก่าเรื่องเสา"
+    },
+    {
+      "label": "C",
+      "text": "สั่งหยุดงานคืนนี้"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; fixed with the reviewer's rewrites"
+    ]
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude"
+}

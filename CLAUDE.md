@@ -159,8 +159,15 @@ pause a series on one weak episode.
 For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
 (story reached a natural ending) or `no_change`, and add at most one concrete lesson to
 `bible.learnings` (keep the last 10). Only change status after voting has closed.
-Propose a new series only while fewer than `max_active_series` (5) are active, at most one
-per run: an original premise in the `series.json` format, not a variation of an existing one.
+**Daily minimum (from the owner): at least 5 new Shorts every day** (`DAILY_MIN_UPLOADS`).
+`status` prints today's count and how many approved episodes are waiting. Each series gives about
+one episode every two days (24-hour vote, then the next morning's run writes the next episode), so
+keep about 10 series active (`max_active_series`, 10). When the episodes that can be written today
+plus those already approved are fewer than 5, open new series until they cover it (up to 5 new
+series in one run): original premises in the `series.json` format, not variations of existing
+ones, guided by the research files (Thai folklore and belief stories lead). Give every new series
+`"tts_order": ["vachana"]` and a `vachana_voice` matching its narrator (`th_m_1`, `th_m_2`,
+`th_f_1`, `th_f_2`): Gemini TTS covers only about 2-3 episodes a day, and a series keeps one voice.
 
 Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
 
@@ -246,9 +253,12 @@ day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-
 
 ## Guardrails
 
-- At most 3 new episodes written per day; one Short per release slot (`UPLOAD_SLOTS`, default
-  12:00 and 18:00 Bangkok) and at most one long-form video per day. Up to `MAX_ACTIVE_SERIES`
-  (default 5) series run at once, so there is usually an episode for every slot.
+- At least 5 new Shorts every day (`DAILY_MIN_UPLOADS`), at most 8 episodes written per day.
+  Release slots (`UPLOAD_SLOTS`, Bangkok): 07:00, 12:00, 17:00, 19:00, 21:00; the daily run is at
+  05:17 so all five are still ahead. When today's slots are used up and today has fewer than 5,
+  `upload` releases immediately. At most one long-form video per day. Votes last
+  `VOTING_WINDOW_HOURS` (24); each episode stores its own `voting_closes_at` (the time its
+  description promised). Up to `MAX_ACTIVE_SERIES` (10) series at once.
 - Never mark an episode `published` without the video id that `upload_video` returned.
 - Only approved episodes (quality gate passed) are ever uploaded; always `made_for_kids: false`.
 - Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.

@@ -1,0 +1,72 @@
+{
+  "number": 1,
+  "title": "ปริศนาข้อแรก",
+  "status": "approved",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ปู่ตายไปแล้ว แต่ตอนเที่ยงคืน นาฬิกาพกของปู่ในมือฉันเริ่มเดินขึ้นมาเอง",
+      "visual_prompt": "close-up of a silver pocket watch ticking in a hand, candlelight, deep green shadows",
+      "duration_seconds": 8.4
+    },
+    {
+      "narration": "ฉันชื่อฝน หลานคนเล็กที่ไม่มีใครในครอบครัวสนใจ จนกระทั่งพินัยกรรมของปู่ถูกเปิด",
+      "visual_prompt": "Thai woman, mid 20s, short bob haircut, black mourning dress, silver pocket watch on a chain, standing at the back of a family gathering in an old mansion hall",
+      "duration_seconds": 9.2
+    },
+    {
+      "narration": "ใครไขปริศนาในบ้านหลังนี้ได้เก้าสิบเก้าข้อ จะได้มรดกทั้งหมด และทุกคนห้ามออกจากบ้านก่อนรุ่งเช้า",
+      "visual_prompt": "an old Thai-colonial mansion hall lit by candles, simple faceless relatives arguing around a long table",
+      "duration_seconds": 10.8
+    },
+    {
+      "narration": "ญาติ ๆ หัวเราะเยาะแล้วแยกย้าย ฉันเปิดฝานาฬิกา ข้างในสลักว่า จงหาสิ่งที่ปู่รักที่สุด",
+      "visual_prompt": "close-up of the opened silver pocket watch lid with tiny engraved marks, held in the hands of Thai woman, mid 20s, short bob haircut, black mourning dress, silver pocket watch on a chain",
+      "duration_seconds": 9.8
+    },
+    {
+      "narration": "ปู่ไม่เคยรักเงิน ปู่รักย่า ฉันเดินไปหน้ารูปย่า แล้วพบกุญแจทองเหลือง ซ่อนอยู่หลังกรอบรูป",
+      "visual_prompt": "Thai woman, mid 20s, short bob haircut, black mourning dress, silver pocket watch on a chain, finding a brass key behind an old portrait frame, dust in a candle beam",
+      "duration_seconds": 10.2
+    },
+    {
+      "narration": "ทันทีที่หยิบกุญแจ ไฟดวงหนึ่งในบ้านก็ดับลง ปริศนาข้อแรกถูกไขแล้ว",
+      "visual_prompt": "a chandelier with one bulb going dark in the mansion hall, the rest still glowing amber",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "แล้วเสียงฝีเท้าก็ดังมาจากห้องใต้หลังคา ห้องที่ปู่ล็อกไว้ตลอดชีวิต",
+      "visual_prompt": "the narrow attic stairs in darkness, a thin light under the attic door, footprints in dust",
+      "duration_seconds": 8.0
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ขึ้นไปห้องใต้หลังคา"
+    },
+    {
+      "label": "B",
+      "text": "ปลุกญาติคนอื่น"
+    },
+    {
+      "label": "C",
+      "text": "ไขปริศนาข้อสองต่อ"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 7,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (1 round)",
+    "issues": []
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude"
+}

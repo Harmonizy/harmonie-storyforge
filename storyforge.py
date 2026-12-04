@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,10 +33,11 @@ ROOT = Path(__file__).resolve().parent
 SERIES_DIR = ROOT / "series"
 
 WINDSOR_URL = "https://connectors.windsor.ai"
-VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "48"))
+VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "24"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
-MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "5"))
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "10"))
+DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "5"))  # the owner wants at least 5 new videos every day
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
 # Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
 SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
@@ -378,6 +380,10 @@ def sync(opener=None) -> list[str]:
 
 
 def voting_closes_at(ep: dict) -> datetime | None:
+    """When voting ends: the time fixed at publishing (what the video description promised),
+    else published_at + VOTING_WINDOW_HOURS."""
+    if parse_ts(ep.get("voting_closes_at")):
+        return parse_ts(ep["voting_closes_at"])
     published = parse_ts(ep.get("published_at"))
     return published + timedelta(hours=VOTING_WINDOW_HOURS) if published else None
 
@@ -473,8 +479,9 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
     ep = load_episode(slug, number)
     if ep["status"] != "approved":
         raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be published")
-    ep.update(status="published", youtube_video_id=video_id,
-              published_at=published_at or now().isoformat(timespec="seconds"))
+    released = published_at or now().isoformat(timespec="seconds")
+    ep.update(status="published", youtube_video_id=video_id, published_at=released,
+              voting_closes_at=(parse_ts(released) + timedelta(hours=VOTING_WINDOW_HOURS)).isoformat(timespec="seconds"))
     write_json(path, ep)
     return f"{slug} ep{number:02d} published as {video_id}; voting closes {voting_closes_at(ep).isoformat(timespec='minutes')}"
 
@@ -483,9 +490,10 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
 
 BANGKOK = timezone(timedelta(hours=7))
 # Daily public release times, Bangkok time (comma-separated HH:MM).
-UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "12:00,18:00").split(",") if s.strip()]
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "07:00,12:00,17:00,19:00,21:00").split(",") if s.strip()]
 LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "20:00").split(",") if s.strip()]
 VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
+UPLOAD_RATE_LIMIT_WAITS = (75, 120, 180)  # seconds to wait when YouTube rate-limits an upload
 MEDIA_DIR = ROOT / "media"
 
 
@@ -555,6 +563,8 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
     import audio
 
     series = load_series(slug)
+    if series.get("tts_order"):  # a series keeps one narrator: e.g. ["vachana"] or ["gemini", "vachana"]
+        os.environ["TTS_ORDER"] = ",".join(series["tts_order"])
     voice = series.get("voice") or audio.default_voice()
     planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
     clips: list[Path | None] = [saved_voice(slug, number, i + 1, s["narration"], voice)
@@ -700,6 +710,12 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
     }
 
 
+def releases_on(day) -> int:
+    """Shorts released (or scheduled) on a Bangkok calendar day."""
+    return sum(1 for s in all_slugs() for e in load_episodes(s)
+               if parse_ts(e.get("published_at")) and parse_ts(e["published_at"]).astimezone(BANGKOK).date() == day)
+
+
 def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -> str:
     """Render (if needed), stage, upload via Windsor.ai and mark the episode published.
 
@@ -708,11 +724,24 @@ def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -
     if not video_path(slug, number).exists():
         render(slug, number)
     params = upload_info(slug, number)
+    today = now().astimezone(BANGKOK).date()
+    if (not now_ and parse_ts(params["publish_at"]).astimezone(BANGKOK).date() != today
+            and releases_on(today) < DAILY_MIN_UPLOADS):
+        now_ = True  # today's slots are used up but today still has fewer than DAILY_MIN_UPLOADS: release now
     if now_:
         params["privacy_status"] = "public"
         params.pop("publish_at")
     params["video_url"] = stage_video(slug, number, push=push)
-    result = windsor_action("upload_video", params, opener=opener)
+    result = None
+    for attempt in range(len(UPLOAD_RATE_LIMIT_WAITS) + 1):
+        try:
+            result = windsor_action("upload_video", params, opener=opener)
+            break
+        except StoryForgeError as e:
+            # A rate-limit refusal means nothing was uploaded, so trying again cannot duplicate it.
+            if "rate-limit" not in str(e) or attempt == len(UPLOAD_RATE_LIMIT_WAITS):
+                raise
+            time.sleep(UPLOAD_RATE_LIMIT_WAITS[attempt])
     video_id = _find_key(result, "video_id")
     if not video_id:
         raise StoryForgeError(f"upload_video returned no video id: {str(result)[:300]}")
@@ -1168,6 +1197,11 @@ def main(argv=None) -> int:
         elif args.cmd == "close-votes":
             print("\n".join(close_due_votes()) or "votes: nothing to close")
         elif args.cmd == "status":
+            today = now().astimezone(BANGKOK).date()
+            ready = sum(1 for s in all_slugs() for e in load_episodes(s) if e["status"] == "approved")
+            print(f"today {today}: {releases_on(today)}/{DAILY_MIN_UPLOADS} Shorts released or scheduled; "
+                  f"{ready} approved waiting; {sum(1 for s in all_slugs() if load_series(s)['status'] == 'active')}"
+                  f"/{MAX_ACTIVE_SERIES} active series")
             for slug in all_slugs():
                 due = compile_due(slug)
                 extra = f" | long-form due (eps {due[0]}-{due[-1]}): upload-long {slug}" if due else ""

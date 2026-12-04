@@ -483,3 +483,50 @@ def test_upload_now_is_public_immediately(data, tmp_path, monkeypatch):
     assert sent["privacy_status"] == "public" and "publish_at" not in sent and "public now" in msg
     ep = sf.load_episode("the-13th-door", 1)
     assert ep["status"] == "published" and sf.parse_ts(ep["published_at"]) <= sf.now()
+
+
+def test_publish_fixes_voting_close_time(data):
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    sf.publish("the-13th-door", 1, "v", "2026-12-04T07:00:00+07:00")
+    ep = sf.load_episode("the-13th-door", 1)
+    assert sf.parse_ts(ep["voting_closes_at"]) == sf.parse_ts("2026-12-04T07:00:00+07:00") + timedelta(hours=sf.VOTING_WINDOW_HOURS)
+    ep["voting_closes_at"] = "2026-12-06T07:00:00+07:00"  # an older promise is kept
+    assert sf.voting_closes_at(ep) == sf.parse_ts("2026-12-06T07:00:00+07:00")
+
+
+def test_upload_releases_now_when_today_is_short(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    late = sf.datetime.now(sf.BANGKOK).replace(hour=23, minute=0, second=0, microsecond=0)
+    monkeypatch.setattr(sf, "now", lambda: late.astimezone(sf.timezone.utc))
+    sent = {}
+
+    def opener(req, timeout=None):
+        sent.update(json.loads(req.data)["params"])
+        return FakeResponse(json.dumps({"data": {"video_id": "abcdefghijk"}}).encode())
+    msg = sf.upload("the-13th-door", 1, opener=opener, push=False)
+    assert sent["privacy_status"] == "public" and "publish_at" not in sent and "public now" in msg
+
+
+def test_upload_retries_youtube_rate_limit(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    monkeypatch.setattr(sf, "UPLOAD_RATE_LIMIT_WAITS", (0, 0))
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    calls = []
+
+    def opener(req, timeout=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(req.full_url, 400, "x", {}, io.BytesIO(
+                b'{"error": "YouTube rate-limited the upload. Wait a minute and run the action again."}'))
+        return FakeResponse(json.dumps({"data": {"video_id": "abcdefghijk"}}).encode())
+    sf.upload("the-13th-door", 1, opener=opener, push=False)
+    assert len(calls) == 2 and sf.load_episode("the-13th-door", 1)["status"] == "published"

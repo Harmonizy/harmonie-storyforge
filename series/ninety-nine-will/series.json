@@ -1,0 +1,31 @@
+{
+  "slug": "ninety-nine-will",
+  "title": "พินัยกรรม 99%",
+  "genre": "MYSTERY",
+  "logline": "มหาเศรษฐีที่เพิ่งเสียชีวิตทิ้งพินัยกรรมว่า มรดกทั้งหมดจะเป็นของทายาทที่ไขปริศนาในบ้านหลังเก่าได้ครบ เก้าสิบเก้าเปอร์เซ็นต์ แต่ทุกครั้งที่ไขได้หนึ่งข้อ ไฟในบ้านจะดับหนึ่งดวง",
+  "bible": {
+    "rules": [
+      "บ้านมีปริศนาหนึ่งร้อยข้อ ใครไขข้อที่หนึ่งร้อยจะต้องอยู่ในบ้านตลอดไป",
+      "ทายาทห้ามออกจากบ้านก่อนรุ่งเช้า",
+      "ไม่มีใครถูกฆ่าบนจอ ความน่ากลัวมาจากปริศนาและความลับครอบครัว"
+    ],
+    "tone": "gothic family mystery, puzzles and secrets, no gore",
+    "visual_style": "flat 2D vector, old Thai-colonial mansion, candlelight amber against deep green shadows, dust in light beams",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ฝน",
+      "personality": "หลานสาวคนเล็กที่ครอบครัวมองข้าม เป็นนักแก้ปริศนาตัวยง สงสัยว่าปู่ยังไม่ตายจริง",
+      "appearance": "Thai woman, mid 20s, short bob haircut, black mourning dress, silver pocket watch on a chain",
+      "alive": true
+    }
+  ],
+  "vachana_voice": "th_f_2",
+  "status": "active",
+  "decisions": [],
+  "tts_order": [
+    "vachana"
+  ],
+  "created_by": "showrunner 2026-12-04 (daily minimum of 5 videos; trend ideas 2026-12-03)"
+}

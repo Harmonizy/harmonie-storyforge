@@ -73,5 +73,6 @@
   "drafted_by": "gemini/gemini-flash-lite-latest",
   "polished_by": "claude",
   "youtube_video_id": "FjbB780Olp0",
-  "published_at": "2026-12-03T15:55:37+00:00"
+  "published_at": "2026-12-03T15:55:37+00:00",
+  "voting_closes_at": "2026-12-05T15:55:37+00:00"
 }
