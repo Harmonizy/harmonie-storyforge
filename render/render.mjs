@@ -4,7 +4,7 @@
 //
 // MANIFEST.json comes from `python storyforge.py manifest SLUG N`; ART_DIR holds scene1.svg ...
 // sceneN.svg (1080x1920 viewBox). Chromium (Playwright) draws each scene's art and its Thai
-// caption, ffmpeg adds a slow zoom, fades, an end card with the choices and an ambient track.
+// caption (frame by frame for fx-* animated elements), ffmpeg adds a camera move, grain, fades, an end card with the choices and an ambient track.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,8 +34,43 @@ function fontCss() {
 
 const BASE = `*{margin:0;padding:0;box-sizing:border-box}html,body{width:${W}px;height:${H}px;background:transparent;overflow:hidden;font-family:"StoryThai",sans-serif;color:#fff}`;
 
+// Elements in a scene SVG can move: give them one of these classes. A scene with any fx-* class is
+// captured frame by frame (ANIM_FPS); others are a single still. All motion is subtle and loops.
+const FX_CSS = `
+.fx-flicker{animation:fxflk 2.7s steps(1) infinite}
+@keyframes fxflk{0%{opacity:1}7%{opacity:.35}9%{opacity:1}52%{opacity:.8}55%{opacity:1}80%{opacity:.5}81%{opacity:1}}
+.fx-drift{animation:fxdrift 10s ease-in-out infinite alternate}
+@keyframes fxdrift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+.fx-float{animation:fxfloat 5s ease-in-out infinite alternate}
+@keyframes fxfloat{from{transform:translateY(-18px)}to{transform:translateY(18px)}}
+.fx-sway{transform-box:fill-box;transform-origin:50% 0;animation:fxsway 4s ease-in-out infinite alternate}
+@keyframes fxsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.fx-blink{transform-box:fill-box;transform-origin:50% 50%;animation:fxblink 4.5s infinite}
+@keyframes fxblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.fx-pulse{animation:fxpulse 2.4s ease-in-out infinite alternate}
+@keyframes fxpulse{from{opacity:.45}to{opacity:1}}
+.fx-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:fxbreathe 3.6s ease-in-out infinite alternate}
+@keyframes fxbreathe{from{transform:scale(1)}to{transform:scale(1.025)}}
+.fx-shake{animation:fxshake .3s steps(2) infinite}
+@keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}`;
+const ANIM_FPS = 15;
+
+// Camera moves per scene (manifest "camera", else cycled), as zoompan expressions of p = 0..1.
+const MOVES = {
+  in: ["1+0.10*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
+  out: ["1.10-0.10*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
+  up: ["1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-P)"],
+  down: ["1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*P"],
+  left: ["1.10", "(iw-iw/zoom)*(1-P)", "ih/2-(ih/zoom/2)"],
+  right: ["1.10", "(iw-iw/zoom)*P", "ih/2-(ih/zoom/2)"],
+  still: ["1.02", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
+};
+const CYCLE = ["in", "left", "out", "up", "right", "in", "down", "out"];
+// Film grain and a soft vignette on every scene (under the caption).
+const GRADE = "noise=alls=6:allf=t,vignette=angle=PI/5";
+
 function artPage(svg) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}svg{width:${W}px;height:${H}px;display:block}</style></head><body>${svg}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}svg{width:${W}px;height:${H}px;display:block}${FX_CSS}</style></head><body>${svg}</body></html>`;
 }
 
 function captionPage(css, m, text) {
@@ -89,10 +124,22 @@ async function main() {
   try {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    const animated = new Set();
     const artPageHi = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
     for (const [i, s] of m.scenes.entries()) {
       await artPageHi.setContent(artPage(svgs[i]));
-      await artPageHi.screenshot({ path: join(work, `art${i}.png`) });
+      if (/class="[^"]*\bfx-/.test(svgs[i])) {
+        // animated scene: step every CSS animation to each frame's time and capture it
+        const n = Math.ceil((s.duration_frames / m.fps) * ANIM_FPS);
+        for (let f = 0; f < n; f++) {
+          const ms = (f * 1000) / ANIM_FPS;
+          await artPageHi.evaluate((t) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; }), ms);
+          await artPageHi.screenshot({ path: join(work, `art${i}_${String(f).padStart(4, "0")}.jpg`), type: "jpeg", quality: 92 });
+        }
+        animated.add(i);
+      } else {
+        await artPageHi.screenshot({ path: join(work, `art${i}.png`) });
+      }
       await page.setContent(captionPage(css, m, s.narration));
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: join(work, `cap${i}.png`), omitBackground: true });
@@ -109,8 +156,14 @@ async function main() {
       const frames = Math.round(secs * FPS);
       total += secs;
       const clip = join(work, `clip${i}.mp4`);
-      ff(["-i", join(work, `art${i}.png`), "-loop", "1", "-i", join(work, `cap${i}.png`), "-filter_complex",
-        `[0]zoompan=z='1+0.08*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS},` +
+      const [z, x, y] = (MOVES[s.camera] || MOVES[CYCLE[i % CYCLE.length]]).map((e) => e.replaceAll("P", `(on/${frames})`));
+      const input = animated.has(i)
+        ? ["-framerate", String(ANIM_FPS), "-i", join(work, `art${i}_%04d.jpg`)]
+        : ["-i", join(work, `art${i}.png`)];
+      const pre = animated.has(i) ? `fps=${FPS},` : "";
+      const d = animated.has(i) ? 1 : frames;
+      ff([...input, "-loop", "1", "-i", join(work, `cap${i}.png`), "-filter_complex",
+        `[0]${pre}zoompan=z='${z}':x='${x}':y='${y}':d=${d}:s=${W}x${H}:fps=${FPS},${GRADE},` +
         `fade=in:st=0:d=0.35,fade=out:st=${(secs - 0.35).toFixed(2)}:d=0.35[a];[a][1]overlay=0:0:shortest=1,format=yuv420p[v]`,
         "-map", "[v]", "-t", secs.toFixed(2), "-r", String(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", clip]);
       clips.push(clip);

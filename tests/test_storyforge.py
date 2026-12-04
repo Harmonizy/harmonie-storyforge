@@ -3,7 +3,8 @@ import json
 import shutil
 import subprocess
 import urllib.error
-from datetime import timedelta
+import urllib.parse
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -281,7 +282,7 @@ def test_upload_info(data):
     info = sf.upload_info("the-13th-door", 1, at=sf.datetime(2027, 1, 10, 9, 0, tzinfo=sf.BANGKOK))
     assert info["title"] == "THE 13TH DOOR EP.01 | ประตูบานที่ 13"
     assert info["made_for_kids"] is False and info["privacy_status"] == "private"
-    assert info["publish_at"] == "2027-01-10T12:00:00+07:00"  # first default slot
+    assert info["publish_at"] == "2027-01-10T17:00:00+07:00"  # first default slot
     assert "A – choice A" in info["description"] and "#Shorts" in info["description"]
 
 
@@ -530,3 +531,52 @@ def test_upload_retries_youtube_rate_limit(data, tmp_path, monkeypatch):
         return FakeResponse(json.dumps({"data": {"video_id": "abcdefghijk"}}).encode())
     sf.upload("the-13th-door", 1, opener=opener, push=False)
     assert len(calls) == 2 and sf.load_episode("the-13th-door", 1)["status"] == "published"
+
+
+# ---------------------------------------------------------------- camera moves and audience insights
+
+def test_camera_must_be_known():
+    ep = make_episode()
+    ep["scenes"][0]["camera"] = "left"
+    assert sf.validate_episode(ep) == []
+    ep["scenes"][1]["camera"] = "spin"
+    assert any("camera" in e for e in sf.validate_episode(ep))
+
+
+def test_scene_at():
+    assert sf._scene_at([0, 10, 20], 0) == 1
+    assert sf._scene_at([0, 10, 20], 15) == 2
+    assert sf._scene_at([0, 10, 20], 99) == 3
+
+
+def test_retention_due_after_two_days_and_again_after_a_week():
+    at = datetime(2027, 1, 20, tzinfo=timezone.utc)
+    ep = {"published_at": (at - timedelta(hours=10)).isoformat()}
+    assert not sf._retention_due(ep, at)
+    ep = {"published_at": (at - timedelta(days=3)).isoformat()}
+    assert sf._retention_due(ep, at)
+    ep["retention"] = {"fetched_at": (at - timedelta(days=1)).isoformat()}
+    assert not sf._retention_due(ep, at)
+    ep = {"published_at": (at - timedelta(days=8)).isoformat(),
+          "retention": {"fetched_at": (at - timedelta(days=6)).isoformat()}}
+    assert sf._retention_due(ep, at)
+
+
+def test_fetch_retention_maps_drops_to_scenes(data, monkeypatch):
+    monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    ep = make_episode(status="published", quality=GOOD_REVIEW, youtube_video_id="abcdefghijk",
+                      published_at="2027-01-01T10:00:00+00:00")
+    write_ep(data, "the-13th-door", ep)
+    # 8 scenes x 10 s + 5 s end card = 85 s; viewers fall hardest around 42.5 s (scene 5)
+    rows = [{"elapsed_video_time_ratio": x, "audience_watch_ratio": w, "relative_retention_performance": 0.6}
+            for x, w in ((0.0, 1.0), (0.25, 0.9), (0.5, 0.5), (0.75, 0.45), (1.0, 0.4))]
+    seen = {}
+
+    def opener(req, timeout=None):
+        seen["url"] = req.full_url
+        return FakeResponse(json.dumps({"data": rows}).encode())
+    rt = sf.fetch_retention("the-13th-door", 1, opener=opener)
+    assert "abcdefghijk" in urllib.parse.unquote(seen["url"])
+    assert rt["biggest_drops"][0]["scene"] == 5
+    assert rt["hold_end"] == 0.4 and rt["relative"] == 0.6
+    assert sf.load_episode("the-13th-door", 1)["retention"]["hold_3s"] == 1.0

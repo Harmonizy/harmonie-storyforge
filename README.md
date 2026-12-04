@@ -20,24 +20,25 @@
 
 ```
 1. storyforge.py sync         Windsor.ai → สถิติ + โหวตจากคอมเมนต์ ลงไฟล์ตอน
-2. storyforge.py close-votes  ปิดโหวตที่ครบ 48 ชม. → บันทึกตัวเลือกที่ชนะ
+2. storyforge.py close-votes  ปิดโหวตที่ครบ 24 ชม. → บันทึกตัวเลือกที่ชนะ
 3. Showrunner (Claude Code)   อ่าน report → ไปต่อ / พัก / จบ, จดบทเรียนลง bible,
-                              สร้างซีรีส์ใหม่ถ้ายังไม่ครบ 3 เรื่อง → showrunner/YYYY-MM-DD.md
+                              ดู insights (คนออกช่วงไหน / คลิปไหนได้ผู้ติดตาม), ซีรีส์พร้อมกันราว 4 เรื่อง → showrunner/YYYY-MM-DD.md
 4. เขียนตอนใหม่ (Claude Code) ตามตัวเลือกที่ผู้ชมโหวต → draft
 5. Quality Gate               ให้คะแนน 4 ด้าน ทุกด้าน ≥ 7 → approved
 6. validate + pytest → commit + push
 ```
 
 7. วาดภาพแต่ละฉาก (SVG) → `storyforge.py render` ทำ MP4 → `storyforge.py upload` อัปโหลดผ่าน
-   Windsor.ai (REST API ด้วย `WINDSOR_API_KEY`) ตั้งเวลาเผยแพร่ 18:00 น. เวลาไทย แล้วเริ่มนับโหวต
+   Windsor.ai (REST API ด้วย `WINDSOR_API_KEY`) วันละ 2 คลิป ตั้งเวลาเผยแพร่ 17:00 และ 20:00 น. เวลาไทย แล้วเริ่มนับโหวต
+   ภาพ SVG ขยับได้ (class `fx-*`) + มุมกล้องต่อฉาก + film grain
 
-รันเองทุกวัน 11:17 น. (เวลาไทย) ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`
+รันเองทุกวัน 15:07 น. (หลังโควตาอัปโหลดของ Windsor รีเซ็ต 15:00 น.) (เวลาไทย) ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`
 
 ## ไฟล์
 
 ```
 CLAUDE.md                     กฎการเขียน, Quality Gate, Showrunner, ตัวป้องกัน
-.claude/commands/daily.md     ขั้นตอนรายวัน
+.claude/skills/             ขั้นตอนรายวัน (/daily, /produce, /publish, ...)
 storyforge.py                 Windsor.ai, โหวต, validate, manifest, publish
 series/<slug>/series.json     premise, story bible, ตัวละคร, ผลโหวตที่ผ่านมา
 series/<slug>/epNN.json       หนึ่งไฟล์ต่อหนึ่งตอน (draft → approved → published → closed)

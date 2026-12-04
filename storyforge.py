@@ -36,8 +36,8 @@ WINDSOR_URL = "https://connectors.windsor.ai"
 VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "24"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
-MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "10"))
-DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "5"))  # the owner wants at least 5 new videos every day
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "4"))
+DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "2"))  # the owner wants 2 strong videos a day: quality over quantity
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
 # Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
 SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
@@ -136,6 +136,9 @@ def quality_passes(review: dict | None) -> bool:
         return False
 
 
+CAMERA_MOVES = ("in", "out", "up", "down", "left", "right", "still")  # render/render.mjs MOVES
+
+
 def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
     errors = []
     if expected_number is not None and ep.get("number") != expected_number:
@@ -154,6 +157,8 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
             errors.append(f"scene {i}: empty narration")
         if not str(sc.get("visual_prompt", "")).strip():
             errors.append(f"scene {i}: empty visual_prompt")
+        if sc.get("camera") and sc["camera"] not in CAMERA_MOVES:
+            errors.append(f"scene {i}: camera must be one of {CAMERA_MOVES}")
         d = sc.get("duration_seconds")
         if not isinstance(d, (int, float)) or not 3 <= d <= 12:
             errors.append(f"scene {i}: duration_seconds must be 3-12")
@@ -462,7 +467,8 @@ def build_manifest(slug: str, number: int) -> dict:
     for i, sc in enumerate(ep["scenes"], 1):
         frames = round(sc["duration_seconds"] * FPS)
         scenes.append({"order": i, "narration": sc["narration"], "visual_prompt": sc["visual_prompt"],
-                       "start_frame": start, "duration_frames": frames})
+                       "start_frame": start, "duration_frames": frames,
+                       **({"camera": sc["camera"]} if sc.get("camera") else {})})
         start += frames
     return {
         "series": series["title"], "series_slug": slug, "genre": series["genre"],
@@ -490,8 +496,8 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
 
 BANGKOK = timezone(timedelta(hours=7))
 # Daily public release times, Bangkok time (comma-separated HH:MM).
-UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "07:00,12:00,17:00,19:00,21:00").split(",") if s.strip()]
-LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "20:00").split(",") if s.strip()]
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "17:00,20:00").split(",") if s.strip()]
+LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "21:00").split(",") if s.strip()]
 VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
 UPLOAD_RATE_LIMIT_WAITS = (75, 120, 180)  # seconds to wait when YouTube rate-limits an upload
 MEDIA_DIR = ROOT / "media"
@@ -960,6 +966,128 @@ def research_trends(scope: str, opener=None) -> str:
     return _rel(path)
 
 
+
+# --- audience insights: where viewers leave, which episodes win likes and subscribers ---------------
+
+RETENTION_FIELDS = ["elapsed_video_time_ratio", "audience_watch_ratio", "relative_retention_performance"]
+INSIGHT_MIN_HOURS = 48       # first retention read about two days after release
+INSIGHT_FINAL_DAYS = 7       # one more read once a week has passed, then the curve is kept as is
+WEAK_RETENTION = float(os.environ.get("WEAK_RETENTION", "60"))  # average_view_percentage below this is weak
+
+
+def scene_timeline(slug: str, number: int) -> tuple[list[float], float]:
+    """Start second of each scene and the video's total length, as rendered (saved voice clips, no TTS)."""
+    import audio
+    series, ep = load_series(slug), load_episode(slug, number)
+    voice = series.get("voice") or audio.default_voice()
+    planned = [float(sc["duration_seconds"]) for sc in ep["scenes"]]
+    lengths = []
+    for i, sc in enumerate(ep["scenes"], 1):
+        clip = saved_voice(slug, number, i, sc["narration"], voice)
+        lengths.append(audio.duration(clip) if clip else None)
+    seconds = audio.fit_scenes(planned, lengths)
+    starts, t = [], 0.0
+    for s in seconds:
+        starts.append(round(t, 2))
+        t += s
+    return starts, round(t + END_CARD_SECONDS, 2)
+
+
+def _scene_at(starts: list[float], second: float) -> int:
+    return max([i for i, s in enumerate(starts, 1) if s <= second] or [1])
+
+
+def fetch_retention(slug: str, number: int, opener=None) -> dict:
+    """Read the episode's audience-retention curve from Windsor.ai and keep a compact summary in its file."""
+    ep = load_episode(slug, number)
+    vid, published = ep.get("youtube_video_id"), parse_ts(ep.get("published_at"))
+    if not vid or not published:
+        raise StoryForgeError(f"{slug} ep{number:02d} is not published")
+    params = {"fields": ",".join(RETENTION_FIELDS), "select_accounts": YOUTUBE_ACCOUNT,
+              "date_from": str(published.date()), "date_to": str(now().date()),
+              "filter": json.dumps([["video", "eq", vid]])}
+    body = _windsor("youtube", params, opener=opener)
+    rows = body.get("data", []) if isinstance(body, dict) else body
+    acc = defaultdict(lambda: [0.0, 0.0, 0])
+    for r in rows:
+        x = round(_num(r.get("elapsed_video_time_ratio")), 2)
+        a = acc[x]
+        a[0] += _num(r.get("audience_watch_ratio")); a[1] += _num(r.get("relative_retention_performance")); a[2] += 1
+    if not acc:
+        raise StoryForgeError(f"no retention data yet for {slug} ep{number:02d}")
+    curve = [(x, a[0] / a[2], a[1] / a[2]) for x, a in sorted(acc.items())]
+    starts, total = scene_timeline(slug, number)
+
+    def watch_at(sec):
+        target = sec / total
+        return min(curve, key=lambda c: abs(c[0] - target))[1]
+
+    drops = []
+    for (x0, w0, _), (x1, w1, _) in zip(curve, curve[1:]):
+        if w0 > w1:
+            sec = x1 * total
+            scene = _scene_at(starts, sec)
+            drops.append({"second": round(sec, 1), "lost": round(w0 - w1, 3),
+                          "scene": scene if sec < total - END_CARD_SECONDS else "end card"})
+    drops.sort(key=lambda d: -d["lost"])
+    ep["retention"] = {
+        "hold_3s": round(watch_at(3), 3), "hold_half": round(watch_at(total / 2), 3),
+        "hold_end": round(curve[-1][1], 3),
+        "relative": round(sum(c[2] for c in curve) / len(curve), 2),  # vs similar YouTube videos (0.5 = average)
+        "biggest_drops": drops[:3],
+        "curve": [[round(x, 2), round(w, 3)] for x, w, _ in curve[::max(1, len(curve) // 20)]],
+        "fetched_at": now().isoformat(timespec="seconds"),
+    }
+    write_json(episode_path(slug, number), ep)
+    return ep["retention"]
+
+
+def _retention_due(ep: dict, at: datetime) -> bool:
+    published = parse_ts(ep.get("published_at"))
+    if not published or at - published < timedelta(hours=INSIGHT_MIN_HOURS):
+        return False
+    got = parse_ts((ep.get("retention") or {}).get("fetched_at"))
+    final = published + timedelta(days=INSIGHT_FINAL_DAYS)
+    return got is None or (got < final <= at)
+
+
+def insights(opener=None) -> Path:
+    """Refresh due retention curves, then write one compact Markdown digest for the showrunner."""
+    at, rows, errors = now(), [], []
+    for slug in all_slugs():
+        for ep in released_episodes(slug):
+            if _retention_due(ep, at):
+                try:
+                    ep["retention"] = fetch_retention(slug, ep["number"], opener=opener)
+                except StoryForgeError as e:
+                    errors.append(f"{slug} ep{ep['number']:02d}: {e}")
+            st = ep.get("stats") or {}
+            if st.get("views"):
+                rows.append((slug, ep, st, ep.get("retention") or {}))
+    lines = [f"# Audience insights {at.astimezone(BANGKOK).date()}", "",
+             "views | avg% | hold 3s | hold end | likes/1k | subs | shares | biggest drop | episode", "---|---|---|---|---|---|---|---|---"]
+    per_k = lambda st, k: round(1000 * st.get(k, 0) / st["views"], 1)
+    for slug, ep, st, rt in sorted(rows, key=lambda r: -r[2].get("average_view_percentage", 0)):
+        d = (rt.get("biggest_drops") or [{}])[0]
+        where = f"{d['second']}s scene {d['scene']} (-{round(100 * d['lost'])}%)" if d else "-"
+        hold = lambda k: f"{round(100 * rt[k])}%" if k in rt else "-"
+        lines.append(f"{st['views']} | {st.get('average_view_percentage', 0)} | {hold('hold_3s')} | {hold('hold_end')} | "
+                     f"{per_k(st, 'likes')} | {st.get('subscribers_gained', 0)} | {st.get('shares', 0)} | {where} | "
+                     f"{slug} ep{ep['number']:02d}")
+    weak = [f"{s} ep{e['number']:02d}" for s, e, st, _ in rows if st.get("average_view_percentage", 0) < WEAK_RETENTION]
+    subs = sorted(rows, key=lambda r: -r[2].get("subscribers_gained", 0))[:3]
+    lines += ["", f"Weak (avg% < {WEAK_RETENTION:g}): {', '.join(weak) or 'none'} -> run `analyze` on these.",
+              "Most subscribers: " + (", ".join(f"{s} ep{e['number']:02d} (+{st.get('subscribers_gained', 0)})"
+                                                for s, e, st, _ in subs if st.get("subscribers_gained")) or "none yet")]
+    for slug, ep, st, rt in rows:
+        d = (rt.get("biggest_drops") or [{}])[0]
+        if isinstance(d.get("scene"), int):
+            lines.append(f"- {slug} ep{ep['number']:02d} scene {d['scene']}: \"{ep['scenes'][d['scene'] - 1]['narration'][:70]}\"")
+    if errors:
+        lines += ["", "Not refreshed: " + "; ".join(errors)]
+    return _save_research("insights", "\n".join(lines))
+
+
 def episode_comments(slug: str, number: int, opener=None) -> list[dict]:
     """Comments on a published episode, newest first, with ids for reply_to_comment."""
     ep = load_episode(slug, number)
@@ -1165,6 +1293,10 @@ def main(argv=None) -> int:
                         ("upload-long", "build and upload the long-form compilation (due episodes, else all)")):
         c = sub.add_parser(name, help=help_)
         c.add_argument("slug")
+    sub.add_parser("insights", help="retention curves + likes/subscribers per episode -> research/<date>-insights.md")
+    rt = sub.add_parser("retention", help="read one released episode's audience-retention curve")
+    rt.add_argument("slug")
+    rt.add_argument("number", type=int)
     au = sub.add_parser("analyze-url", help="Gemini analyses any public YouTube video (e.g. a competitor's hit)")
     au.add_argument("url")
     tr = sub.add_parser("trends", help="search what story videos are trending (needs Gemini search; paid tier)")
@@ -1236,6 +1368,10 @@ def main(argv=None) -> int:
             print(upload_compilation(args.slug))
         elif args.cmd == "analyze":
             print(analyze_episode(args.slug, args.number))
+        elif args.cmd == "insights":
+            print(_rel(insights()))
+        elif args.cmd == "retention":
+            print(json.dumps(fetch_retention(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "analyze-url":
             print(analyze_url(args.url))
         elif args.cmd == "trends":

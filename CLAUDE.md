@@ -13,6 +13,9 @@ the next episode follows the winning choice.
   digest comments and turn trend feeds into ideas.
 - **Claude** decides, polishes the Thai, runs the quality gate, draws the scenes and fixes what the
   scripts cannot. Read the digests and research files the scripts write rather than raw data.
+- **Save tokens everywhere (from the owner):** read only the files a step needs, prefer `head`/`grep` to
+  whole files, never print long JSON or logs, keep notes and replies short, and skip a step whose input
+  has not changed.
 
 The daily routine is split into skills under `.claude/skills/` (`/daily` chains `/health`,
 `/research`, `/produce`, `/publish`, `/comments`; `/weekly`, `/analyze`, `/resume` on demand).
@@ -54,6 +57,7 @@ python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
 python storyforge.py upload SLUG N   # render if needed, upload to YouTube via Windsor.ai, mark published
 python storyforge.py upload-info SLUG N    # preview the upload parameters (title, release slot, ...)
 python storyforge.py upload-long SLUG     # build + upload the 16:9 long-form compilation ("compile" = build only)
+python storyforge.py insights            # retention drops by scene + likes/subs per episode -> research/
 python storyforge.py analyze SLUG N       # Gemini watches a released episode: what works, what not, LESSON
 python storyforge.py analyze-url URL      # same for any public YouTube video (e.g. a competitor's hit)
 python storyforge.py trends               # trend research with Gemini + Google Search (paid tier only)
@@ -98,6 +102,12 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   colours every time: copy the character's SVG group from the previous episode's art instead of
   redrawing it.
 - Show the moment the narration describes; vary framing (wide, close-up, detail) between scenes.
+- Make it move (free, no extra tokens): give one to three elements per scene a class `fx-drift` (fog,
+  clouds), `fx-float`, `fx-sway` (lamps, hair, hanging things), `fx-flicker` (lights), `fx-pulse` (glows),
+  `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
+  move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
+  `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
+- Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
@@ -159,13 +169,12 @@ pause a series on one weak episode.
 For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
 (story reached a natural ending) or `no_change`, and add at most one concrete lesson to
 `bible.learnings` (keep the last 10). Only change status after voting has closed.
-**Daily minimum (from the owner): at least 5 new Shorts every day** (`DAILY_MIN_UPLOADS`).
-`status` prints today's count and how many approved episodes are waiting. Each series gives about
-one episode every two days (24-hour vote, then the next morning's run writes the next episode), so
-keep about 10 series active (`max_active_series`, 10). When the episodes that can be written today
-plus those already approved are fewer than 5, open new series until they cover it (up to 5 new
-series in one run): original premises in the `series.json` format, not variations of existing
-ones, guided by the research files (Thai folklore and belief stories lead). Give every new series
+**Quality over quantity (from the owner): 2 strong Shorts a day** (`DAILY_MIN_UPLOADS`), and spend
+the saved effort on craft and analysis. `status` prints today's count and how many approved episodes
+are waiting. Each series gives about one episode every two days (24-hour vote), so keep about 4 series
+active (`max_active_series`, 4): pause or complete the weakest by retention and subscribers first. Open a
+new series only when today's writable plus approved episodes are fewer than 2: an original premise in
+the `series.json` format, guided by the research files (Thai folklore and belief stories lead). Give every new series
 `"tts_order": ["vachana"]` and a `vachana_voice` matching its narrator (`th_m_1`, `th_m_2`,
 `th_f_1`, `th_f_2`): Gemini TTS covers only about 2-3 episodes a day, and a series keeps one voice.
 
@@ -175,6 +184,15 @@ Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD
 
 Use evidence, not guesses, and fall back when a service is out of quota:
 
+- **Where viewers leave and what wins followers (every run, free):** `insights` reads each released
+  episode's retention curve from Windsor about 48 hours and again 7 days after release, maps the biggest
+  drop to its scene, and writes `research/<date>-insights.md` (avg %, hold at 3 s and at the end, likes
+  per 1k views, subscribers gained, shares). Read that file, not raw data. Run `analyze` on every episode
+  it lists as weak, and write the next episodes against the drops (e.g. a slow scene 3 -> shorter setups).
+- **Craft from prompt / AI-video channels (weekly, 1 video):** pick one recent popular video from a channel
+  that teaches prompting or AI video making (Claude, Gemini, image/video prompts, AI storytelling) and run
+  `analyze-url` on it; keep only techniques we can apply (visual prompts, hooks, SVG/animation, narration)
+  in `research/<date>-craft.md`.
 - **Why an episode worked or not:** about 48 hours after release (stats synced), run
   `analyze SLUG N` once per episode. It saves `research/<date>-<slug>-epNN-analysis.md` and a
   `LESSON:` in the episode file; weigh it with the real retention and votes before adding it to
@@ -253,10 +271,11 @@ day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-
 
 ## Guardrails
 
-- At least 5 new Shorts every day (`DAILY_MIN_UPLOADS`), at most 8 episodes written per day.
-  Release slots (`UPLOAD_SLOTS`, Bangkok): 07:00, 12:00, 17:00, 19:00, 21:00; the daily run is at
-  05:17 so all five are still ahead. When today's slots are used up and today has fewer than 5,
-  `upload` releases immediately. At most one long-form video per day. Votes last
+- 2 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 3 episodes written per day.
+  Release slots (`UPLOAD_SLOTS`, Bangkok): 17:00 and 20:00. The daily run is at 15:07 because
+  Windsor's shared YouTube upload capacity resets at midnight Pacific (15:00 Bangkok) and is used up by
+  morning. When today's slots are used up and today has fewer than 2, `upload` releases immediately.
+  At most one long-form video per day (21:00). Votes last
   `VOTING_WINDOW_HOURS` (24); each episode stores its own `voting_closes_at` (the time its
   description promised). Up to `MAX_ACTIVE_SERIES` (10) series at once.
 - Never mark an episode `published` without the video id that `upload_video` returned.
