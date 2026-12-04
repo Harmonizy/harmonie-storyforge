@@ -187,6 +187,11 @@ new series only when today's writable plus approved episodes are fewer than 2: a
 `"tts_order": ["vachana"]` and a `vachana_voice` matching its narrator (`th_m_1`, `th_m_2`,
 `th_f_1`, `th_f_2`): Gemini TTS covers only about 2-3 episodes a day, and a series keeps one voice.
 
+**Transition to ขจี (owner's decision, 2026-12-04):** release the five approved non-Khajee pilots first
+(2 a day). When fewer than 2 approved episodes are waiting, open the first Khajee series, and from then on
+open only Khajee series; pause the old series one by one as `insights` shows them weakest, until every
+active series stars him. Old series that hold viewers well may finish their story first.
+
 Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
 
 ## Research (feeds the showrunner)
