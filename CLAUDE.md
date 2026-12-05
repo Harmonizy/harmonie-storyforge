@@ -93,8 +93,17 @@ story studio:
 - 60–120 second vertical short: 6–12 scenes, each 3–12 seconds. Narration is natural spoken
   Thai (it will be read by a voice). `visual_prompt` is English for an image model and
   describes each character with the same wording every time, taken from `appearance`.
-- First scene hooks in under 3 seconds. End on a cliffhanger with exactly three choices A, B, C
-  that lead in clearly different directions, each short enough to read in two seconds.
+- First scene hooks in under 3 seconds. A voted episode ends on a cliffhanger with exactly three choices
+  A, B, C that lead in clearly different directions, each short enough to read in two seconds.
+- **Standalone episodes (owner, 2026-12-05):** `"standalone": true`, no `choices`, and a `"question"` ขจี
+  asks the viewers to comment on (the end card shows it; no vote, no wait, the next one can follow the
+  next day). Use them for self-contained formats (what-if, ขจีสงสัย, folklore comedy, relatable everyday
+  numbers); keep voted series for stories viewers follow. Peer data (`research/2026-12-05-peer-headlim-vidiq.md`):
+  suspense series, folklore comedy and relatable numbers win, plain facts flop.
+- **Who speaks:** a scene that is another character's line gets `"speaker": "แม่"` (name box on the caption,
+  that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
+  it out when ขจี speaks (his mouth moves). At most two different voices per episode. A scene may add one
+  `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
 - **Format (from trend data, `research/2026-12-05-format-vidiq.md`; the owner rejected slow narrated
   stories):** ขจี tells it himself in the first person ("ผม"), no narrator. Sentence one is a strange
   world rule ("ในเมืองนี้ ใครที่...") or a personal problem ("วันนี้ผม..."); then a clear goal, an obstacle or
@@ -124,9 +133,11 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
 - Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
-  Place ขจี with one line, `<use data-char="khajee" transform="translate(X Y) scale(S)"/>` (feet at X,Y;
-  about 880*S tall, so keep Y - 880*S above 150 and his face above y 1150); `render` swaps in the group
-  from `characters/khajee.svg`. Build an episode's scenes with a small Python script of shared pieces.
+  Place ขจี with one line, `<use data-char="khajee" data-face="happy" data-pose="wave" transform="translate(X Y) scale(S)"/>`
+  (feet at X,Y; about 880*S tall, so keep Y - 880*S above 280 (the title banner covers the top) and his
+  face above y 1150); `render` swaps in the group from `characters/khajee.svg`. Faces: `default`, `happy`,
+  `surprised`, `sad`, `worried`, `determined`; poses: `down`, `cheer`, `wave`, `point`, `think`. Match the
+  face to the line: an expression change between scenes is what makes him feel alive. Build an episode's scenes with a small Python script of shared pieces.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
@@ -141,7 +152,9 @@ commercial use; add `elevenlabs` to `TTS_ORDER` only on a commercial plan.
 
 **Voice quota rule (from the owner): voice each clip once and use it — no tests, no redos.**
 Never synthesise speech to try a voice, a model or a setting, and never regenerate a clip that
-already exists. `audio.py` makes one request per clip; only a request refused for quota (which
+already exists. With Gemini first, `render` voices the whole episode in ONE request (one voice, or two as
+a multi-speaker conversation) and cuts it into scene clips at the pauses, so the free quota (counted in
+requests) covers about ten episodes a day; only a request refused for quota (which
 costs nothing) moves to the next model. A Gemini clip that runs far longer than its text is not
 redone with Gemini: VachanaTTS (no quota) makes it instead. The Groq Whisper check is off
 (`SPEECH_CHECK=0`); turn it on only if the owner asks. Every clip is saved in git under
@@ -188,20 +201,20 @@ pause a series on one weak episode.
 For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
 (story reached a natural ending) or `no_change`, and add at most one concrete lesson to
 `bible.learnings` (keep the last 10). Only change status after voting has closed.
-**Quality over quantity (from the owner): 2 strong Shorts a day** (`DAILY_MIN_UPLOADS`), and spend
-the saved effort on craft and analysis. `status` prints today's count and how many approved episodes
-are waiting. Each series gives about one episode every two days (24-hour vote), so keep about 4 series
-active (`max_active_series`, 4): pause or complete the weakest by retention and subscribers first. Open a
-new series only when today's writable plus approved episodes are fewer than 2: an original premise starring
+**4 Shorts a day (owner, 2026-12-05, to test formats faster; quality gate unchanged)** (`DAILY_MIN_UPLOADS`).
+`status` prints today's count and how many approved episodes
+are waiting. A voted series gives about one episode every two days (24-hour vote), a standalone series one a
+day, so keep up to 6 series active (`max_active_series`, 6), mixing both: pause or complete the weakest by
+retention and subscribers first. Open a new series only when today's writable plus approved episodes are fewer than 4: an original premise starring
 ขจี in the `series.json` format, in a genre the channel has not run lately, guided by the research files. Give every new series
 `"tts_order": ["gemini"]`, a Gemini `"voice"` (ขจี speaks: `Puck`) and `"vachana_voice": "th_m_1"`.
-**VachanaTTS is always the last resort (owner: its voice is poor).** Gemini's free tier gives about 20
-clips a day, enough for 2 episodes of 8-12 scenes; if it runs out, the render fails and the episode waits
+**VachanaTTS is always the last resort (owner: its voice is poor).** Gemini's free tier counts requests and
+one request voices a whole episode; if it runs out, the render fails and the episode waits
 for tomorrow's quota. Only when today would otherwise have no upload at all, render with
 `TTS_LAST_RESORT=1 python storyforge.py render SLUG N` (adds Vachana after the series' providers).
 
 **Transition to ขจี (owner's decision, 2026-12-04):** release the five approved non-Khajee pilots first
-(2 a day). When fewer than 2 approved episodes are waiting, open the first Khajee series, and from then on
+(they are out). When fewer than 4 approved episodes are waiting, open the first Khajee series, and from then on
 open only Khajee series; pause the old series one by one as `insights` shows them weakest, until every
 active series stars him. Old series that hold viewers well may finish their story first.
 
@@ -298,13 +311,13 @@ day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-
 
 ## Guardrails
 
-- 2 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 3 episodes written per day.
-  Release slots (`UPLOAD_SLOTS`, Bangkok): 17:00 and 20:00. The daily run is at 15:07 because
+- 4 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 5 episodes written per day.
+  Release slots (`UPLOAD_SLOTS`, Bangkok): 17:00, 18:30, 20:00 and 21:30. The daily run is at 15:07 because
   Windsor's shared YouTube upload capacity resets at midnight Pacific (15:00 Bangkok) and is used up by
   morning. When today's slots are used up and today has fewer than 2, `upload` releases immediately.
   At most one long-form video per day (21:00). Votes last
   `VOTING_WINDOW_HOURS` (24); each episode stores its own `voting_closes_at` (the time its
-  description promised). Up to `MAX_ACTIVE_SERIES` (10) series at once.
+  description promised). Up to `MAX_ACTIVE_SERIES` (6) series at once.
 - Never mark an episode `published` without the video id that `upload_video` returned.
 - Only approved episodes (quality gate passed) are ever uploaded; always `made_for_kids: false`.
 - Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.

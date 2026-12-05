@@ -52,7 +52,10 @@ const FX_CSS = `
 .fx-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:fxbreathe 3.6s ease-in-out infinite alternate}
 @keyframes fxbreathe{from{transform:scale(1)}to{transform:scale(1.025)}}
 .fx-shake{animation:fxshake .3s steps(2) infinite}
-@keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}`;
+@keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}
+.fx-talk{animation:fxtalk .36s steps(1) infinite}
+.fx-talk-off{animation:fxtalk .36s steps(1) infinite;animation-delay:-.18s}
+@keyframes fxtalk{0%{opacity:1}50%{opacity:0}}`;
 const ANIM_FPS = 15;
 
 // Camera moves per scene (manifest "camera", else cycled), as zoompan expressions of p = 0..1.
@@ -73,17 +76,24 @@ function artPage(svg) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}svg{width:${W}px;height:${H}px;display:block}${FX_CSS}</style></head><body>${svg}</body></html>`;
 }
 
-function captionPage(css, m, text) {
+// Caption: the series and episode title pinned on top for the whole clip, a name box when someone
+// other than the lead speaks, and the line itself in the lower part.
+function captionPage(css, m, s) {
+  const ep = m.standalone ? "" : ` · EP.${String(m.episode).padStart(2, "0")}`;
+  const who = s.speaker ? `<div class="who">${esc(s.speaker)}</div>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}${BASE}
-  .tag{position:absolute;top:96px;left:64px;font-size:34px;font-weight:700;letter-spacing:4px;opacity:.85;text-shadow:0 2px 12px #000}
+  .top{position:absolute;top:84px;left:56px;right:56px;padding:22px 34px;border-radius:30px;background:rgba(0,0,0,.55);border:3px solid #F4CF73;text-align:center}
+  .top .s{font-size:32px;font-weight:700;color:#F4CF73;letter-spacing:2px}
+  .top .t{font-size:46px;font-weight:700;line-height:1.35;margin-top:4px}
   .shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72) 38%,rgba(0,0,0,.9))}
+  .who{display:table;margin-bottom:14px;padding:4px 26px;line-height:1.4;border-radius:18px;background:#C74635;font-size:40px;font-weight:700}
   .cap{position:absolute;left:72px;right:72px;bottom:300px;font-size:58px;font-weight:700;line-height:1.55;text-shadow:0 3px 14px #000;line-break:strict}
-  </style></head><body><div class="tag">${esc(m.series)} · EP.${String(m.episode).padStart(2, "0")}</div>
-  <div class="shade"></div><div class="cap">${esc(text)}</div></body></html>`;
+  </style></head><body><div class="top"><div class="s">${esc(m.series)}${ep}</div><div class="t">${esc(m.title)}</div></div>
+  <div class="shade"></div><div class="cap">${who}${esc(s.narration)}</div></body></html>`;
 }
 
 function endPage(css, m, lastSvg) {
-  const rows = m.choices.map((c) => `<div class="row"><span class="l">${esc(c.label)}</span><span>${esc(c.text)}</span></div>`).join("");
+  const rows = (m.choices || []).map((c) => `<div class="row"><span class="l">${esc(c.label)}</span><span>${esc(c.text)}</span></div>`).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}${BASE}
   body{background:#000}.bg{position:absolute;inset:0;filter:blur(18px) brightness(.35);transform:scale(1.1)}.bg svg{width:${W}px;height:${H}px}
   .box{position:absolute;left:72px;right:72px;top:520px}
@@ -91,8 +101,9 @@ function endPage(css, m, lastSvg) {
   .row{display:flex;gap:32px;align-items:center;font-size:54px;font-weight:700;line-height:1.4;margin-bottom:40px;padding:28px 36px;border:3px solid rgba(255,255,255,.7);border-radius:28px;background:rgba(0,0,0,.45)}
   .l{flex:none;width:84px;height:84px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:52px}
   .cta{margin-top:64px;font-size:46px;font-weight:700;line-height:1.5;opacity:.95}
-  </style></head><body><div class="bg">${lastSvg}</div><div class="box"><h1>คุณจะเลือกทางไหน?</h1>${rows}
-  <div class="cta">คอมเมนต์ A, B หรือ C<br>ทางที่ได้โหวตมากที่สุด คือตอนต่อไป</div></div></body></html>`;
+  </style></head><body><div class="bg">${lastSvg}</div><div class="box">${m.question
+    ? `<h1>${esc(m.question)}</h1><div class="cta">คอมเมนต์บอกขจีหน่อยนะ<br>กดติดตามไว้ ตอนหน้ามีเรื่องใหม่</div>`
+    : `<h1>คุณจะเลือกทางไหน?</h1>${rows}<div class="cta">คอมเมนต์ A, B หรือ C<br>ทางที่ได้โหวตมากที่สุด คือตอนต่อไป</div>`}</div></body></html>`;
 }
 
 const AMBIENT = {
@@ -110,15 +121,29 @@ function ff(args) {
 // <use data-char="khajee" transform="translate(540 1150) scale(1)"/> in scene art is replaced by the
 // character's group from characters/<name>.svg (origin between the feet), so scenes stay short.
 const CHAR_DIR = join(HERE, "..", "characters");
-function expandCharacters(svg) {
+// Variants: data-face / data-pose pick the matching flat groups of the character file; data-talk="1"
+// (default: the scene's speaker is the lead) alternates the face's mouth with an open one.
+function pickVariants(inner, face, pose, talk) {
+  return inner.replace(/<g data-(face|pose|talk)="([^"]*)"([^>]*)>([\s\S]*?)<\/g>/g, (_, kind, list, rest, body) => {
+    if (kind === "talk") return talk ? `<g class="fx-talk"${rest}>${body}</g>` : "";
+    if (!list.split(/\s+/).includes(kind === "face" ? face : pose)) return "";
+    const mouth = /data-mouth/.test(rest);
+    return `<g${mouth && talk ? ' class="fx-talk-off"' : ""}${rest.replace(/\s*data-mouth="1"/, "")}>${body}</g>`;
+  });
+}
+
+function expandCharacters(svg, talkDefault = false) {
   return svg.replace(/<use\s+data-char="([\w-]+)"([^>]*?)\/>/g, (_, name, attrs) => {
     const file = join(CHAR_DIR, `${name}.svg`);
     if (!existsSync(file)) throw new Error(`unknown character: ${name}`);
     const src = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->/g, "");
     const open = src.match(new RegExp(`<g id="${name}"[^>]*>`));
     if (!open) throw new Error(`characters/${name}.svg has no <g id="${name}">`);
+    const get = (k, d) => (attrs.match(new RegExp(`data-${k}="([^"]*)"`)) || [, d])[1];
+    const talk = get("talk", talkDefault ? "1" : "0") === "1";
+    const rest = attrs.replace(/\s*data-(face|pose|talk)="[^"]*"/g, "");
     const inner = src.slice(open.index + open[0].length, src.lastIndexOf("</g>"));
-    return `<g${attrs}>${inner}</g>`;
+    return `<g${rest}>${pickVariants(inner, get("face", "default"), get("pose", "down"), talk)}</g>`;
   });
 }
 
@@ -132,7 +157,7 @@ async function main() {
   const svgs = m.scenes.map((s) => {
     const p = join(artDir, `scene${s.order}.svg`);
     if (!existsSync(p)) throw new Error(`missing art: ${p}`);
-    return expandCharacters(readFileSync(p, "utf8"));
+    return expandCharacters(readFileSync(p, "utf8"), s.talk);
   });
   const work = mkdtempSync(join(tmpdir(), "storyforge-render-"));
   const css = fontCss();
@@ -155,7 +180,7 @@ async function main() {
       } else {
         await artPageHi.screenshot({ path: join(work, `art${i}.png`) });
       }
-      await page.setContent(captionPage(css, m, s.narration));
+      await page.setContent(captionPage(css, m, s));
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: join(work, `cap${i}.png`), omitBackground: true });
     }
@@ -214,4 +239,8 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(e.message || e); process.exit(1); });
+export { expandCharacters, captionPage, endPage, artPage, fontCss };  // for previews and tests
+
+if (resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(e.message || e); process.exit(1); });
+}

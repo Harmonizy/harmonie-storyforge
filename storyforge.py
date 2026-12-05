@@ -36,8 +36,8 @@ WINDSOR_URL = "https://connectors.windsor.ai"
 VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "24"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
-MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "4"))
-DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "2"))  # the owner wants 2 strong videos a day: quality over quantity
+MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "6"))
+DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "4"))  # owner, 2026-12-05: 4 a day, to test more formats faster
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
 # Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
 SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
@@ -136,7 +136,8 @@ def quality_passes(review: dict | None) -> bool:
         return False
 
 
-CAMERA_MOVES = ("in", "out", "up", "down", "left", "right", "still")  # render/render.mjs MOVES
+CAMERA_MOVES = ("in", "out", "up", "down", "left", "right", "still")
+SFX = ("pop", "whoosh", "tick", "boing", "sting", "chime")  # synthesised in audio.py  # render/render.mjs MOVES
 
 
 def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
@@ -159,6 +160,10 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
             errors.append(f"scene {i}: empty visual_prompt")
         if sc.get("camera") and sc["camera"] not in CAMERA_MOVES:
             errors.append(f"scene {i}: camera must be one of {CAMERA_MOVES}")
+        if sc.get("sfx") and sc["sfx"] not in SFX:
+            errors.append(f"scene {i}: sfx must be one of {SFX}")
+        if "speaker" in sc and not (isinstance(sc["speaker"], str) and sc["speaker"].strip()):
+            errors.append(f"scene {i}: speaker must be a name (leave it out when the lead speaks)")
         d = sc.get("duration_seconds")
         if not isinstance(d, (int, float)) or not 3 <= d <= 12:
             errors.append(f"scene {i}: duration_seconds must be 3-12")
@@ -168,10 +173,16 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
         errors.append(f"total duration {total:g}s, must be 60-120s")
 
     choices = ep.get("choices") or []
-    labels = sorted(str(c.get("label", "")).strip().upper() for c in choices)
-    if labels != ["A", "B", "C"]:
+    if ep.get("standalone"):  # a self-contained episode: no vote, it ends on a question for the comments
+        if choices:
+            errors.append("a standalone episode has no choices (it ends on 'question')")
+        if not str(ep.get("question", "")).strip():
+            errors.append("a standalone episode needs 'question' (the lead asks the viewers)")
+        choices = None
+    labels = sorted(str(c.get("label", "")).strip().upper() for c in choices or [])
+    if choices is not None and labels != ["A", "B", "C"]:
         errors.append(f"choices must be exactly A, B, C (got {labels})")
-    texts = [str(c.get("text", "")).strip() for c in choices]
+    texts = [str(c.get("text", "")).strip() for c in choices or []]
     if any(not t for t in texts):
         errors.append("every choice needs text")
     elif len(set(texts)) != len(texts):
@@ -376,7 +387,7 @@ def sync(opener=None) -> list[str]:
                 "likes": int(t["likes"]), "comments": int(t["comments"]), "shares": int(t["shares"]),
                 "subscribers_gained": int(t["subscribers_gained"]), "synced_at": now().isoformat(timespec="seconds"),
             }
-        if ep["status"] == "published":
+        if ep["status"] == "published" and not ep.get("standalone"):
             ep["votes"] = tally(comments.get(vid, []), voting_closes_at(ep))
         write_json(episode_path(slug, ep["number"]), ep)
         report.append(f"sync: {slug} ep{ep['number']:02d} views={ep.get('stats', {}).get('views', 0)} "
@@ -386,7 +397,9 @@ def sync(opener=None) -> list[str]:
 
 def voting_closes_at(ep: dict) -> datetime | None:
     """When voting ends: the time fixed at publishing (what the video description promised),
-    else published_at + VOTING_WINDOW_HOURS."""
+    else published_at + VOTING_WINDOW_HOURS. A standalone episode has no vote."""
+    if ep.get("standalone"):
+        return None
     if parse_ts(ep.get("voting_closes_at")):
         return parse_ts(ep["voting_closes_at"])
     published = parse_ts(ep.get("published_at"))
@@ -432,6 +445,8 @@ def next_action(slug: str) -> str:
         return f"quality-review ep{n:02d}" if not last.get("quality") else f"fix ep{n:02d} (failed quality review)"
     if last["status"] == "approved":
         return f"upload ep{n:02d} (render, stage-video, upload_video, then publish)"
+    if last["status"] == "published" and last.get("standalone"):
+        return f"write ep{n + 1:02d} (standalone, no vote to wait for)"
     if last["status"] == "published":
         return f"wait: voting on ep{n:02d} closes {voting_closes_at(last).astimezone(BANGKOK).isoformat(timespec='minutes')}"
     decision = next((d for d in reversed(series.get("decisions", [])) if d["episode"] == n), None)
@@ -467,14 +482,15 @@ def build_manifest(slug: str, number: int) -> dict:
     for i, sc in enumerate(ep["scenes"], 1):
         frames = round(sc["duration_seconds"] * FPS)
         scenes.append({"order": i, "narration": sc["narration"], "visual_prompt": sc["visual_prompt"],
-                       "start_frame": start, "duration_frames": frames,
-                       **({"camera": sc["camera"]} if sc.get("camera") else {})})
+                       "start_frame": start, "duration_frames": frames, "talk": not sc.get("speaker"),
+                       **{k: sc[k] for k in ("camera", "speaker", "sfx") if sc.get(k)}})
         start += frames
     return {
         "series": series["title"], "series_slug": slug, "genre": series["genre"],
         "episode": number, "title": ep["title"],
         "width": WIDTH, "height": HEIGHT, "fps": FPS, "duration_frames": start + 5 * FPS,
-        "scenes": scenes, "choices": ep["choices"],
+        "scenes": scenes, "choices": ep.get("choices") or [],
+        "standalone": bool(ep.get("standalone")), "question": ep.get("question"),
         "characters": [{"name": c["name"], "appearance": c["appearance"]} for c in series["characters"]],
         "visual_style": series["bible"].get("visual_style", ""),
     }
@@ -486,8 +502,11 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
     if ep["status"] != "approved":
         raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be published")
     released = published_at or now().isoformat(timespec="seconds")
-    ep.update(status="published", youtube_video_id=video_id, published_at=released,
-              voting_closes_at=(parse_ts(released) + timedelta(hours=VOTING_WINDOW_HOURS)).isoformat(timespec="seconds"))
+    ep.update(status="published", youtube_video_id=video_id, published_at=released)
+    if ep.get("standalone"):
+        write_json(path, ep)
+        return f"{slug} ep{number:02d} published as {video_id} (standalone, no vote)"
+    ep["voting_closes_at"] = (parse_ts(released) + timedelta(hours=VOTING_WINDOW_HOURS)).isoformat(timespec="seconds")
     write_json(path, ep)
     return f"{slug} ep{number:02d} published as {video_id}; voting closes {voting_closes_at(ep).isoformat(timespec='minutes')}"
 
@@ -496,7 +515,7 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
 
 BANGKOK = timezone(timedelta(hours=7))
 # Daily public release times, Bangkok time (comma-separated HH:MM).
-UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "17:00,20:00").split(",") if s.strip()]
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "17:00,18:30,20:00,21:30").split(",") if s.strip()]
 LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "21:00").split(",") if s.strip()]
 VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
 UPLOAD_RATE_LIMIT_WAITS = (75, 120, 180)  # seconds to wait when YouTube rate-limits an upload
@@ -575,18 +594,36 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
             order.append("vachana")  # owner: VachanaTTS only when nothing else can voice today's upload
         os.environ["TTS_ORDER"] = ",".join(order)
     voice = series.get("voice") or audio.default_voice()
+    # A scene with "speaker" uses that character's voice from the series' "voices", else the lead's.
+    voices = [(series.get("voices") or {}).get(s.get("speaker") or "", voice) for s in manifest["scenes"]]
     planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
-    clips: list[Path | None] = [saved_voice(slug, number, i + 1, s["narration"], voice)
+    clips: list[Path | None] = [saved_voice(slug, number, i + 1, s["narration"], voices[i])
                                 for i, s in enumerate(manifest["scenes"])]
+    missing = [i for i, c in enumerate(clips) if not c]
+    providers = audio.tts_providers()
+    if missing and providers[:1] == ["gemini"] and len({voices[i] for i in missing}) <= 2:
+        # The whole episode in one Gemini request: the free quota counts requests, not seconds.
+        try:
+            raws = audio.gemini_episode([manifest["scenes"][i]["narration"] for i in missing],
+                                        [voices[i] for i in missing])
+            for i, data in zip(missing, raws):
+                raw = work / f"gemini-scene{i + 1}.wav"
+                raw.write_bytes(data)
+                clips[i] = save_voice(slug, number, i + 1, manifest["scenes"][i]["narration"], voices[i], raw)
+        except audio.AudioError as e:
+            print(f"warning: one-request Gemini voice-over failed ({str(e)[:160]}); trying the next provider",
+                  file=sys.stderr)
+            # Never a second Gemini request for the same lines: the next providers voice them per scene.
+            os.environ["TTS_ORDER"] = ",".join(p for p in providers if p != "gemini")
     if audio.tts_configured() and not all(clips):
         cache = MEDIA_DIR / "tts"
         try:
             for i, s in enumerate(manifest["scenes"]):
                 if not clips[i]:
-                    raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voice), voice,
-                                           eleven_voice=series.get("elevenlabs_voice"),
+                    raw = audio.synthesize(s["narration"], audio.tts_cache_path(cache, s["narration"], voices[i]),
+                                           voices[i], eleven_voice=series.get("elevenlabs_voice"),
                                            vachana_voice=series.get("vachana_voice"))
-                    clips[i] = save_voice(slug, number, i + 1, s["narration"], voice, raw)
+                    clips[i] = save_voice(slug, number, i + 1, s["narration"], voices[i], raw)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None
     lengths = [audio.duration(c) if c else None for c in clips]
@@ -697,11 +734,14 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
     ep = load_episode(slug, number)
     if ep["status"] != "approved":
         raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be uploaded")
-    choices = "\n".join(f"{c['label']} – {c['text']}" for c in ep["choices"])
+    choices = "\n".join(f"{c['label']} – {c['text']}" for c in ep.get("choices") or [])
     title = f"{series['title']} EP.{number:02d} | {ep['title']}"
     if len(title) > 90:
         title = title[:89] + "…"
     description = (
+        f"{series['logline']}\n\n{ep['question']}\nคอมเมนต์บอกขจีหน่อยนะ\n\n"
+        "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts #ขจี #เรื่องสั้น"
+    ) if ep.get("standalone") else (
         f"{series['logline']}\n\nคุณจะเลือกทางไหน?\n{choices}\n\n"
         f"คอมเมนต์ A, B หรือ C ภายใน {VOTING_WINDOW_HOURS} ชั่วโมง — ทางที่ได้โหวตมากที่สุดคือตอนต่อไป\n\n"
         "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts #เรื่องสั้น #เลือกเองได้"

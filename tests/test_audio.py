@@ -349,3 +349,67 @@ def test_speech_match_scores(monkeypatch):
     monkeypatch.setenv("SPEECH_CHECK", "1")
     same = audio.speech_match("ฉันชื่อ มายา!", b"x", opener=lambda req, timeout=None: FakeResponse("ฉันชื่อมายา".encode()))
     assert same == 1.0
+
+
+def speech_like(pattern: list[tuple[float, bool]], rate: int = 24000) -> bytes:
+    """A WAV of tone (True) and silence (False) stretches, standing in for spoken lines and pauses."""
+    import numpy as np
+    parts = []
+    for sec, loud in pattern:
+        t = np.arange(int(sec * rate)) / rate
+        parts.append((8000 * np.sin(2 * np.pi * 300 * t)) if loud else np.zeros(len(t)))
+    return audio._pcm_to_wav(np.concatenate(parts).astype("<i2").tobytes(), rate)
+
+
+def test_split_speech_cuts_at_the_long_pauses():
+    # three lines; a short breath inside line 2 must not become a cut
+    wav = speech_like([(0.2, False), (2.0, True), (0.7, False), (1.0, True), (0.15, False), (1.0, True),
+                       (0.7, False), (2.0, True), (0.2, False)])
+    clips = audio.split_speech(wav, ["ก" * 20, "ข" * 20, "ค" * 20])
+    lengths = [audio.wav_seconds(c) for c in clips]
+    assert len(clips) == 3
+    assert abs(lengths[0] - 2.0) < 0.15 and abs(lengths[1] - 2.15) < 0.15 and abs(lengths[2] - 2.0) < 0.15
+
+
+def test_split_speech_needs_enough_pauses():
+    with pytest.raises(audio.AudioError):
+        audio.split_speech(speech_like([(2.0, True)]), ["a", "b"])
+
+
+def test_gemini_episode_is_one_request_with_two_speakers(no_keys, monkeypatch):
+    monkeypatch.setenv("GEMINI_TTS", "k")
+    sent = []
+    wav = speech_like([(1.0, True), (0.6, False), (1.0, True)])
+
+    def opener(req, timeout=None):
+        sent.append(json.loads(req.data))
+        return FakeResponse(gemini_reply(wav))
+
+    clips = audio.gemini_episode(["ผมชื่อขจี", "แม่บอกว่ากินข้าว"], ["Puck", "Kore"], opener=opener)
+    assert len(sent) == 1 and len(clips) == 2
+    cfg = sent[0]["generationConfig"]["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]
+    assert [c["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] for c in cfg] == ["Puck", "Kore"]
+    assert "Speaker2: แม่บอกว่ากินข้าว" in sent[0]["contents"][0]["parts"][0]["text"]
+
+
+def test_gemini_episode_one_voice_reads_paragraphs(no_keys, monkeypatch):
+    monkeypatch.setenv("GEMINI_TTS", "k")
+    sent = []
+    wav = speech_like([(1.0, True), (0.6, False), (1.0, True)])
+    audio.gemini_episode(["หนึ่ง", "สอง"], ["Puck", "Puck"],
+                         opener=lambda req, timeout=None: sent.append(json.loads(req.data)) or FakeResponse(gemini_reply(wav)))
+    assert sent[0]["contents"][0]["parts"][0]["text"] == "หนึ่ง\n\nสอง"
+    assert "voiceConfig" in sent[0]["generationConfig"]["speechConfig"]
+
+
+@pytest.mark.parametrize("name", ["pop", "whoosh", "tick", "boing", "sting", "chime"])
+def test_sfx_are_short_and_audible(name):
+    import numpy as np
+    fx = audio.synth_sfx(name)
+    assert 0 < len(fx) / audio.SAMPLE_RATE <= 2.0 and float(np.abs(fx).max()) > 0.1
+
+
+def test_sfx_track_places_effects_at_scene_starts(tmp_path):
+    out = audio.make_sfx_track([{}, {"sfx": "pop"}], [2.0, 2.0], 5.0, tmp_path / "fx.wav")
+    assert out and mean_volume(out, 2.0, 0.15) > mean_volume(out, 0.5, 0.5) + 20
+    assert audio.make_sfx_track([{}, {}], [2.0, 2.0], 5.0, tmp_path / "none.wav") is None

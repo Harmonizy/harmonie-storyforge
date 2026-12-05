@@ -3,9 +3,9 @@ name: produce
 description: Produce StoryForge episodes - free AI drafts, Claude polishes and runs the quality gate, draws the SVG scenes, renders with voice-over and checks the result.
 ---
 
-Make 2 strong approved episodes for today (CLAUDE.md "Quality over quantity"): series that
+Make 4 approved episodes for today (CLAUDE.md "Quality over quantity"): series that
 `python storyforge.py status` says need an episode, best retention first, plus a new pilot only if
-that is not enough (at most 3 episodes a day). Before writing, read the series' lines in today's
+that is not enough (at most 5 episodes a day). Before writing, read the series' lines in today's
 `research/*-insights.md` and fix what made viewers leave. For each:
 
 1. `python storyforge.py draft SLUG` — a free AI writes the draft (`drafted_by` in the file). If

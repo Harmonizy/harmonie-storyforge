@@ -29,7 +29,7 @@
 ```
 
 7. วาดภาพแต่ละฉาก (SVG) → `storyforge.py render` ทำ MP4 → `storyforge.py upload` อัปโหลดผ่าน
-   Windsor.ai (REST API ด้วย `WINDSOR_API_KEY`) วันละ 2 คลิป ตั้งเวลาเผยแพร่ 17:00 และ 20:00 น. เวลาไทย แล้วเริ่มนับโหวต
+   Windsor.ai (REST API ด้วย `WINDSOR_API_KEY`) วันละ 4 คลิป ตั้งเวลาเผยแพร่ 17:00, 18:30, 20:00 และ 21:30 น. เวลาไทย แล้วเริ่มนับโหวต
    ภาพ SVG ขยับได้ (class `fx-*`) + มุมกล้องต่อฉาก + film grain
 
 รันเองทุกวัน 15:07 น. (หลังโควตาอัปโหลดของ Windsor รีเซ็ต 15:00 น.) (เวลาไทย) ด้วย scheduled task ของ Claude Code (cloud) ที่สั่ง `/daily`

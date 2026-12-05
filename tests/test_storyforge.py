@@ -323,6 +323,7 @@ def test_sync_skips_episodes_not_yet_released(data):
 
 def test_upload_end_to_end(data, tmp_path, monkeypatch):
     monkeypatch.setenv("WINDSOR_API_KEY", "k")
+    monkeypatch.setattr(sf, "DAILY_MIN_UPLOADS", 0)  # always a scheduled slot, whatever the time of day
     monkeypatch.setenv("STORYFORGE_GITHUB_REPO", "owner/repo")
     monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
     (tmp_path / "media").mkdir()
@@ -580,3 +581,43 @@ def test_fetch_retention_maps_drops_to_scenes(data, monkeypatch):
     assert rt["biggest_drops"][0]["scene"] == 5
     assert rt["hold_end"] == 0.4 and rt["relative"] == 0.6
     assert sf.load_episode("the-13th-door", 1)["retention"]["hold_3s"] == 1.0
+
+
+def test_standalone_episode_rules():
+    ep = make_episode(standalone=True, choices=[], question="ถ้าเป็นคุณ จะทำยังไง")
+    assert sf.validate_episode(ep) == []
+    assert any("question" in e for e in sf.validate_episode(make_episode(standalone=True, choices=[])))
+    assert any("no choices" in e for e in sf.validate_episode(make_episode(standalone=True, question="q")))
+
+
+def test_scene_speaker_and_sfx_are_checked():
+    ep = make_episode()
+    ep["scenes"][0].update(speaker="แม่", sfx="pop")
+    assert sf.validate_episode(ep) == []
+    ep["scenes"][1]["sfx"] = "explosion"
+    ep["scenes"][2]["speaker"] = ""
+    errs = sf.validate_episode(ep)
+    assert any("sfx" in e for e in errs) and any("speaker" in e for e in errs)
+
+
+def test_standalone_publishes_without_a_vote(data):
+    slug = "the-13th-door"
+    write_ep(data, slug, make_episode(status="approved", quality=GOOD_REVIEW, standalone=True, choices=[],
+                                      question="คุณว่าไง"))
+    add_art(data, slug, 1, 8)
+    assert "no vote" in sf.publish(slug, 1, "vid1")
+    ep = sf.read_json(data / slug / "ep01.json")
+    assert "voting_closes_at" not in ep and sf.voting_closes_at(ep) is None
+    assert sf.close_due_votes(sf.now() + timedelta(days=3)) == []
+    assert sf.next_action(slug) == "write ep02 (standalone, no vote to wait for)"
+
+
+def test_manifest_carries_speaker_sfx_and_talk(data):
+    slug = "the-13th-door"
+    ep = make_episode(standalone=True, choices=[], question="q?")
+    ep["scenes"][1].update(speaker="แม่", sfx="boing")
+    write_ep(data, slug, ep)
+    m = sf.build_manifest(slug, 1)
+    assert m["standalone"] and m["question"] == "q?" and m["choices"] == []
+    assert m["scenes"][0]["talk"] is True and "speaker" not in m["scenes"][0]
+    assert m["scenes"][1]["talk"] is False and m["scenes"][1]["speaker"] == "แม่" and m["scenes"][1]["sfx"] == "boing"

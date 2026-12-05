@@ -145,20 +145,15 @@ def wav_seconds(data: bytes) -> float:
         return w.getnframes() / w.getframerate()
 
 
-def _gemini(text: str, voice: str, opener=None) -> bytes:
-    """Speech from Gemini TTS: one request per clip, never a retry that spends quota.
+def _gemini_request(body: dict, limit: float, chars: int, opener=None) -> bytes:
+    """One Gemini TTS request, never repeated once it succeeds (that spends quota).
 
     Moves to the next of GEMINI_MODELS only when a model refuses for quota (which costs nothing).
-    A clip much longer than its text (the model improvised) is not redone with Gemini: the next
-    provider (VachanaTTS, no quota) makes it instead.
+    Audio much longer than its text (the model improvised) is not redone with Gemini: the next
+    provider makes it instead.
     """
-    body = {"contents": [{"parts": [{"text": text}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    limit, problems = max_voice_seconds(text), []
+    problems = []
     for model in GEMINI_MODELS:
-        # One request per clip: a successful request spends quota, so it is never repeated.
-        # Only a refused request (quota, HTTP 429), which spends nothing, moves on to the next model.
         try:
             data = _post_json(GEMINI_URL.format(model=model), body, _gemini_key(), f"Gemini TTS {model}", opener)
         except QuotaExceeded as e:
@@ -175,11 +170,93 @@ def _gemini(text: str, voice: str, opener=None) -> bytes:
         secs = wav_seconds(audio_bytes)
         if secs <= limit:
             return audio_bytes
-        problems.append(f"{model}: {secs:.1f}s for {len(text)} chars (limit {limit:.1f}s)")
+        problems.append(f"{model}: {secs:.1f}s for {chars} chars (limit {limit:.1f}s)")
         break  # improvised: do not spend another Gemini request; the next provider takes over
     if problems and all("429" in p for p in problems):
         raise QuotaExceeded("Gemini TTS daily quota used up on every model: " + " | ".join(problems))
     raise AudioError("Gemini TTS gave no usable clip: " + " | ".join(problems))
+
+
+def _gemini(text: str, voice: str, opener=None) -> bytes:
+    """Speech for one clip from Gemini TTS. Gemini gets the text alone: a style note made it improvise."""
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    return _gemini_request(body, max_voice_seconds(text), len(text), opener)
+
+
+SPEAKERS = ("Speaker1", "Speaker2")
+
+
+def gemini_episode(texts: list[str], voices: list[str], opener=None) -> list[bytes]:
+    """Every line of an episode in ONE Gemini TTS request, split back into one WAV per line.
+
+    The free tier counts requests, not seconds, so this voices a whole episode for the quota of one
+    clip. One voice reads the lines as paragraphs; two voices (the most Gemini allows) speak them as
+    a multi-speaker conversation. The audio is cut at the pauses nearest each line's expected end.
+    """
+    distinct = list(dict.fromkeys(voices))
+    if not texts or len(distinct) > 2:
+        raise AudioError("Gemini voices 1 or 2 speakers per request")
+    if len(distinct) == 1:
+        prompt = "\n\n".join(texts)
+        speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": distinct[0]}}}
+    else:
+        label = {v: SPEAKERS[i] for i, v in enumerate(distinct)}
+        prompt = (f"TTS the following conversation between {SPEAKERS[0]} and {SPEAKERS[1]}:\n"
+                  + "\n".join(f"{label[v]}: {t}" for t, v in zip(texts, voices)))
+        speech = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+            {"speaker": label[v], "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for v in distinct]}}
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
+    limit = sum(max_voice_seconds(t) for t in texts)
+    return split_speech(_gemini_request(body, limit, sum(map(len, texts)), opener), texts)
+
+
+def split_speech(wav_bytes: bytes, texts: list[str], hop_s: float = 0.02, min_gap: float = 0.12) -> list[bytes]:
+    """Cut one recording of several lines into one WAV per line, at pauses near each expected end."""
+    import numpy as np
+
+    with wave.open(io.BytesIO(wav_bytes)) as w:
+        rate = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32)
+    hop = max(1, int(rate * hop_s))
+    n = len(x) // hop
+    if n == 0:
+        raise AudioError("empty speech")
+    rms = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1))
+    quiet = rms < max(float(rms.max()) * 0.04, 30.0)
+    gaps, i = [], 0  # (centre seconds, length seconds) of inner pauses
+    while i < n:
+        if quiet[i]:
+            j = i
+            while j < n and quiet[j]:
+                j += 1
+            if i > 0 and j < n and (j - i) * hop_s >= min_gap:
+                gaps.append(((i + j) / 2 * hop_s, (j - i) * hop_s))
+            i = j
+        else:
+            i += 1
+    total, cuts_needed = n * hop_s, len(texts) - 1
+    if len(gaps) < cuts_needed:
+        raise AudioError(f"only {len(gaps)} pauses for {len(texts)} lines")
+    weights = [max(1, len(t)) for t in texts]
+    cuts, first = [], 0
+    for k in range(cuts_needed):
+        expect = sum(weights[: k + 1]) / sum(weights) * total
+        last = len(gaps) - (cuts_needed - k)  # leave a pause for every later line
+        best = max(range(first, last + 1), key=lambda g: 2 * gaps[g][1] - abs(gaps[g][0] - expect))
+        cuts.append(gaps[best][0])
+        first = best + 1
+    bounds = [0.0, *cuts, total]
+    clips = []
+    for a, b in zip(bounds, bounds[1:]):
+        fa, fb = int(a / hop_s), max(int(a / hop_s) + 1, int(b / hop_s))
+        loud = np.nonzero(~quiet[fa:fb])[0]
+        if len(loud):
+            fa, fb = fa + max(0, loud[0] - 2), fa + min(fb - fa, loud[-1] + 3)
+        clips.append(_pcm_to_wav(x[fa * hop: fb * hop].astype("<i2").tobytes(), rate))
+    return clips
 
 
 def _azure(text: str, opener=None) -> bytes:
@@ -461,6 +538,60 @@ def write_wav(path: Path, stereo, sr: int = SAMPLE_RATE) -> None:
         w.writeframes(pcm.tobytes())
 
 
+def synth_sfx(name: str, sr: int = SAMPLE_RATE):
+    """A short original sound effect (mono float32): pop, whoosh, tick, boing, sting or chime."""
+    import numpy as np
+
+    rng = np.random.default_rng(7)
+    def t(sec):
+        return np.arange(int(sec * sr), dtype=np.float32) / sr
+    if name == "pop":
+        tt = t(0.12)
+        return np.sin(2 * np.pi * (500 + 4000 * tt) * tt) * np.exp(-40 * tt)
+    if name == "whoosh":
+        tt = t(0.6)
+        noise = np.convolve(rng.standard_normal(len(tt)), np.ones(24) / 24, mode="same")
+        return noise * np.sin(np.pi * tt / 0.6) ** 2 * 1.5
+    if name == "tick":
+        out = np.zeros(int(2.0 * sr), dtype=np.float32)
+        for k in range(4):
+            tt = t(0.03)
+            s0 = int(k * 0.5 * sr)
+            out[s0:s0 + len(tt)] += np.sin(2 * np.pi * (2400 if k % 2 else 1800) * tt) * np.exp(-150 * tt)
+        return out
+    if name == "boing":
+        tt = t(0.55)
+        f = 140 + 260 * (1 - np.exp(-6 * tt)) + 25 * np.sin(2 * np.pi * 14 * tt)
+        return np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-5 * tt)
+    if name == "sting":
+        tt = t(1.4)
+        tone = sum(np.sin(2 * np.pi * f * tt) for f in (55, 82.4, 116.5, 233))
+        return (tone / 3 + 0.4 * rng.standard_normal(len(tt)) * np.exp(-12 * tt)) * np.exp(-2.5 * tt)
+    if name == "chime":
+        tt = t(1.6)
+        return sum(a * np.sin(2 * np.pi * f * tt) for f, a in ((1320, 1), (1980, .5), (2640, .3))) * np.exp(-3 * tt)
+    raise AudioError(f"unknown sfx: {name}")
+
+
+def make_sfx_track(scenes: list[dict], durations: list[float], seconds: float, out: Path) -> Path | None:
+    """All scenes' sound effects on one stereo track, each at its scene's start."""
+    import numpy as np
+
+    track, start = np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32), 0.0
+    for sc, d in zip(scenes, durations):
+        if sc.get("sfx"):
+            fx = synth_sfx(sc["sfx"]).astype(np.float32)
+            fx /= float(np.abs(fx).max()) or 1.0
+            s0 = int((start + 0.05) * SAMPLE_RATE)
+            n = max(0, min(len(fx), len(track) - s0))
+            track[s0:s0 + n] += fx[:n]
+        start += d
+    if not track.any():
+        return None
+    write_wav(out, np.stack([track, track], axis=1))
+    return out
+
+
 def make_music(genre: str, seconds: float, out: Path) -> Path:
     raw = out.with_name(out.stem + "-dry.wav")
     write_wav(raw, synth_music(genre, seconds))
@@ -494,8 +625,13 @@ def build_soundtrack(scenes: list[dict], durations: list[float], end_seconds: fl
             inputs += ["-i", str(v)]
             delays.append(start + VOICE_LEAD_IN)
         start += d
+    sfx = make_sfx_track(scenes, durations, total, work / "sfx.wav")
     if not delays:
-        _ff(["-i", str(music), "-af", "volume=0.9", str(out)])
+        if sfx:
+            _ff(["-i", str(music), "-i", str(sfx), "-filter_complex",
+                 "[0]volume=0.9[m];[1]volume=0.35[f];[m][f]amix=inputs=2:normalize=0[out]", "-map", "[out]", str(out)])
+        else:
+            _ff(["-i", str(music), "-af", "volume=0.9", str(out)])
         return out
     parts = [f"[{i + 1}]aresample={SAMPLE_RATE},adelay={int(t * 1000)}:all=1[v{i}]" for i, t in enumerate(delays)]
     labels = "".join(f"[v{i}]" for i in range(len(delays)))
@@ -503,7 +639,10 @@ def build_soundtrack(scenes: list[dict], durations: list[float], end_seconds: fl
         f";{labels}amix=inputs={len(delays)}:normalize=0,apad=whole_dur={total:.2f},"
         "loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[voice][key]"
         ";[0]volume=0.55[bed];[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[ducked]"
-        ";[ducked][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95[out]"
+        + (f";[{len(delays) + 1}]volume=0.35[fx];[ducked][voice][fx]amix=inputs=3:normalize=0,alimiter=limit=0.95[out]"
+           if sfx else ";[ducked][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95[out]")
     )
+    if sfx:
+        inputs += ["-i", str(sfx)]
     _ff([*inputs, "-filter_complex", graph, "-map", "[out]", "-t", f"{total:.2f}", "-ac", "2", str(out)])
     return out
