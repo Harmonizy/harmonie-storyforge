@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "คนบนเตียงชั้นบน",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "scenes": [
     {
@@ -70,5 +70,8 @@
     ]
   },
   "drafted_by": "gemini/gemini-3.1-flash-lite",
-  "polished_by": "claude"
+  "polished_by": "claude",
+  "youtube_video_id": "XBnIy-7ZK4k",
+  "published_at": "2026-12-05T09:58:06+00:00",
+  "voting_closes_at": "2026-12-06T09:58:06+00:00"
 }
