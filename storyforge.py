@@ -605,7 +605,7 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
                                 for i, s in enumerate(manifest["scenes"])]
     missing = [i for i, c in enumerate(clips) if not c]
     providers = audio.tts_providers()
-    if missing and providers[:1] == ["gemini"] and len({voices[i] for i in missing}) <= 2:
+    if missing and providers[:1] == ["gemini"]:
         # The whole episode in one Gemini request: the free quota counts requests, not seconds.
         try:
             raws = audio.gemini_episode([manifest["scenes"][i]["narration"] for i in missing],
@@ -630,6 +630,8 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
                     clips[i] = save_voice(slug, number, i + 1, s["narration"], voices[i], raw)
         except audio.AudioError as e:
             raise StoryForgeError(f"voice-over failed: {e}") from None
+    if providers and not all(clips):  # a voice was expected: never ship a silent episode
+        raise StoryForgeError("voice-over failed: no TTS provider could voice every scene today")
     lengths = [audio.duration(c) if c else None for c in clips]
     seconds = audio.fit_scenes(planned, lengths)
     start = 0

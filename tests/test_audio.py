@@ -376,20 +376,22 @@ def test_split_speech_needs_enough_pauses():
         audio.split_speech(speech_like([(2.0, True)]), ["a", "b"])
 
 
-def test_gemini_episode_is_one_request_with_two_speakers(no_keys, monkeypatch):
+def test_gemini_episode_makes_one_request_per_voice(no_keys, monkeypatch):
     monkeypatch.setenv("GEMINI_TTS", "k")
     sent = []
-    wav = speech_like([(1.0, True), (0.6, False), (1.0, True)])
+    two = speech_like([(1.0, True), (0.6, False), (1.0, True)])
+    one = speech_like([(1.0, True)])
 
     def opener(req, timeout=None):
-        sent.append(json.loads(req.data))
-        return FakeResponse(gemini_reply(wav))
+        body = json.loads(req.data)
+        sent.append(body)
+        return FakeResponse(gemini_reply(two if "\n\n" in body["contents"][0]["parts"][0]["text"] else one))
 
-    clips = audio.gemini_episode(["ผมชื่อขจี", "แม่บอกว่ากินข้าว"], ["Puck", "Kore"], opener=opener)
-    assert len(sent) == 1 and len(clips) == 2
-    cfg = sent[0]["generationConfig"]["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]
-    assert [c["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] for c in cfg] == ["Puck", "Kore"]
-    assert "Speaker2: แม่บอกว่ากินข้าว" in sent[0]["contents"][0]["parts"][0]["text"]
+    clips = audio.gemini_episode(["ผมชื่อขจี", "ข้าคือเจ้าที่", "ผมไปแล้วนะ"], ["Puck", "Charon", "Puck"], opener=opener)
+    assert len(sent) == 2 and len(clips) == 3 and all(clips)
+    voices = [b["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] for b in sent]
+    assert voices == ["Puck", "Charon"]
+    assert sent[0]["contents"][0]["parts"][0]["text"] == "ผมชื่อขจี\n\nผมไปแล้วนะ"
 
 
 def test_gemini_episode_one_voice_reads_paragraphs(no_keys, monkeypatch):

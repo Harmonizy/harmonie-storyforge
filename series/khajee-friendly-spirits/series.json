@@ -46,6 +46,12 @@
       "personality": "ยายของขจี ใจดี หัวเราะง่าย รักปุยฝ้าย",
       "appearance": "Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile",
       "alive": true
+    },
+    {
+      "name": "แม่",
+      "personality": "แม่ของขจี ร่าเริง ขี้เล่น",
+      "appearance": "Mom, a cheerful young Thai woman with a dark brown bun, a sky-blue blouse (#7FC6E8) and a navy apron, kind round face",
+      "alive": true
     }
   ],
   "voice": "Puck",

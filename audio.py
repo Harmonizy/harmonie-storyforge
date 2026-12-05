@@ -185,32 +185,27 @@ def _gemini(text: str, voice: str, opener=None) -> bytes:
     return _gemini_request(body, max_voice_seconds(text), len(text), opener)
 
 
-SPEAKERS = ("Speaker1", "Speaker2")
-
-
 def gemini_episode(texts: list[str], voices: list[str], opener=None) -> list[bytes]:
-    """Every line of an episode in ONE Gemini TTS request, split back into one WAV per line.
+    """An episode's lines voiced with one Gemini TTS request per voice, split back into one WAV per line.
 
-    The free tier counts requests, not seconds, so this voices a whole episode for the quota of one
-    clip. One voice reads the lines as paragraphs; two voices (the most Gemini allows) speak them as
-    a multi-speaker conversation. The audio is cut at the pauses nearest each line's expected end.
+    The free tier counts requests, not seconds, so a whole episode costs one request per speaking
+    voice (usually one or two). Each voice reads its lines as paragraphs; the audio is cut at the
+    pauses nearest each line's expected end. (Gemini's multi-speaker mode refused our requests, so
+    each voice gets its own request.)
     """
-    distinct = list(dict.fromkeys(voices))
-    if not texts or len(distinct) > 2:
-        raise AudioError("Gemini voices 1 or 2 speakers per request")
-    if len(distinct) == 1:
-        prompt = "\n\n".join(texts)
-        speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": distinct[0]}}}
-    else:
-        label = {v: SPEAKERS[i] for i, v in enumerate(distinct)}
-        prompt = (f"TTS the following conversation between {SPEAKERS[0]} and {SPEAKERS[1]}:\n"
-                  + "\n".join(f"{label[v]}: {t}" for t, v in zip(texts, voices)))
-        speech = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
-            {"speaker": label[v], "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for v in distinct]}}
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
-    limit = sum(max_voice_seconds(t) for t in texts)
-    return split_speech(_gemini_request(body, limit, sum(map(len, texts)), opener), texts)
+    if not texts:
+        raise AudioError("no lines to voice")
+    out: list[bytes | None] = [None] * len(texts)
+    for voice in dict.fromkeys(voices):
+        idx = [i for i, v in enumerate(voices) if v == voice]
+        lines = [texts[i] for i in idx]
+        body = {"contents": [{"parts": [{"text": "\n\n".join(lines)}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+        wav = _gemini_request(body, sum(max_voice_seconds(t) for t in lines), sum(map(len, lines)), opener)
+        for i, clip in zip(idx, split_speech(wav, lines) if len(lines) > 1 else [wav]):
+            out[i] = clip
+    return out
 
 
 def split_speech(wav_bytes: bytes, texts: list[str], hop_s: float = 0.02, min_gap: float = 0.12) -> list[bytes]:
