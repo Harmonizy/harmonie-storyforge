@@ -22,8 +22,19 @@
     }
   ],
   "vachana_voice": "th_m_2",
-  "status": "active",
-  "decisions": [],
+  "status": "paused",
+  "decisions": [
+    {
+      "episode": 1,
+      "winner": null,
+      "winner_text": null,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  ],
   "tts_order": [
     "vachana"
   ],

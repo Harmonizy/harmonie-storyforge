@@ -1,0 +1,54 @@
+{
+  "slug": "khajee-friendly-spirits",
+  "title": "ขจีกับผีบ้านใจดี",
+  "genre": "COMEDY",
+  "status": "active",
+  "logline": "ในหมู่บ้านของขจี ผีบ้านผีเรือนอยู่ร่วมกับคนแบบเพื่อนบ้าน แต่ผีแต่ละตัวมีนิสัยแปลก ๆ ทุกตอนขจีกับลูกเจี๊ยบปุยฝ้ายต้องหาทางเอาใจหรือช่วยผีใจดีตัวใหม่ ให้ทันก่อนเรื่องเล็ก ๆ จะวุ่นทั้งบ้าน",
+  "format": "standalone",
+  "bible": {
+    "rules": [
+      "ทุกตอนจบในตัว (standalone) ขจีเล่าเองเป็นบุรุษที่หนึ่ง (ผม) ไม่มีผู้บรรยาย",
+      "ผีในเรื่องใจดีหรือขี้งอน ไม่ทำร้ายใคร ความ 'น่ากลัว' เป็นแค่ไฟกะพริบ ของย้ายที่ เสียงแปลก ๆ แล้วกลายเป็นเรื่องฮา",
+      "อิงความเชื่อไทยแบบเบา ๆ ด้วยความเคารพ (ศาลพระภูมิ เจ้าที่ ผีเรือน นางไม้) ไม่ล้อเลียนศาสนา",
+      "ปุยฝ้ายพูดไม่ได้ ร้องจิ๊บและชี้ด้วยปีก มักเป็นตัวหักมุม",
+      "จบด้วยขจีถามคนดูหนึ่งคำถามให้คอมเมนต์ ไม่มีโหวต"
+    ],
+    "tone": "ตลกอบอุ่น หลอนนิด ๆ แบบน่ารัก เหมาะกับทุกวัย",
+    "visual_style": "Soft storybook flat illustration, cozy Thai wooden house and garden at dusk or in soft early-morning light (same warm palette), a small spirit house (san phra phum) with marigold garlands, warm lamp light, rounded shapes, forest green, butter yellow and ribbon red accents, no text",
+    "learnings": [
+      "เปิดด้วยกฎแปลก ๆ ของโลกหรือปมสงสัยในประโยคแรก เล่าผ่านปากขจีเอง (คลิปเล่าเรื่องไทยที่มาแรงที่สุด 5 ธ.ค. ทำแบบนี้)",
+      "วินาทีแรกต้องเป็นการกระทำที่น่าสงสัยหรือคำถาม ไม่ใช่การปูเรื่อง (คลิปฮิตที่ดึงคนได้ดีทำแบบนี้)",
+      "ถามคำถามที่ผู้ชมต้องเลือกตั้งแต่ต้นเรื่อง แล้วพาไปถึงจุดเลือกให้เร็ว (project-eden ep01: ดูเฉลี่ยแค่ 24%)",
+      "ไม่มีช่วงเงียบหรือช่วงยืดเยื้อ ทุกฉากต้องเดินเรื่อง"
+    ]
+  },
+  "characters": [
+    {
+      "name": "ขจี",
+      "personality": "gentle, cheerful, curious, playful, innocent, imaginative, friendly",
+      "appearance": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)",
+      "alive": true
+    },
+    {
+      "name": "ปุยฝ้าย",
+      "personality": "ลูกเจี๊ยบตัวจิ๋ว ขี้สงสัย กล้าหาญเกินตัว ร้องจิ๊บเวลาเจออะไรแปลก",
+      "appearance": "Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret",
+      "alive": true
+    },
+    {
+      "name": "เจ้าที่",
+      "personality": "ผีเจ้าที่ตัวเล็ก ขี้งอนแต่ใจดี ชอบให้คนจำได้ พูดช้า ๆ เสียงทุ้ม",
+      "appearance": "Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house",
+      "alive": true
+    }
+  ],
+  "voice": "Puck",
+  "voices": {
+    "เจ้าที่": "Charon"
+  },
+  "tts_order": [
+    "gemini"
+  ],
+  "vachana_voice": "th_m_1",
+  "decisions": []
+}

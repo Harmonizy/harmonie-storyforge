@@ -35,7 +35,8 @@ SERIES_DIR = ROOT / "series"
 WINDSOR_URL = "https://connectors.windsor.ai"
 VOTING_WINDOW_HOURS = int(os.environ.get("VOTING_WINDOW_HOURS", "24"))
 MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
-QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "7"))
+QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "9"))  # owner, 2026-12-05: every score 9+
+LEGACY_MIN_SCORE = 7  # the gate before 2026-12-05: episodes released under it stay valid
 MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "6"))
 DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "4"))  # owner, 2026-12-05: 4 a day, to test more formats faster
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
@@ -126,12 +127,13 @@ def validate_series(s: dict) -> list[str]:
     return errors
 
 
-def quality_passes(review: dict | None) -> bool:
+def quality_passes(review: dict | None, minimum: int | None = None) -> bool:
+    minimum = QUALITY_MIN_SCORE if minimum is None else minimum
     if not review or review.get("approved") is not True:
         return False
     scores = review.get("scores") or {}
     try:
-        return all(int(scores[k]) >= QUALITY_MIN_SCORE for k in SCORE_KEYS)
+        return all(int(scores[k]) >= minimum for k in SCORE_KEYS)
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -188,8 +190,10 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
     elif len(set(texts)) != len(texts):
         errors.append("choices must be different")
 
-    if ep.get("status") in ("approved", "published", "closed") and not quality_passes(ep.get("quality")):
-        errors.append(f"status '{ep.get('status')}' needs a passing quality review (all scores >= {QUALITY_MIN_SCORE})")
+    # An approved episode must pass today's gate; one already released passed the gate of its day.
+    minimum = QUALITY_MIN_SCORE if ep.get("status") == "approved" else min(QUALITY_MIN_SCORE, LEGACY_MIN_SCORE)
+    if ep.get("status") in ("approved", "published", "closed") and not quality_passes(ep.get("quality"), minimum):
+        errors.append(f"status '{ep.get('status')}' needs a passing quality review (all scores >= {minimum})")
     if ep.get("status") in ("published", "closed"):
         if not ep.get("youtube_video_id"):
             errors.append("published episode needs youtube_video_id")

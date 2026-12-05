@@ -189,7 +189,7 @@ Write the result into the episode:
 ```
 
 Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
-least 7 (`QUALITY_MIN_SCORE`); `validate` enforces this. A failed draft may be rewritten once
+least 9 (`QUALITY_MIN_SCORE`, owner 2026-12-05; episodes released before passed at 7); `validate` enforces this. A failed draft may be rewritten once
 and reviewed again; if it fails twice, delete that draft and write a new take from scratch on the next run. Nobody reviews the channel by hand, so keep the gate strict.
 
 ## Showrunner

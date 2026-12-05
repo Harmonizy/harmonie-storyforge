@@ -71,5 +71,14 @@
   "polished_by": "claude",
   "youtube_video_id": "-XK_FSpgfQw",
   "published_at": "2026-12-05T15:40:03+00:00",
-  "voting_closes_at": "2026-12-06T15:40:03+00:00"
+  "voting_closes_at": "2026-12-06T15:40:03+00:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  }
 }

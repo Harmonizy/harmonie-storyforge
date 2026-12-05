@@ -34,7 +34,8 @@ def make_episode(**over):
     return ep
 
 
-GOOD_REVIEW = {"approved": True, "scores": {"originality": 7, "consistency": 9, "hook": 8, "thai_quality": 8}, "issues": []}
+GOOD_REVIEW = {"approved": True, "scores": {"originality": 9, "consistency": 9, "hook": 10, "thai_quality": 9}, "issues": []}
+OLD_REVIEW = {"approved": True, "scores": {"originality": 7, "consistency": 9, "hook": 8, "thai_quality": 8}, "issues": []}
 
 
 # ---------------------------------------------------------------- repository data
@@ -621,3 +622,10 @@ def test_manifest_carries_speaker_sfx_and_talk(data):
     assert m["standalone"] and m["question"] == "q?" and m["choices"] == []
     assert m["scenes"][0]["talk"] is True and "speaker" not in m["scenes"][0]
     assert m["scenes"][1]["talk"] is False and m["scenes"][1]["speaker"] == "แม่" and m["scenes"][1]["sfx"] == "boing"
+
+
+def test_gate_needs_nine_but_released_episodes_keep_their_old_pass():
+    assert any("quality" in e for e in sf.validate_episode(make_episode(status="approved", quality=OLD_REVIEW)))
+    assert sf.validate_episode(make_episode(status="approved", quality=GOOD_REVIEW)) == []
+    released = make_episode(status="published", quality=OLD_REVIEW, youtube_video_id="v", published_at="2026-12-01T10:00:00+07:00")
+    assert sf.validate_episode(released) == []
