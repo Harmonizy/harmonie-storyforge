@@ -1,0 +1,87 @@
+{
+  "number": 1,
+  "title": "คืนที่เงาหายไป",
+  "status": "published",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ใต้แม่น้ำโขง มีเงาคนลอยอยู่ คืนนี้พระจันทร์เต็มดวง",
+      "visual_prompt": "a wide Mekong river under a full moon, a human-shaped dark shadow floating just below the water surface, mist",
+      "duration_seconds": 6.8
+    },
+    {
+      "narration": "ฉันชื่อครูดาว ย้ายมาสอนที่หมู่บ้านริมโขงได้หนึ่งเดือนแล้ว",
+      "visual_prompt": "Thai woman in her late 20s, black hair in a low ponytail, white blouse, dark blue long skirt, canvas shoulder bag, walking a dirt path by stilt houses at dusk",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "ตั้งแต่คืนลอยกระทง เงาของชาวบ้านหายไปทีละคน แล้วพวกเขาก็ลืมชื่อตัวเอง",
+      "visual_prompt": "simple faceless villager figures in warm lantern light, two of them casting no shadow on the ground, heads tilted in confusion",
+      "duration_seconds": 8.7
+    },
+    {
+      "narration": "เด็กชายในห้องเรียนของฉัน เขียนชื่อตัวเองไม่ได้แล้ว ทั้งที่เมื่อวานยังเขียนได้",
+      "visual_prompt": "a wooden classroom, a small faceless boy staring at a blank slate, no shadow under his desk",
+      "duration_seconds": 9.6
+    },
+    {
+      "narration": "ยายคำเตือนฉันว่า อย่าเรียกชื่อใครริมน้ำหลังตะวันตกดิน เพราะแม่น้ำจะได้ยิน",
+      "visual_prompt": "elderly Thai woman, grey hair in a bun, indigo hand-woven shawl, wooden walking stick, raising a finger in warning by the riverbank at dusk",
+      "duration_seconds": 9.1
+    },
+    {
+      "narration": "พระจันทร์เต็มดวงครั้งแรกหลังลอยกระทง ฉันได้ยินเสียงเรียกชื่อฉัน ดังมาจากแม่น้ำ",
+      "visual_prompt": "Thai woman in her late 20s, black hair in a low ponytail, white blouse, dark blue long skirt, canvas shoulder bag, frozen on a wooden pier at night holding a lantern, ripples spreading",
+      "duration_seconds": 9.7
+    },
+    {
+      "narration": "ฉันกลัวน้ำลึกมาตั้งแต่เด็ก แต่ก็ก้มลงมอง เงาของฉันไม่อยู่บนพื้นแล้ว มันกำลังว่ายขึ้นมาหา",
+      "visual_prompt": "close-up of moonlit water, a shadow shaped like the teacher rising toward the surface, her lantern shaking",
+      "duration_seconds": 10.7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "วิ่งหนีกลับบ้านพัก"
+    },
+    {
+      "label": "B",
+      "text": "ถามเงาว่าต้องการอะไร"
+    },
+    {
+      "label": "C",
+      "text": "ไปปลุกยายคำ"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 7,
+      "thai_quality": 7
+    },
+    "reviewed_at": "2026-12-03T15:51:26+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; rewritten with the reviewer's fixes",
+      "round 2 approved; polish applied"
+    ]
+  },
+  "drafted_by": "gemini/gemini-flash-lite-latest",
+  "polished_by": "claude",
+  "youtube_video_id": "jx42t97E12s",
+  "published_at": "2026-12-03T15:55:51+00:00",
+  "voting_closes_at": "2026-12-05T15:55:51+00:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  }
+}

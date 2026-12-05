@@ -1,0 +1,82 @@
+{
+  "number": 1,
+  "title": "เค้กดอกเดซี่ต้องรอด",
+  "status": "approved",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ทำไมขจีถึงได้จดหมายที่ตัวเองยังไม่ได้เขียน จดหมายฉบับนี้เป็นลายมือของเขาเอง และลงวันที่ของวันพรุ่งนี้",
+      "visual_prompt": "Close-up at sunrise: Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), holding an open letter from a green mailbox, eyes wide in surprise; Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes on his beret",
+      "duration_seconds": 7,
+      "camera": "in"
+    },
+    {
+      "narration": "ในจดหมายเขียนว่า เที่ยงนี้ เค้กดอกเดซี่ของงานเทศกาลจะถูกขโมย โดย แล้วกระดาษก็ขาดหายไปตรงนั้นพอดี",
+      "visual_prompt": "Detail of a cream letter in a child's handwriting, its bottom half torn away, held by small hands, morning light",
+      "duration_seconds": 8,
+      "camera": "still"
+    },
+    {
+      "narration": "ปุยฝ้ายร้องจิ๊บจิ๊บ แล้วกางปีกชี้ไปทางลานเมือง ขจีคว้ากระเป๋าแล้ววิ่งออกไปทันที",
+      "visual_prompt": "Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes spreading a wing toward a hill town; Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), running out of a cottage gate past daisies",
+      "duration_seconds": 7
+    },
+    {
+      "narration": "ที่ลานเมือง เค้กดอกเดซี่ก้อนโตสีเหลืองทองยังวางอยู่บนโต๊ะ แต่อีกแค่สิบนาทีก็จะเที่ยงแล้ว",
+      "visual_prompt": "Wide shot of a festive town square with bunting, a big golden daisy cake on a table, a clock tower showing ten to twelve",
+      "duration_seconds": 8
+    },
+    {
+      "narration": "ลมพัดเศษกระดาษอีกชิ้นของจดหมายมาติดที่ขาโต๊ะ ขจีหยิบขึ้นมาอ่าน เขียนว่า จอมตะกละที่ชอบแป้งหวาน",
+      "visual_prompt": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), crouching under the cake table, finding a torn scrap of the letter caught on a table leg",
+      "duration_seconds": 8
+    },
+    {
+      "narration": "แล้วก็มีสามอย่างแปลก ๆ เกิดขึ้นพร้อมกัน ผ้าคลุมใต้โต๊ะขยับเอง มีรอยเท้าแป้งเล็ก ๆ หายเข้าไปในพุ่มไม้ และบนต้นไม้ มีอะไรบางอย่างกระดุกกระดิกอยู่",
+      "visual_prompt": "The cake table with its cloth bulging, tiny flour footprints leading into a bush, and something wiggling on a tree branch above; Khajee small in the middle looking around",
+      "duration_seconds": 9,
+      "camera": "out"
+    },
+    {
+      "narration": "นาฬิกาบนหอคอยเริ่มตีบอกเวลาเที่ยง เหลือเวลาตรวจได้แค่ที่เดียว",
+      "visual_prompt": "Low angle up the clock tower as the hands reach twelve, bell swinging, golden light",
+      "duration_seconds": 7,
+      "camera": "up"
+    },
+    {
+      "narration": "ขจีควรไปดูที่ไหนก่อนดี ช่วยเลือกให้ขจีหน่อยนะ",
+      "visual_prompt": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), facing the viewer with a curious tilted head and a finger on his chin; Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes on his beret",
+      "duration_seconds": 7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "เปิดผ้าคลุมใต้โต๊ะ"
+    },
+    {
+      "label": "B",
+      "text": "ตามรอยเท้าแป้งเข้าพุ่มไม้"
+    },
+    {
+      "label": "C",
+      "text": "ปีนต้นไม้ดูของที่ขยับ"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 7,
+      "hook": 7,
+      "thai_quality": 8
+    },
+    "issues": [
+      "fixed: question hook in scene 1, removed '...' in scene 2, wind carries the scrap in scene 5",
+      "draw a single chick"
+    ],
+    "reviewed_at": "2026-12-05T10:00:59+00:00"
+  },
+  "drafted_by": "gemini/gemini-3.5-flash"
+}

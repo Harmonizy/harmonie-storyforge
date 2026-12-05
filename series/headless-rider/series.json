@@ -1,0 +1,31 @@
+{
+  "slug": "headless-rider",
+  "title": "ไรเดอร์กะดึก",
+  "genre": "HORROR",
+  "logline": "ไรเดอร์ส่งอาหารกะดึกรับออเดอร์ปริศนาที่ปักหมุดกลางป่าช้าร้าง ค่าส่งสูงผิดปกติ และทุกครั้งที่ส่งเสร็จ เงาในกระจกข้างของเขาจะสั้นลงหนึ่งช่วง",
+  "bible": {
+    "rules": [
+      "ออเดอร์จากป่าช้ามาเวลาตีสองสิบสองนาทีเท่านั้น",
+      "ห้ามหันหลังกลับไปมองระหว่างทางส่ง",
+      "แอปที่ใช้เป็นแอปสมมติ ไม่ใช่แบรนด์จริง"
+    ],
+    "tone": "urban night horror, tense chase, no gore",
+    "visual_style": "flat 2D vector, wet city night, neon green and magenta reflections, motorbike headlight beams",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "แบงค์",
+      "personality": "ไรเดอร์วัยยี่สิบห้า ขยัน เก็บเงินรักษาแม่ ใจกล้าแต่ขี้เกรงใจ",
+      "appearance": "Thai man, mid 20s, green delivery jacket, black full-face helmet with the visor up, square delivery box on his back",
+      "alive": true
+    }
+  ],
+  "vachana_voice": "th_m_2",
+  "status": "active",
+  "decisions": [],
+  "tts_order": [
+    "vachana"
+  ],
+  "created_by": "showrunner 2026-12-04 (daily minimum of 5 videos; trend ideas 2026-12-03)"
+}

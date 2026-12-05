@@ -1,0 +1,324 @@
+# StoryForge — instructions for Claude Code
+
+StoryForge runs a YouTube Shorts channel ("น้องขจีน้อย") of interactive, audience-voted story series
+in many genres. Viewers vote for choice A, B or C in the comments; the next episode follows the
+winning choice.
+
+**The lead is ขจี (Khajee)** (`characters/khajee.json`, SVG group in `characters/khajee.svg`): every new
+series stars him, in any genre: cozy mystery, adventure, fantasy, comedy, heartwarming slice of life,
+what-if science of a fantasy, gentle Thai folklore, light spooky. He is gentle, cheerful, curious,
+playful and innocent, so keep stories suitable for a wide audience (no gore, no cruelty to him).
+Art style, proportions and setting may change per series, but his colours and identity never do
+(the `identity_lock` in the JSON); use the JSON's `appearance` wording verbatim in visual prompts and
+start his art from the SVG group. Study hits for formats and craft (`research/2026-12-04-hits-vidiq.md`),
+never copy a concept, title or character.
+
+## How the work is split (keep Claude Pro usage low)
+
+- **Scripts** (`storyforge.py`, `trends.py`, `audio.py`, `llm.py`) do everything repetitive or
+  exact: Windsor.ai, vote counting, trend feeds, validation, rendering, voice-over, uploads.
+  Never count votes or edit stats by hand — run the script.
+- **Free AIs** (`llm.py`: Gemini, Groq, OpenRouter free models, tried in order) draft episodes,
+  digest comments and turn trend feeds into ideas.
+- **Claude** decides, polishes the Thai, runs the quality gate, draws the scenes and fixes what the
+  scripts cannot. Read the digests and research files the scripts write rather than raw data.
+- **Save tokens everywhere (from the owner):** read only the files a step needs, prefer `head`/`grep` to
+  whole files, never print long JSON or logs, keep notes and replies short, and skip a step whose input
+  has not changed.
+
+The daily routine is split into skills under `.claude/skills/` (`/daily` chains `/health`,
+`/research`, `/produce`, `/publish`, `/comments`; `/weekly`, `/analyze`, `/resume` on demand).
+There is no database: everything lives in JSON / Markdown files in git.
+
+## Files
+
+- `series/<slug>/series.json` — `title`, `genre`, `status` (`active` | `paused` | `completed`),
+  `logline`, `bible` (`rules`, `tone`, `visual_style`, `learnings`), `characters`
+  (`name`, `personality`, `appearance`, `alive`), `decisions` (written by `close-votes`),
+  optional `voice` (narrator).
+- `series/<slug>/epNN.json` — one episode. Status goes `draft` → `approved` → `published` → `closed`.
+
+```json
+{
+  "number": 1,
+  "title": "Thai title",
+  "status": "draft",
+  "continues_from": null,
+  "scenes": [{"narration": "Thai", "visual_prompt": "English", "duration_seconds": 8}],
+  "choices": [{"label": "A", "text": "Thai"}, {"label": "B", "text": "..."}, {"label": "C", "text": "..."}],
+  "character_deaths": [],
+  "quality": null
+}
+```
+
+`continues_from` is `{"episode": N, "label": "B", "text": "..."}` copied from the series'
+last decision; `null` for a pilot.
+
+## Commands
+
+```
+python storyforge.py status          # what each series needs next
+python storyforge.py report          # channel data for the showrunner (JSON)
+python storyforge.py sync            # Windsor.ai -> stats + comment votes into episode files
+python storyforge.py close-votes     # close ended voting windows, record winners
+python storyforge.py validate        # must pass before every commit
+python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
+python storyforge.py upload SLUG N   # render if needed, upload to YouTube via Windsor.ai, mark published
+python storyforge.py upload-info SLUG N    # preview the upload parameters (title, release slot, ...)
+python storyforge.py upload-long SLUG     # build + upload the 16:9 long-form compilation ("compile" = build only)
+python storyforge.py insights            # retention drops by scene + likes/subs per episode -> research/
+python storyforge.py analyze SLUG N       # Gemini watches a released episode: what works, what not, LESSON
+python storyforge.py analyze-url URL      # same for any public YouTube video (e.g. a competitor's hit)
+python storyforge.py trends               # trend research with Gemini + Google Search (paid tier only)
+python storyforge.py comments SLUG N      # comments with ids, newest first (for replies)
+python storyforge.py comment-digest SLUG N  # free AI groups comments + drafts replies -> research/
+python storyforge.py draft SLUG           # free AI drafts the next episode (then you polish it)
+python storyforge.py trend-feed           # free trend feeds -> filtered in Python -> 10 ideas
+python storyforge.py health               # which services work right now
+python storyforge.py action NAME '<json>' # any other Windsor.ai YouTube write action
+python -m pytest -q
+```
+
+## Writing an episode (head writer)
+
+Start from `python storyforge.py draft SLUG` (a free AI's draft, marked `drafted_by`); if every
+free AI is down, write it yourself. Then polish it as the head writer of an interactive
+story studio:
+
+- Read `series.json` and the previous episode in full first. Never contradict the bible, a rule,
+  a dead character or an earlier event. Apply every item in `bible.learnings` — they come from
+  real audience data.
+- If there is a decision, the episode must follow directly from the winning choice.
+  A pilot introduces the world and the main character, then hooks the viewer.
+- 60–120 second vertical short: 6–12 scenes, each 3–12 seconds. Narration is natural spoken
+  Thai (it will be read by a voice). `visual_prompt` is English for an image model and
+  describes each character with the same wording every time, taken from `appearance`.
+- First scene hooks in under 3 seconds. A voted episode ends on a cliffhanger with exactly three choices
+  A, B, C that lead in clearly different directions, each short enough to read in two seconds.
+- **Standalone episodes (owner, 2026-12-05):** `"standalone": true`, no `choices`, and a `"question"` ขจี
+  asks the viewers to comment on (the end card shows it; no vote, no wait, the next one can follow the
+  next day). Use them for self-contained formats (what-if, ขจีสงสัย, folklore comedy, relatable everyday
+  numbers); keep voted series for stories viewers follow. Peer data (`research/2026-12-05-peer-headlim-vidiq.md`):
+  suspense series, folklore comedy and relatable numbers win, plain facts flop.
+- **Who speaks:** a scene that is another character's line gets `"speaker": "แม่"` (name box on the caption,
+  that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
+  it out when ขจี speaks (his mouth moves). At most two different voices per episode. A scene may add one
+  `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
+- **Format (from trend data, `research/2026-12-05-format-vidiq.md`; the owner rejected slow narrated
+  stories):** ขจี tells it himself in the first person ("ผม"), no narrator. Sentence one is a strange
+  world rule ("ในเมืองนี้ ใครที่...") or a personal problem ("วันนี้ผม..."); then a clear goal, an obstacle or
+  rival, his clever or cute tries in quick beats (day 1, day 2... or try 1, try 2...), a twist, and the
+  choice as his question to the viewer ("ถ้าเป็นคุณ ผมควร..."). Every scene shows him doing or reacting,
+  with dialogue lines for others ("แม่บอกว่า ..."); no side tangents, no recap, no slow setup.
+  Scenes 3-8 seconds, 8-12 of them. The ticking-clock or reveal moment gets a camera move or `fx-shake`.
+- Original work only: no gore, sexual content, self-harm instructions, real people, or
+  copyrighted characters. Never reuse the previous episode's structure or lines.
+- Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
+  `series.json` if someone dies.
+
+## Drawing the scenes
+
+Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/sceneK.svg`
+(K = 1..number of scenes). Draw them after the episode passes the quality gate.
+
+- SVG with `viewBox="0 0 1080 1920"`, self-contained (no external images or fonts), no text.
+- The bottom ~40% is covered by the caption, so keep faces and the key action in the top 60%.
+- Follow `bible.visual_style` and draw each character from `appearance` with the same shapes and
+  colours every time: copy the character's SVG group from the previous episode's art instead of
+  redrawing it.
+- Show the moment the narration describes; vary framing (wide, close-up, detail) between scenes.
+- Make it move (free, no extra tokens): give one to three elements per scene a class `fx-drift` (fog,
+  clouds), `fx-float`, `fx-sway` (lamps, hair, hanging things), `fx-flicker` (lights), `fx-pulse` (glows),
+  `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
+  move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
+  `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
+- Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
+  Place ขจี with one line, `<use data-char="khajee" data-face="happy" data-pose="wave" transform="translate(X Y) scale(S)"/>`
+  (feet at X,Y; about 880*S tall, so keep Y - 880*S above 280 (the title banner covers the top) and his
+  face above y 1150); `render` swaps in the group from `characters/khajee.svg`. Faces: `default`, `happy`,
+  `surprised`, `sad`, `worried`, `determined`; poses: `down`, `cheer`, `wave`, `point`, `think`. Match the
+  face to the line: an expression change between scenes is what makes him feel alive. Build an episode's scenes with a small Python script of shared pieces.
+
+`render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
+end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
+under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER` (default Gemini, Azure,
+Google Cloud, VachanaTTS last), each only if available: Gemini TTS (`GEMINI_TTS`; models in
+`GEMINI_TTS_MODELS`, the free tier allows 10 requests a day per model), VachanaTTS (free MIT Thai
+model run on the CPU, no quota; its 63 MB voice downloads from HuggingFace on first use; voice
+`VACHANA_VOICE`, default `th_f_2`, or a series' `"vachana_voice"`: `th_f_1`, `th_f_2`, `th_m_1`,
+`th_m_2`), Azure Speech (`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`), Google Cloud TTS
+(`GOOGLE_TTS_API_KEY`). ElevenLabs is off by default because its free plan does not allow
+commercial use; add `elevenlabs` to `TTS_ORDER` only on a commercial plan.
+
+**Voice quota rule (from the owner): voice each clip once and use it — no tests, no redos.**
+Never synthesise speech to try a voice, a model or a setting, and never regenerate a clip that
+already exists. With Gemini first, `render` voices the whole episode in ONE request (one voice, or two as
+a multi-speaker conversation) and cuts it into scene clips at the pauses, so the free quota (counted in
+requests) covers about ten episodes a day; only a request refused for quota (which
+costs nothing) moves to the next model. A Gemini clip that runs far longer than its text is not
+redone with Gemini: VachanaTTS (no quota) makes it instead. The Groq Whisper check is off
+(`SPEECH_CHECK=0`); turn it on only if the owner asks. Every clip is saved in git under
+`series/<slug>/voice/epNN/` (commit it), so re-renders and compilations never spend TTS quota
+again; a clip is redone only if its narration or voice changed. Scenes stretch to fit the
+voice. When a provider runs out mid-episode the next one fills in, so an episode can mix two
+voices: if that happens, say so in the report and consider re-rendering it once the first
+provider has quota again (delete that episode's `voice/epNN/` folder first) — only if the owner
+asks, since that spends quota again.
+If no voice can be made the render fails and the episode stays `approved` for the next run;
+with no key at all the video has captions and music only. A series can pick its narrator with an
+optional `"voice"` in `series.json` (a Gemini prebuilt voice name such as `Kore`, the default).
+Gemini gets the narration text alone: adding a style note made it improvise. Write narration to
+be spoken aloud: short sentences, no symbols or abbreviations the voice would read oddly.
+After rendering, look at a contact sheet before uploading:
+`ffmpeg -i media/SLUG-epNN.mp4 -vf "fps=1/8,scale=270:480,tile=10x1" -frames:v 1 /tmp/sheet.png`
+and fix any scene that is unreadable, empty or off-model.
+
+## Quality gate
+
+Every draft is reviewed before it can be approved. Review as a strict script editor who did
+not write it: re-read the bible and previous episode, then the draft. Reject anything that
+contradicts the bible or earlier events, repeats the previous episode, contains disallowed
+content, has unnatural Thai, or has choices that are not clearly different. When unsure, reject.
+If you can run a subagent, give the review to a fresh one so the writer does not grade itself.
+
+Write the result into the episode:
+
+```json
+"quality": {"approved": true, "scores": {"originality": 8, "consistency": 9, "hook": 8, "thai_quality": 8},
+            "issues": [], "reviewed_at": "ISO 8601"}
+```
+
+Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
+least 7 (`QUALITY_MIN_SCORE`); `validate` enforces this. A failed draft may be rewritten once
+and reviewed again; if it fails twice, delete that draft and write a new take from scratch on the next run. Nobody reviews the channel by hand, so keep the gate strict.
+
+## Showrunner
+
+Run `python storyforge.py report`, then decide from the data. Retention
+(`average_view_percentage`) and votes matter more than raw views. Be decisive but do not
+pause a series on one weak episode.
+
+For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
+(story reached a natural ending) or `no_change`, and add at most one concrete lesson to
+`bible.learnings` (keep the last 10). Only change status after voting has closed.
+**4 Shorts a day (owner, 2026-12-05, to test formats faster; quality gate unchanged)** (`DAILY_MIN_UPLOADS`).
+`status` prints today's count and how many approved episodes
+are waiting. A voted series gives about one episode every two days (24-hour vote), a standalone series one a
+day, so keep up to 6 series active (`max_active_series`, 6), mixing both: pause or complete the weakest by
+retention and subscribers first. Open a new series only when today's writable plus approved episodes are fewer than 4: an original premise starring
+ขจี in the `series.json` format, in a genre the channel has not run lately, guided by the research files. Give every new series
+`"tts_order": ["gemini"]`, a Gemini `"voice"` (ขจี speaks: `Puck`) and `"vachana_voice": "th_m_1"`.
+**VachanaTTS is always the last resort (owner: its voice is poor).** Gemini's free tier counts requests and
+one request voices a whole episode; if it runs out, the render fails and the episode waits
+for tomorrow's quota. Only when today would otherwise have no upload at all, render with
+`TTS_LAST_RESORT=1 python storyforge.py render SLUG N` (adds Vachana after the series' providers).
+
+**Transition to ขจี (owner's decision, 2026-12-04):** release the five approved non-Khajee pilots first
+(they are out). When fewer than 4 approved episodes are waiting, open the first Khajee series, and from then on
+open only Khajee series; pause the old series one by one as `insights` shows them weakest, until every
+active series stars him. Old series that hold viewers well may finish their story first.
+
+Write a short Thai summary of what you decided and why in `showrunner/YYYY-MM-DD.md`.
+
+## Research (feeds the showrunner)
+
+Use evidence, not guesses, and fall back when a service is out of quota:
+
+- **Where viewers leave and what wins followers (every run, free):** `insights` reads each released
+  episode's retention curve from Windsor about 48 hours and again 7 days after release, maps the biggest
+  drop to its scene, and writes `research/<date>-insights.md` (avg %, hold at 3 s and at the end, likes
+  per 1k views, subscribers gained, shares). Read that file, not raw data. Run `analyze` on every episode
+  it lists as weak, and write the next episodes against the drops (e.g. a slow scene 3 -> shorter setups).
+- **Craft from prompt / AI-video channels (weekly, 1 video):** pick one recent popular video from a channel
+  that teaches prompting or AI video making (Claude, Gemini, image/video prompts, AI storytelling) and run
+  `analyze-url` on it; keep only techniques we can apply (visual prompts, hooks, SVG/animation, narration)
+  in `research/<date>-craft.md`.
+- **Why an episode worked or not:** about 48 hours after release (stats synced), run
+  `analyze SLUG N` once per episode. It saves `research/<date>-<slug>-epNN-analysis.md` and a
+  `LESSON:` in the episode file; weigh it with the real retention and votes before adding it to
+  `bible.learnings`. If Gemini is unavailable, judge from the stats and comments yourself.
+- **Trends (weekly, e.g. Mondays):** `trends`. It needs Gemini's Google Search tool (paid tier);
+  when it fails, research with your own web search instead: what story formats, hooks and themes
+  are rising on Thai and global YouTube Shorts / TikTok this week. Save notes in
+  `research/<date>-trends.md`. Pick one or two competitor hits and run `analyze-url` on them.
+- **Comments:** run `comment-digest SLUG N` for the newest episodes and read the digest (what
+  viewers liked, were confused by, asked for, spam ids, draft replies) instead of every comment.
+  Feed real patterns into learnings and new series ideas.
+- **Free trend feed (weekly):** `trend-feed` collects Google Trends RSS (TH, US, GB, JP, KR, IN),
+  Google News RSS and top Thai Wikipedia pages, filters them in Python, and asks a free AI for 10
+  ideas. Use vidIQ only to validate the few ideas you would actually produce.
+
+### vidIQ plugin (when its `mcp__vidIQ__*` tools are available)
+
+The best source for Thai trend data, used to validate shortlisted ideas rather than to browse.
+The channel is connected to vidIQ: "น้องขจีน้อย", channel id `UC2PMSmVh59qdB7_cy9ZC8Zw` (the same
+channel Windsor uploads to), so `vidiq_channel_analytics_extended` with report `shorts_stayed_to_watch`
+gives the real stayed-to-watch vs swiped-away of our Shorts.
+The plan has **150 credits a month** (check
+`vidiq_balance`, free), so spend about **30 a week** and keep 20 in reserve; log every paid call
+and its result in `research/<date>-*-vidiq.md`.
+
+| Need | Tool (credits) | Notes |
+|---|---|---|
+| What Thai story Shorts are hot | `vidiq_trending_videos` (5) | `videoFormat: short`, `videoTitleLanguage: th`, `titleQuery` in Thai, `sortBy: recentVphEngaged`. Weekly. |
+| Rising search topics | `vidiq_keyword_research` mode `rising` (5) | `niche` in English, `language: th`. Every two weeks. |
+| What the niche's viewers ask for | `vidiq_comment_insights` mode `discover` (5) | `niche` in English, `language: th`. Monthly. |
+| Why a hit works | `vidiq_watch_shortform_content` | one Short from the trending list, when a format looks worth copying. |
+| Breakout long-form | `vidiq_outliers` (5) | long-form only: Thai Shorts are not indexed. |
+| Free | `vidiq_voiceover_list_voices`, `vidiq_trend_categories`, `vidiq_balance` | |
+
+Avoid `vidiq_video_watch` (25 per long video) unless a compilation needs a deep comparison.
+vidIQ also has Thai ElevenLabs voices (`vidiq_voiceover_generate`; Songkran = male narrator,
+Nikita = female broadcaster): a last-resort voice when every TTS provider in `audio.py` fails.
+Without the plugin, use Gemini (`analyze`, `trends`) and your own web search as above.
+The 2026-12-03 scan (`research/2026-12-03-trends-vidiq.md`) found Thai folklore and belief
+stories far ahead of other story Shorts; read it before planning a new series.
+
+## Long-form videos
+
+Besides Shorts, each series gets a 16:9 "full story" compilation: title card, then every released
+episode (centred on a blurred background) with a card showing what the audience chose, chapters
+in the description. `status` says when one is due (at least 3 released episodes, new ones since
+the last compilation, and 7+ days since it, or right away when the series completes); then run
+`upload-long SLUG`. It is released at `LONG_UPLOAD_SLOTS` (default 20:00 Bangkok) and recorded
+under `compilations` in `series.json`.
+
+## Windsor.ai plugin
+
+`storyforge.py` calls the Windsor.ai Connectors API directly with `WINDSOR_API_KEY`, for reads and
+for `upload_video`, so the daily run does not need the plugin. The Windsor.ai MCP plugin
+(`mcp__Windsor_ai__*`) may also be connected. Use it for ad-hoc questions about the channel; vote counting and the stats stored in episode files still go through
+`storyforge.py sync` so they stay reproducible. The connected YouTube account id is `144419`.
+The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
+
+## Uploading (authorised to run without a human)
+
+The channel owner asked for a fully automatic daily upload. For one approved episode per free
+release slot (oldest approved first):
+
+1. `python storyforge.py render SLUG N`, then check the contact sheet.
+2. `python storyforge.py upload SLUG N` — stages the MP4 on the `videos` branch, calls Windsor.ai's
+   `upload_video` through the Connectors REST API with `WINDSOR_API_KEY` (no MCP plugin needed),
+   uploads as private with `publish_at` so YouTube releases it at the slot, and marks the
+   episode published with the returned video id. `upload-info SLUG N` previews the parameters.
+
+If any step fails, stop uploading for the day, leave the episode `approved`, and report why.
+The owner also authorises the other YouTube write actions without confirmation, run with
+`python storyforge.py action NAME '<json params>'`: reply to a few comments on the newest
+episode (short, friendly Thai, never revealing the next episode), hold or reject spam and
+abuse, and fix StoryForge videos' titles or descriptions. At most about 10 such actions a
+day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-DD.md`.
+
+## Guardrails
+
+- 4 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 5 episodes written per day.
+  Release slots (`UPLOAD_SLOTS`, Bangkok): 17:00, 18:30, 20:00 and 21:30. The daily run is at 15:07 because
+  Windsor's shared YouTube upload capacity resets at midnight Pacific (15:00 Bangkok) and is used up by
+  morning. When today's slots are used up and today has fewer than 2, `upload` releases immediately.
+  At most one long-form video per day (21:00). Votes last
+  `VOTING_WINDOW_HOURS` (24); each episode stores its own `voting_closes_at` (the time its
+  description promised). Up to `MAX_ACTIVE_SERIES` (6) series at once.
+- Never mark an episode `published` without the video id that `upload_video` returned.
+- Only approved episodes (quality gate passed) are ever uploaded; always `made_for_kids: false`.
+- Never print or commit `WINDSOR_API_KEY`; Windsor URLs contain it.
+- `python storyforge.py validate` and `python -m pytest -q` must pass before committing.

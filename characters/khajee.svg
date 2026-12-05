@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<!-- ขจี (Khajee), the channel's lead. Copy <g id="khajee"> into scene art and place it with
+     transform="translate(X Y) scale(S)": local origin is between the feet, height about 760.
+     Sub-groups (khajee-chick, khajee-body) take fx-* classes. Keep every colour.
+     Variants: data-face (default happy surprised sad worried determined) and data-pose
+     (down cheer wave point think) on the <use>; data-talk="1" flaps the mouth. Variant groups stay flat. -->
+<rect width="1080" height="1920" fill="#EAF2DA"/>
+<g id="khajee" transform="translate(540 1150)">
+  <ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".12"/>
+  <g id="khajee-body" class="fx-breathe">
+    <!-- legs, socks, shoes -->
+    <rect x="-70" y="-150" width="46" height="120" rx="18" fill="#FFE4C9"/>
+    <rect x="24" y="-150" width="46" height="120" rx="18" fill="#FFE4C9"/>
+    <rect x="-72" y="-80" width="50" height="62" rx="12" fill="#FFF4DC"/>
+    <rect x="22" y="-80" width="50" height="62" rx="12" fill="#FFF4DC"/>
+    <path d="M-92 -22 h78 a14 14 0 0 1 14 14 v8 h-106 v-8 a14 14 0 0 1 14 -14z" fill="#705038"/>
+    <path d="M14 -22 h78 a14 14 0 0 1 14 14 v8 h-106 v-8 a14 14 0 0 1 14 -14z" fill="#705038"/>
+    <!-- shorts -->
+    <path d="M-92 -250 h184 l12 110 h-92 l-12 -40 l-12 40 h-92z" fill="#3C5428"/>
+    <!-- undershirt -->
+    <path d="M-86 -410 h172 l8 170 h-188z" fill="#FFF4DC"/>
+    <circle cx="0" cy="-330" r="8" fill="#F4CF73"/><circle cx="0" cy="-290" r="8" fill="#F4CF73"/>
+    <!-- bag strap and bag -->
+    <path d="M-80 -420 L96 -230" stroke="#705038" stroke-width="16" stroke-linecap="round"/>
+    <rect x="70" y="-250" width="74" height="60" rx="14" fill="#705038"/>
+    <path d="M70 -230 h74" stroke="#F4CF73" stroke-width="5"/>
+    <!-- capelet with gold trim -->
+    <path d="M-120 -440 Q0 -470 120 -440 L142 -330 Q0 -300 -142 -330z" fill="#597C36"/>
+    <path d="M-142 -330 Q0 -300 142 -330" fill="none" stroke="#F4CF73" stroke-width="9"/>
+    <!-- arms -->
+    <g data-pose="down wave point think"><rect x="-150" y="-380" width="40" height="130" rx="20" fill="#FFE4C9" transform="rotate(12 -130 -380)"/></g>
+    <g data-pose="down"><rect x="110" y="-380" width="40" height="130" rx="20" fill="#FFE4C9" transform="rotate(-12 130 -380)"/></g>
+    <g data-pose="cheer"><path d="M-130 -375 L-190 -505 M130 -375 L190 -505" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
+    <g data-pose="wave"><path d="M130 -375 L195 -500" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
+    <g data-pose="point"><path d="M130 -375 L262 -398" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
+    <g data-pose="think"><path d="M130 -372 L72 -440" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
+    <!-- red ribbon bow at the collar -->
+    <path d="M0 -440 L-46 -466 L-46 -414z M0 -440 L46 -466 L46 -414z" fill="#C74635"/>
+    <circle cx="0" cy="-440" r="11" fill="#A83A2B"/>
+    <path d="M-6 -432 l-14 40 M6 -432 l14 40" stroke="#C74635" stroke-width="10" stroke-linecap="round"/>
+    <!-- four-leaf clover pin -->
+    <g transform="translate(-84 -380)" fill="#86A64E">
+      <circle cx="-7" cy="-7" r="8"/><circle cx="7" cy="-7" r="8"/><circle cx="-7" cy="7" r="8"/><circle cx="7" cy="7" r="8"/>
+    </g>
+  </g>
+  <!-- head -->
+  <g id="khajee-head">
+    <path d="M-150 -640 Q-160 -480 -40 -455 L40 -455 Q160 -480 150 -640z" fill="#DDB66B"/>
+    <circle cx="0" cy="-600" r="150" fill="#FFE4C9"/>
+    <ellipse cx="-88" cy="-548" rx="30" ry="18" fill="#F3ACA0" opacity=".8"/>
+    <ellipse cx="88" cy="-548" rx="30" ry="18" fill="#F3ACA0" opacity=".8"/>
+    <g data-face="default sad worried determined" class="fx-blink">
+      <ellipse cx="-56" cy="-590" rx="30" ry="38" fill="#354824"/>
+      <ellipse cx="56" cy="-590" rx="30" ry="38" fill="#354824"/>
+      <ellipse cx="-56" cy="-586" rx="22" ry="29" fill="#78943D"/>
+      <ellipse cx="56" cy="-586" rx="22" ry="29" fill="#78943D"/>
+      <ellipse cx="-56" cy="-574" rx="13" ry="12" fill="#C4D66B"/>
+      <ellipse cx="56" cy="-574" rx="13" ry="12" fill="#C4D66B"/>
+      <circle cx="-66" cy="-604" r="9" fill="#fff"/><circle cx="46" cy="-604" r="9" fill="#fff"/>
+    </g>
+    <g data-face="surprised" class="fx-blink">
+      <ellipse cx="-56" cy="-592" rx="33" ry="44" fill="#354824"/><ellipse cx="56" cy="-592" rx="33" ry="44" fill="#354824"/>
+      <ellipse cx="-56" cy="-588" rx="20" ry="27" fill="#78943D"/><ellipse cx="56" cy="-588" rx="20" ry="27" fill="#78943D"/>
+      <circle cx="-66" cy="-608" r="11" fill="#fff"/><circle cx="46" cy="-608" r="11" fill="#fff"/>
+    </g>
+    <g data-face="happy"><path d="M-86 -584 q30 -34 60 0 M26 -584 q30 -34 60 0" stroke="#354824" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+    <g data-face="sad"><path d="M-84 -556 q-12 22 0 30 q12 -8 0 -30z" fill="#9ED3F0"/></g>
+    <g data-face="default" data-mouth="1"><path d="M-16 -520 q16 14 32 0" stroke="#B5655A" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <g data-face="happy" data-mouth="1"><path d="M-30 -526 Q0 -484 30 -526z" fill="#B5655A"/></g>
+    <g data-face="surprised" data-mouth="1"><ellipse cx="0" cy="-514" rx="14" ry="19" fill="#B5655A"/></g>
+    <g data-face="sad" data-mouth="1"><path d="M-18 -508 q18 -14 36 0" stroke="#B5655A" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <g data-face="worried" data-mouth="1"><path d="M-21 -514 q7 -7 14 0 t14 0 t14 0" stroke="#B5655A" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <g data-face="determined" data-mouth="1"><path d="M-20 -519 Q4 -514 22 -526" stroke="#B5655A" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <g data-talk="1"><ellipse cx="0" cy="-517" rx="16" ry="12" fill="#B5655A"/></g>
+    <!-- fluffy hair, highlights, ahoge -->
+    <path d="M-162 -620 Q-170 -760 -40 -770 Q0 -800 40 -770 Q170 -760 162 -620 Q150 -660 120 -650 Q110 -700 70 -680 Q40 -720 0 -690 Q-40 -720 -70 -680 Q-110 -700 -120 -650 Q-150 -660 -162 -620z" fill="#FFE5A0"/>
+    <path d="M-110 -720 Q-60 -760 -10 -745 Q-60 -735 -96 -700z M40 -752 Q90 -748 120 -712 Q84 -728 52 -730z" fill="#FFF3CC"/>
+    <path d="M-162 -620 Q-150 -660 -120 -650 Q-128 -620 -150 -590z M162 -620 Q150 -660 120 -650 Q128 -620 150 -590z" fill="#DDB66B"/>
+    <!-- fringe: fluffy tufts over the forehead -->
+    <path d="M-150 -640 Q-140 -720 -60 -742 Q0 -756 60 -742 Q140 -720 150 -640 Q130 -660 112 -640 Q104 -676 74 -660 Q60 -700 30 -668 Q8 -704 -18 -664 Q-44 -700 -64 -660 Q-96 -682 -106 -640 Q-128 -662 -150 -640z" fill="#FFE5A0"/>
+    <path d="M-60 -716 Q-20 -736 20 -726 Q-14 -716 -44 -700z" fill="#FFF3CC"/>
+    <path d="M30 -668 Q40 -690 56 -700 Q52 -680 46 -660z M-64 -660 Q-58 -684 -44 -696 Q-48 -676 -50 -656z" fill="#DDB66B"/>
+    <!-- brows per face (after the fringe so they show) -->
+    <g data-face="sad worried"><path d="M-88 -630 L-30 -648 M30 -648 L88 -630" stroke="#B8914A" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+    <g data-face="determined"><path d="M-88 -648 L-30 -630 M30 -630 L88 -648" stroke="#B8914A" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+    <g data-face="surprised"><path d="M-88 -648 q29 -20 58 0 M30 -648 q29 -20 58 0" stroke="#B8914A" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+    <!-- small forest-green beret, tilted to his right, gold trim -->
+    <g transform="rotate(-14 -40 -760)">
+      <ellipse cx="-40" cy="-764" rx="112" ry="38" fill="#597C36"/>
+      <path d="M-146 -756 Q-40 -730 66 -756" stroke="#F4CF73" stroke-width="7" fill="none"/>
+      <circle cx="-40" cy="-800" r="11" fill="#597C36"/>
+    </g>
+    <!-- ahoge -->
+    <path d="M40 -748 Q34 -830 88 -846 Q60 -810 62 -752z" fill="#FFE5A0" stroke="#DDB66B" stroke-width="4"/>
+  </g>
+  <!-- the chick sitting on the beret -->
+  <g id="khajee-chick" class="fx-float" transform="translate(-70 -838)">
+    <ellipse cx="0" cy="0" rx="38" ry="32" fill="#F9D978"/>
+    <circle cx="10" cy="-26" r="24" fill="#F9D978"/>
+    <circle cx="18" cy="-30" r="4.5" fill="#3A2A1A"/>
+    <path d="M30 -24 l16 5 l-16 6z" fill="#E9A14B"/>
+    <path d="M-20 -4 q-14 4 -8 16 q10 -2 14 -12z" fill="#EFC75E"/>
+    <path d="M6 -48 q4 -12 10 -2" stroke="#F9D978" stroke-width="5" fill="none"/>
+  </g>
+</g>
+</svg>

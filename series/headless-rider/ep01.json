@@ -1,0 +1,84 @@
+{
+  "number": 1,
+  "title": "ออเดอร์ตีสองสิบสองนาที",
+  "status": "published",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ตีสองสิบสองนาที ออเดอร์ใหม่เด้งขึ้น ปักหมุดกลางป่าช้าร้าง ค่าส่งห้าร้อยบาท",
+      "visual_prompt": "a phone screen glowing in the dark with a delivery order pinned in the middle of an abandoned cemetery",
+      "duration_seconds": 9.7
+    },
+    {
+      "narration": "ผมชื่อแบงค์ ไรเดอร์กะดึก ห้าร้อยบาทคือค่ายาแม่ทั้งอาทิตย์",
+      "visual_prompt": "Thai man, mid 20s, green delivery jacket, black full-face helmet with the visor up, square delivery box on his back, sitting on his motorbike under a flickering street lamp, looking at the phone",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "ในแอปมีข้อความสั้น ๆ จากลูกค้า ห้ามหันหลังกลับไปมอง ไม่ว่าจะได้ยินอะไร",
+      "visual_prompt": "close-up of a chat bubble on the phone screen in a dark rainy street",
+      "duration_seconds": 9.3
+    },
+    {
+      "narration": "ถนนเข้าป่าช้ามืดสนิท เสียงลมหายใจเย็น ๆ ดังอยู่ข้างหลังคอผมตลอดทาง",
+      "visual_prompt": "Thai man, mid 20s, green delivery jacket, black full-face helmet with the visor up, square delivery box on his back, riding into a dark cemetery road, headlight beam cutting the mist",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "ผมวางกล่องอาหารไว้หน้าศาลาเก่า ไม่มีใครมารับ มีแค่ข้อความว่า ขอบคุณที่มาส่ง",
+      "visual_prompt": "a food bag placed on the steps of an old cemetery pavilion, mist, green neon reflection",
+      "duration_seconds": 9.8
+    },
+    {
+      "narration": "ตอนขี่ออกมา ผมเหลือบมองกระจกข้าง เงาของผมสั้นลง หัวของมันหายไปแล้ว",
+      "visual_prompt": "a motorbike side mirror reflecting Thai man, mid 20s, green delivery jacket, square delivery box on his back, but with no head above the collar, magenta and green neon",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "แล้วออเดอร์ใหม่ก็เด้งขึ้นมา จากที่เดิม ค่าส่งหนึ่งพันบาท",
+      "visual_prompt": "the phone screen lighting up again with the same cemetery pin and a higher fee",
+      "duration_seconds": 7.7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "รับออเดอร์ใหม่"
+    },
+    {
+      "label": "B",
+      "text": "ปิดแอปแล้วขี่กลับบ้าน"
+    },
+    {
+      "label": "C",
+      "text": "หันไปมองข้างหลัง"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 9,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (1 round)",
+    "issues": []
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude",
+  "youtube_video_id": "yclQn7qOVmM",
+  "published_at": "2026-12-04T17:00:00+07:00",
+  "voting_closes_at": "2026-12-05T17:00:00+07:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  }
+}
