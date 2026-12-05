@@ -3,19 +3,21 @@
      transform="translate(X Y) scale(S)": local origin is between the feet, height about 760.
      Sub-groups (khajee-chick, khajee-body) take fx-* classes. Keep every colour.
      Variants: data-face (default happy surprised sad worried determined) and data-pose
-     (down cheer wave point think wai) on the <use>; data-talk="1" flaps the mouth; data-chick="0" leaves the chick out.
+     (down cheer wave point think wai sit; for sit place the feet point 130 lower: he sits on the floor) on the <use>; data-talk="1" flaps the mouth; data-chick="0" leaves the chick out.
      An fx-* class replaces an element's transform, so put fx classes on an inner group. Variant groups stay flat. -->
 <rect width="1080" height="1920" fill="#EAF2DA"/>
 <g id="khajee" transform="translate(540 1150)">
-  <ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".12"/>
+  <g data-pose="down cheer wave point think wai"><ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".12"/></g>
   <g id="khajee-body" class="fx-breathe">
     <!-- legs, socks, shoes -->
+    <g data-pose="down cheer wave point think wai">
     <rect x="-70" y="-150" width="46" height="120" rx="18" fill="#FFE4C9"/>
     <rect x="24" y="-150" width="46" height="120" rx="18" fill="#FFE4C9"/>
     <rect x="-72" y="-80" width="50" height="62" rx="12" fill="#FFF4DC"/>
     <rect x="22" y="-80" width="50" height="62" rx="12" fill="#FFF4DC"/>
     <path d="M-92 -22 h78 a14 14 0 0 1 14 14 v8 h-106 v-8 a14 14 0 0 1 14 -14z" fill="#705038"/>
     <path d="M14 -22 h78 a14 14 0 0 1 14 14 v8 h-106 v-8 a14 14 0 0 1 14 -14z" fill="#705038"/>
+    </g>
     <!-- shorts -->
     <path d="M-92 -250 h184 l12 110 h-92 l-12 -40 l-12 40 h-92z" fill="#3C5428"/>
     <!-- undershirt -->
@@ -28,13 +30,16 @@
     <!-- capelet with gold trim -->
     <path d="M-120 -440 Q0 -470 120 -440 L142 -330 Q0 -300 -142 -330z" fill="#597C36"/>
     <path d="M-142 -330 Q0 -300 142 -330" fill="none" stroke="#F4CF73" stroke-width="9"/>
+    <!-- sitting legs (drawn over the shorts) -->
+    <g data-pose="sit"><ellipse cx="0" cy="-122" rx="210" ry="24" fill="#000" opacity=".16"/><path d="M-45 -165 L-82 -250 L-98 -150 M45 -165 L82 -250 L98 -150" stroke="#FFE4C9" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-96 -178 L-99 -150 M96 -178 L99 -150" stroke="#FFF4DC" stroke-width="50" stroke-linecap="round"/><ellipse cx="-104" cy="-128" rx="48" ry="24" fill="#705038"/><ellipse cx="104" cy="-128" rx="48" ry="24" fill="#705038"/></g>
     <!-- arms -->
     <g data-pose="down wave point think"><rect x="-150" y="-380" width="40" height="130" rx="20" fill="#FFE4C9" transform="rotate(12 -130 -380)"/></g>
     <g data-pose="down"><rect x="110" y="-380" width="40" height="130" rx="20" fill="#FFE4C9" transform="rotate(-12 130 -380)"/></g>
     <g data-pose="cheer"><path d="M-130 -375 L-190 -505 M130 -375 L190 -505" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <g data-pose="wave"><path d="M130 -375 L195 -500" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <g data-pose="point"><path d="M130 -375 L205 -400" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/><circle cx="214" cy="-402" r="24" fill="#FFE4C9"/></g>
-    <g data-pose="wai"><path d="M-130 -372 L-24 -452 M130 -372 L24 -452" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M-16 -500 Q0 -530 16 -500 L16 -430 L-16 -430z" fill="#FFE4C9"/></g>
+    <g data-pose="wai"><path d="M-130 -372 L-30 -330 M130 -372 L30 -330" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M-20 -400 Q0 -440 20 -400 L20 -300 L-20 -300z" fill="#FFE4C9" stroke="#E8C4A4" stroke-width="3"/></g>
+    <g data-pose="sit"><path d="M-130 -375 L-215 -150 M130 -375 L215 -150" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <g data-pose="think"><path d="M130 -372 L72 -440" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <!-- red ribbon bow at the collar -->
     <path d="M0 -440 L-46 -466 L-46 -414z M0 -440 L46 -466 L46 -414z" fill="#C74635"/>

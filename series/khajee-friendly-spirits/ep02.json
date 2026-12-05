@@ -1,7 +1,7 @@
 {
   "number": 2,
   "title": "เจ้าที่สะอึก ไฟดับทั้งบ้าน",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "คุณแก้สะอึกยังไงให้หายจริง ๆ?",
@@ -10,7 +10,8 @@
       "narration": "ทุกครั้งที่มีเสียง ฮึก! ไฟทั้งบ้านผมจะดับวูบ แล้วเสียงนั้นดังมาจากศาลพระภูมิ",
       "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, every window goes dark for a blink, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) startled, looking at the spirit house",
       "duration_seconds": 6,
-      "sfx": "sting"
+      "sfx": "sting",
+      "camera": "in"
     },
     {
       "narration": "ผมยืนไหว้ศาลจากตรงนี้ก่อน ส่วนปุยฝ้ายเบือนหน้าหนีกอดาวเรือง ได้กลิ่นทีไรจามลั่นทุกที",
@@ -94,5 +95,24 @@
     ],
     "reviewed_at": "2026-12-05T19:40:00+07:00"
   },
-  "drafted_by": "claude (free-AI draft discarded: socks on the shrine break the Thai custom rule)"
+  "drafted_by": "claude (free-AI draft discarded: socks on the shrine break the Thai custom rule)",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "scenes 7 and 11 could start lit and cut to dark on the hiccup",
+      "scene 6 fall still reads a little tall",
+      "scene 9 sneeze lines could point from the chick to the spirit"
+    ],
+    "reviewed_at": "2026-12-05T21:10:00+07:00",
+    "rounds": 5
+  },
+  "youtube_video_id": "YdmnywFcLOU",
+  "published_at": "2026-12-05T17:12:25+00:00"
 }
