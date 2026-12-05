@@ -40,6 +40,12 @@
       "personality": "ผีเจ้าที่ตัวเล็ก ขี้งอนแต่ใจดี ชอบให้คนจำได้ พูดช้า ๆ เสียงทุ้ม",
       "appearance": "Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house",
       "alive": true
+    },
+    {
+      "name": "ยาย",
+      "personality": "ยายของขจี ใจดี หัวเราะง่าย รักปุยฝ้าย",
+      "appearance": "Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile",
+      "alive": true
     }
   ],
   "voice": "Puck",

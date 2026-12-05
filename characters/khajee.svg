@@ -3,7 +3,8 @@
      transform="translate(X Y) scale(S)": local origin is between the feet, height about 760.
      Sub-groups (khajee-chick, khajee-body) take fx-* classes. Keep every colour.
      Variants: data-face (default happy surprised sad worried determined) and data-pose
-     (down cheer wave point think) on the <use>; data-talk="1" flaps the mouth. Variant groups stay flat. -->
+     (down cheer wave point think) on the <use>; data-talk="1" flaps the mouth; data-chick="0" leaves the chick out.
+     An fx-* class replaces an element's transform, so put fx classes on an inner group. Variant groups stay flat. -->
 <rect width="1080" height="1920" fill="#EAF2DA"/>
 <g id="khajee" transform="translate(540 1150)">
   <ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".12"/>
@@ -94,13 +95,13 @@
     <path d="M40 -748 Q34 -830 88 -846 Q60 -810 62 -752z" fill="#FFE5A0" stroke="#DDB66B" stroke-width="4"/>
   </g>
   <!-- the chick sitting on the beret -->
-  <g id="khajee-chick" class="fx-float" transform="translate(-70 -838)">
+  <g id="khajee-chick" transform="translate(-70 -838)"><g class="fx-float">
     <ellipse cx="0" cy="0" rx="38" ry="32" fill="#F9D978"/>
     <circle cx="10" cy="-26" r="24" fill="#F9D978"/>
     <circle cx="18" cy="-30" r="4.5" fill="#3A2A1A"/>
     <path d="M30 -24 l16 5 l-16 6z" fill="#E9A14B"/>
     <path d="M-20 -4 q-14 4 -8 16 q10 -2 14 -12z" fill="#EFC75E"/>
     <path d="M6 -48 q4 -12 10 -2" stroke="#F9D978" stroke-width="5" fill="none"/>
-  </g>
+  </g></g>
 </g>
 </svg>

@@ -141,8 +141,9 @@ function expandCharacters(svg, talkDefault = false) {
     if (!open) throw new Error(`characters/${name}.svg has no <g id="${name}">`);
     const get = (k, d) => (attrs.match(new RegExp(`data-${k}="([^"]*)"`)) || [, d])[1];
     const talk = get("talk", talkDefault ? "1" : "0") === "1";
-    const rest = attrs.replace(/\s*data-(face|pose|talk)="[^"]*"/g, "");
-    const inner = src.slice(open.index + open[0].length, src.lastIndexOf("</g>"));
+    const rest = attrs.replace(/\s*data-(face|pose|talk|chick)="[^"]*"/g, "");
+    let inner = src.slice(open.index + open[0].length, src.lastIndexOf("</g>"));
+    if (get("chick", "1") === "0") inner = inner.replace(/<g id="[\w-]+-chick"[\s\S]*?<\/g>\s*<\/g>/, "");
     return `<g${rest}>${pickVariants(inner, get("face", "default"), get("pose", "down"), talk)}</g>`;
   });
 }

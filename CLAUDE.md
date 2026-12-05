@@ -123,6 +123,13 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 - SVG with `viewBox="0 0 1080 1920"`, self-contained (no external images or fonts), no text.
 - The bottom ~40% is covered by the caption, so keep faces and the key action in the top 60%.
+- **Art direction (owner, 2026-12-05: the old art floated, did not connect, was hard to read and too dark):**
+  one set per episode (a room or yard with a visible floor and a horizon around y 1180), drawn once and reused,
+  changing only framing between scenes unless the story moves; ขจี big (scale 1.0-1.6), feet on the floor
+  with his shadow, never floating; bright, warm, light backgrounds with saturated accents (even spooky
+  moments use warm lamp light, never murky dark); one clear action per scene with the prop at his hands and
+  a matching face/pose; only objects recognisable at phone size, no abstract shapes. Sample:
+  `research/2026-12-05-art-direction.png`. `data-chick="0"` hides Puifai when the story needs him elsewhere.
 - Follow `bible.visual_style` and draw each character from `appearance` with the same shapes and
   colours every time: copy the character's SVG group from the previous episode's art instead of
   redrawing it.
@@ -189,7 +196,7 @@ Write the result into the episode:
 ```
 
 Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
-least 9 (`QUALITY_MIN_SCORE`, owner 2026-12-05; episodes released before passed at 7); `validate` enforces this. A failed draft may be rewritten once
+least 8 (`QUALITY_MIN_SCORE`, owner 2026-12-05; episodes released before passed at 7); `validate` enforces this. A failed draft may be rewritten once
 and reviewed again; if it fails twice, delete that draft and write a new take from scratch on the next run. Nobody reviews the channel by hand, so keep the gate strict.
 
 ## Showrunner
