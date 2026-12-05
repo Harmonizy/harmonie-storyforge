@@ -3,7 +3,7 @@
      transform="translate(X Y) scale(S)": local origin is between the feet, height about 760.
      Sub-groups (khajee-chick, khajee-body) take fx-* classes. Keep every colour.
      Variants: data-face (default happy surprised sad worried determined) and data-pose
-     (down cheer wave point think) on the <use>; data-talk="1" flaps the mouth; data-chick="0" leaves the chick out.
+     (down cheer wave point think wai) on the <use>; data-talk="1" flaps the mouth; data-chick="0" leaves the chick out.
      An fx-* class replaces an element's transform, so put fx classes on an inner group. Variant groups stay flat. -->
 <rect width="1080" height="1920" fill="#EAF2DA"/>
 <g id="khajee" transform="translate(540 1150)">
@@ -33,7 +33,8 @@
     <g data-pose="down"><rect x="110" y="-380" width="40" height="130" rx="20" fill="#FFE4C9" transform="rotate(-12 130 -380)"/></g>
     <g data-pose="cheer"><path d="M-130 -375 L-190 -505 M130 -375 L190 -505" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <g data-pose="wave"><path d="M130 -375 L195 -500" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
-    <g data-pose="point"><path d="M130 -375 L262 -398" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
+    <g data-pose="point"><path d="M130 -375 L205 -400" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/><circle cx="214" cy="-402" r="24" fill="#FFE4C9"/></g>
+    <g data-pose="wai"><path d="M-130 -372 L-24 -452 M130 -372 L24 -452" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M-16 -500 Q0 -530 16 -500 L16 -430 L-16 -430z" fill="#FFE4C9"/></g>
     <g data-pose="think"><path d="M130 -372 L72 -440" stroke="#FFE4C9" stroke-width="40" stroke-linecap="round" fill="none"/></g>
     <!-- red ribbon bow at the collar -->
     <path d="M0 -440 L-46 -466 L-46 -414z M0 -440 L46 -466 L46 -414z" fill="#C74635"/>

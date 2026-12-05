@@ -145,7 +145,7 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   Place ขจี with one line, `<use data-char="khajee" data-face="happy" data-pose="wave" transform="translate(X Y) scale(S)"/>`
   (feet at X,Y; about 880*S tall, so keep Y - 880*S above 280 (the title banner covers the top) and his
   face above y 1150); `render` swaps in the group from `characters/khajee.svg`. Faces: `default`, `happy`,
-  `surprised`, `sad`, `worried`, `determined`; poses: `down`, `cheer`, `wave`, `point`, `think`. Match the
+  `surprised`, `sad`, `worried`, `determined`; poses: `down`, `cheer`, `wave`, `point`, `think`, `wai`. Match the
   face to the line: an expression change between scenes is what makes him feel alive. Build an episode's scenes with a small Python script of shared pieces.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an

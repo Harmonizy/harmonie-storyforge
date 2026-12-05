@@ -69,8 +69,9 @@ const MOVES = {
   still: ["1.02", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
 };
 const CYCLE = ["in", "left", "out", "up", "right", "in", "down", "out"];
-// Film grain and a soft vignette on every scene (under the caption).
-const GRADE = "noise=alls=6:allf=t,vignette=angle=PI/5";
+// Film grain, a light vignette and a small lift on every scene (under the caption). Scenes cut
+// straight to each other: fading every scene through black looked muddy.
+const GRADE = "noise=alls=4:allf=t,vignette=angle=PI/7,eq=brightness=0.03:saturation=1.12";  // owner: no muddy darks
 
 function artPage(svg) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}svg{width:${W}px;height:${H}px;display:block}${FX_CSS}</style></head><body>${svg}</body></html>`;
@@ -205,7 +206,7 @@ async function main() {
       const d = animated.has(i) ? 1 : frames;
       ff([...input, "-loop", "1", "-i", join(work, `cap${i}.png`), "-filter_complex",
         `[0]${pre}zoompan=z='${z}':x='${x}':y='${y}':d=${d}:s=${W}x${H}:fps=${FPS},${GRADE},` +
-        `fade=in:st=0:d=0.35,fade=out:st=${(secs - 0.35).toFixed(2)}:d=0.35[a];[a][1]overlay=0:0:shortest=1,format=yuv420p[v]`,
+        `${i === 0 ? "fade=in:st=0:d=0.3," : ""}null[a];[a][1]overlay=0:0:shortest=1,format=yuv420p[v]`,
         "-map", "[v]", "-t", secs.toFixed(2), "-r", String(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", clip]);
       clips.push(clip);
     }
