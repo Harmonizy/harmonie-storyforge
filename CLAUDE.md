@@ -64,6 +64,7 @@ python storyforge.py close-votes     # close ended voting windows, record winner
 python storyforge.py validate        # must pass before every commit
 python storyforge.py render SLUG N   # MP4 into media/ (needs the episode's art)
 python storyforge.py upload SLUG N   # render if needed, upload to YouTube via Windsor.ai, mark published
+python storyforge.py frames SLUG N   # frame sheets for the visual gate (media/review/)
 python storyforge.py upload-info SLUG N    # preview the upload parameters (title, release slot, ...)
 python storyforge.py upload-long SLUG     # build + upload the 16:9 long-form compilation ("compile" = build only)
 python storyforge.py insights            # retention drops by scene + likes/subs per episode -> research/
@@ -178,9 +179,23 @@ with no key at all the video has captions and music only. A series can pick its 
 optional `"voice"` in `series.json` (a Gemini prebuilt voice name such as `Kore`, the default).
 Gemini gets the narration text alone: adding a style note made it improvise. Write narration to
 be spoken aloud: short sentences, no symbols or abbreviations the voice would read oddly.
-After rendering, look at a contact sheet before uploading:
-`ffmpeg -i media/SLUG-epNN.mp4 -vf "fps=1/8,scale=270:480,tile=10x1" -frames:v 1 /tmp/sheet.png`
-and fix any scene that is unreadable, empty or off-model.
+**Visual gate (owner, 2026-12-05: "no one checks the animation"):** after rendering, run
+`python storyforge.py frames SLUG N` (frame sheets, one frame a second, plus a motion strip in
+`media/review/`) and give them to a fresh subagent reviewing as a strict animation director who did not
+draw it, with the episode's narration per scene. It scores 1–10 `readability` (each scene's moment
+understood at phone size, key prop and face above the caption), `staging` (set and framing connect,
+varied shots, characters grounded), `color` (rich, story-fitting palette, he pops, bright enough),
+`character` (ขจี on-model with the identity lock, faces/poses match the lines, other characters drawn
+properly, not stick figures) and `motion` (something moves in every scene, camera varies). Save it as
+`"visual_quality": {"approved": true, "scores": {...}, "issues": [], "reviewed_at": "..."}`; `upload`
+refuses an episode unless approved and every score is at least 8. A failed review: fix the art against
+the issues, re-render (voice clips are reused, no quota) and review again until it passes.
+
+**Art styles per series:** a series may pick its own art style in `bible.visual_style` (flat vector,
+storybook watercolour look, paper cut-out, chibi, pixel, ink-and-wash folklore...). ขจี is redrawn in
+that style, but his key features and colours never change: the `identity_lock` items (fluffy blond hair
+with ahoge, green eyes, forest-green beret and capelet with gold trim, red bow, clover pin, brown bag and
+shoes, Puifai the chick on the beret). The default `<use data-char="khajee">` group is the flat style.
 
 ## Quality gate
 
@@ -306,7 +321,7 @@ The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
 The channel owner asked for a fully automatic daily upload. For one approved episode per free
 release slot (oldest approved first):
 
-1. `python storyforge.py render SLUG N`, then check the contact sheet.
+1. `python storyforge.py render SLUG N`, then the visual gate (`frames`, fresh reviewer, `visual_quality` 8+).
 2. `python storyforge.py upload SLUG N` — stages the MP4 on the `videos` branch, calls Windsor.ai's
    `upload_video` through the Connectors REST API with `WINDSOR_API_KEY` (no MCP plugin needed),
    uploads as private with `publish_at` so YouTube releases it at the slot, and marks the

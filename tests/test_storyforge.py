@@ -35,6 +35,7 @@ def make_episode(**over):
 
 
 GOOD_REVIEW = {"approved": True, "scores": {"originality": 9, "consistency": 9, "hook": 10, "thai_quality": 9}, "issues": []}
+GOOD_VISUAL = {"approved": True, "scores": {"readability": 8, "staging": 9, "color": 8, "character": 9, "motion": 8}, "issues": []}
 OLD_REVIEW = {"approved": True, "scores": {"originality": 7, "consistency": 9, "hook": 8, "thai_quality": 8}, "issues": []}
 
 
@@ -329,7 +330,7 @@ def test_upload_end_to_end(data, tmp_path, monkeypatch):
     monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
     (tmp_path / "media").mkdir()
     (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"fake mp4")
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     add_art(data, "the-13th-door", 1, 8)
     sent = {}
 
@@ -353,7 +354,7 @@ def test_upload_without_video_id_keeps_episode_approved(data, tmp_path, monkeypa
     monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
     (tmp_path / "media").mkdir()
     (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     with pytest.raises(sf.StoryForgeError, match="no video id"):
         sf.upload("the-13th-door", 1, opener=lambda req, timeout=None: FakeResponse(b'{"result": "?"}'), push=False)
     assert sf.read_json(data / "the-13th-door" / "ep01.json")["status"] == "approved"
@@ -476,7 +477,7 @@ def test_upload_now_is_public_immediately(data, tmp_path, monkeypatch):
     monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
     (tmp_path / "media").mkdir()
     (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     sent = {}
 
     def opener(req, timeout=None):
@@ -489,7 +490,7 @@ def test_upload_now_is_public_immediately(data, tmp_path, monkeypatch):
 
 
 def test_publish_fixes_voting_close_time(data):
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     sf.publish("the-13th-door", 1, "v", "2026-12-04T07:00:00+07:00")
     ep = sf.load_episode("the-13th-door", 1)
     assert sf.parse_ts(ep["voting_closes_at"]) == sf.parse_ts("2026-12-04T07:00:00+07:00") + timedelta(hours=sf.VOTING_WINDOW_HOURS)
@@ -503,7 +504,7 @@ def test_upload_releases_now_when_today_is_short(data, tmp_path, monkeypatch):
     monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
     (tmp_path / "media").mkdir()
     (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     late = sf.datetime.now(sf.BANGKOK).replace(hour=23, minute=0, second=0, microsecond=0)
     monkeypatch.setattr(sf, "now", lambda: late.astimezone(sf.timezone.utc))
     sent = {}
@@ -522,7 +523,7 @@ def test_upload_retries_youtube_rate_limit(data, tmp_path, monkeypatch):
     monkeypatch.setattr(sf, "UPLOAD_RATE_LIMIT_WAITS", (0, 0))
     (tmp_path / "media").mkdir()
     (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"x")
-    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW))
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
     calls = []
 
     def opener(req, timeout=None):
@@ -626,6 +627,17 @@ def test_manifest_carries_speaker_sfx_and_talk(data):
 
 def test_gate_needs_eight_but_released_episodes_keep_their_old_pass():
     assert any("quality" in e for e in sf.validate_episode(make_episode(status="approved", quality=OLD_REVIEW)))
-    assert sf.validate_episode(make_episode(status="approved", quality=GOOD_REVIEW)) == []
+    assert sf.validate_episode(make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL)) == []
     released = make_episode(status="published", quality=OLD_REVIEW, youtube_video_id="v", published_at="2026-12-01T10:00:00+07:00")
     assert sf.validate_episode(released) == []
+
+
+def test_upload_refuses_without_visual_review(data, tmp_path, monkeypatch):
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"fake mp4")
+    weak = {"approved": True, "scores": {**GOOD_VISUAL["scores"], "motion": 6}, "issues": ["static"]}
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=weak))
+    with pytest.raises(sf.StoryForgeError, match="visual review"):
+        sf.upload("the-13th-door", 1, push=False)
+    assert sf.load_episode("the-13th-door", 1)["status"] == "approved"

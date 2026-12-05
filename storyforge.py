@@ -47,6 +47,8 @@ SERIES_STATUSES = {"active", "paused", "completed"}
 EPISODE_STATUSES = ["draft", "approved", "published", "closed"]
 GENRES = {"HORROR", "MYSTERY", "SCIFI", "COMEDY", "FANTASY"}
 SCORE_KEYS = ["originality", "consistency", "hook", "thai_quality"]
+# Visual gate (owner, 2026-12-05): a fresh reviewer scores the rendered video's frame sheets before upload.
+VISUAL_KEYS = ["readability", "staging", "color", "character", "motion"]
 FPS, WIDTH, HEIGHT = 12, 1080, 1920
 
 
@@ -127,13 +129,13 @@ def validate_series(s: dict) -> list[str]:
     return errors
 
 
-def quality_passes(review: dict | None, minimum: int | None = None) -> bool:
+def quality_passes(review: dict | None, minimum: int | None = None, keys: list[str] = SCORE_KEYS) -> bool:
     minimum = QUALITY_MIN_SCORE if minimum is None else minimum
     if not review or review.get("approved") is not True:
         return False
     scores = review.get("scores") or {}
     try:
-        return all(int(scores[k]) >= minimum for k in SCORE_KEYS)
+        return all(int(scores[k]) >= minimum for k in keys)
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -539,6 +541,24 @@ def video_path(slug: str, number: int) -> Path:
     return MEDIA_DIR / f"{slug}-ep{number:02d}.mp4"
 
 
+def frame_sheets(slug: str, number: int) -> list[Path]:
+    """Frame sheets for the visual reviewer: one frame per second, 6 per row, 3 rows per sheet,
+    plus a motion strip (4 frames a second of the first 3 seconds) to judge animation."""
+    video = video_path(slug, number)
+    if not video.exists():
+        raise StoryForgeError(f"render {slug} ep{number:02d} first")
+    out = MEDIA_DIR / "review"
+    out.mkdir(parents=True, exist_ok=True)
+    stem = f"{slug}-ep{number:02d}"
+    for old in out.glob(f"{stem}-*.png"):
+        old.unlink()
+    run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+    run("-i", str(video), "-vf", "fps=1,scale=270:480,tile=6x3", str(out / f"{stem}-sheet%d.png"))
+    run("-t", "3", "-i", str(video), "-vf", "fps=4,scale=270:480,tile=6x2", "-frames:v", "1",
+        str(out / f"{stem}-motion.png"))
+    return sorted(out.glob(f"{stem}-*.png"))
+
+
 END_CARD_SECONDS = 5
 
 
@@ -778,6 +798,9 @@ def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -
     """
     if not video_path(slug, number).exists():
         render(slug, number)
+    if not quality_passes(load_episode(slug, number).get("visual_quality"), keys=VISUAL_KEYS):
+        raise StoryForgeError(f"{slug} ep{number:02d} needs a passing visual review (visual_quality, every score "
+                              f">= {QUALITY_MIN_SCORE}) of the rendered video before upload")
     params = upload_info(slug, number)
     today = now().astimezone(BANGKOK).date()
     if (not now_ and parse_ts(params["publish_at"]).astimezone(BANGKOK).date() != today
@@ -1328,6 +1351,7 @@ def main(argv=None) -> int:
     pub.add_argument("--at", help="publish time, ISO 8601 (default: now)")
     for name, help_ in (("render", "render an episode to media/<slug>-epNN.mp4"),
                         ("stage-video", "push the rendered MP4 to the videos branch and print its public URL"),
+                        ("frames", "frame sheets of the rendered video for the visual review (media/review/)"),
                         ("upload-info", "JSON parameters for Windsor.ai's youtube upload_video action"),
                         ("upload", "render if needed, stage, upload to YouTube via Windsor.ai and mark published")):
         c = sub.add_parser(name, help=help_)
@@ -1405,6 +1429,8 @@ def main(argv=None) -> int:
             print(f"rendered {_rel(render(args.slug, args.number))}")
         elif args.cmd == "stage-video":
             print(stage_video(args.slug, args.number))
+        elif args.cmd == "frames":
+            print("\n".join(_rel(p) for p in frame_sheets(args.slug, args.number)))
         elif args.cmd == "upload-info":
             print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
         elif args.cmd == "upload":
