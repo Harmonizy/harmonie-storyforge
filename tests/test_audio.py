@@ -191,7 +191,7 @@ def test_provider_order(no_keys, monkeypatch):
     assert audio.tts_providers() == ["gemini", "azure", "cloud"]
     monkeypatch.setenv("VACHANA_ENABLED", "1")
     monkeypatch.setattr(audio, "_vachana_available", lambda: True)
-    assert audio.tts_providers() == ["gemini", "vachana", "azure", "cloud"]
+    assert audio.tts_providers() == ["gemini", "azure", "cloud", "vachana"]
 
 
 def test_falls_back_from_gemini_to_azure(no_keys, monkeypatch, tmp_path):

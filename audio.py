@@ -71,8 +71,8 @@ def _vachana_available() -> bool:
 def tts_providers() -> list[str]:
     """Configured TTS providers in fallback order.
 
-    TTS_ORDER, default Gemini, then VachanaTTS (free MIT Thai model run on the CPU, no quota),
-    then Azure and Google Cloud if their keys are set. ElevenLabs is left out by default (its free
+    TTS_ORDER, default Gemini, Azure, Google Cloud, and VachanaTTS last (free MIT Thai model, no quota, weakest voice),
+    each only if its key is set. ElevenLabs is left out by default (its free
     plan does not allow commercial use); add it to TTS_ORDER on a commercial plan.
     """
     configured = {
@@ -82,7 +82,7 @@ def tts_providers() -> list[str]:
         "azure": bool(os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION")),
         "cloud": bool(os.environ.get("GOOGLE_TTS_API_KEY")),
     }
-    order = [p.strip() for p in os.environ.get("TTS_ORDER", "gemini,vachana,azure,cloud").split(",") if p.strip()]
+    order = [p.strip() for p in os.environ.get("TTS_ORDER", "gemini,azure,cloud,vachana").split(",") if p.strip()]
     return [p for p in order if configured.get(p)]
 
 

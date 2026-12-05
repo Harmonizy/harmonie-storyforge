@@ -569,8 +569,11 @@ def prepare_audio(slug: str, number: int, manifest: dict, work: Path) -> dict:
     import audio
 
     series = load_series(slug)
-    if series.get("tts_order"):  # a series keeps one narrator: e.g. ["vachana"] or ["gemini", "vachana"]
-        os.environ["TTS_ORDER"] = ",".join(series["tts_order"])
+    if series.get("tts_order"):  # a series keeps one narrator: e.g. ["gemini"]
+        order = list(series["tts_order"])
+        if os.environ.get("TTS_LAST_RESORT") == "1" and "vachana" not in order:
+            order.append("vachana")  # owner: VachanaTTS only when nothing else can voice today's upload
+        os.environ["TTS_ORDER"] = ",".join(order)
     voice = series.get("voice") or audio.default_voice()
     planned = [s["duration_frames"] / manifest["fps"] for s in manifest["scenes"]]
     clips: list[Path | None] = [saved_voice(slug, number, i + 1, s["narration"], voice)

@@ -95,6 +95,13 @@ story studio:
   describes each character with the same wording every time, taken from `appearance`.
 - First scene hooks in under 3 seconds. End on a cliffhanger with exactly three choices A, B, C
   that lead in clearly different directions, each short enough to read in two seconds.
+- **Format (from trend data, `research/2026-12-05-format-vidiq.md`; the owner rejected slow narrated
+  stories):** ขจี tells it himself in the first person ("ผม"), no narrator. Sentence one is a strange
+  world rule ("ในเมืองนี้ ใครที่...") or a personal problem ("วันนี้ผม..."); then a clear goal, an obstacle or
+  rival, his clever or cute tries in quick beats (day 1, day 2... or try 1, try 2...), a twist, and the
+  choice as his question to the viewer ("ถ้าเป็นคุณ ผมควร..."). Every scene shows him doing or reacting,
+  with dialogue lines for others ("แม่บอกว่า ..."); no side tangents, no recap, no slow setup.
+  Scenes 3-8 seconds, 8-12 of them. The ticking-clock or reveal moment gets a camera move or `fx-shake`.
 - Original work only: no gore, sexual content, self-harm instructions, real people, or
   copyrighted characters. Never reuse the previous episode's structure or lines.
 - Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
@@ -123,8 +130,8 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
-under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER` (default Gemini, VachanaTTS,
-Azure, Google Cloud), each only if available: Gemini TTS (`GEMINI_TTS`; models in
+under the voice (`audio.py`). TTS providers are tried in `TTS_ORDER` (default Gemini, Azure,
+Google Cloud, VachanaTTS last), each only if available: Gemini TTS (`GEMINI_TTS`; models in
 `GEMINI_TTS_MODELS`, the free tier allows 10 requests a day per model), VachanaTTS (free MIT Thai
 model run on the CPU, no quota; its 63 MB voice downloads from HuggingFace on first use; voice
 `VACHANA_VOICE`, default `th_f_2`, or a series' `"vachana_voice"`: `th_f_1`, `th_f_2`, `th_m_1`,
@@ -187,8 +194,11 @@ are waiting. Each series gives about one episode every two days (24-hour vote), 
 active (`max_active_series`, 4): pause or complete the weakest by retention and subscribers first. Open a
 new series only when today's writable plus approved episodes are fewer than 2: an original premise starring
 ขจี in the `series.json` format, in a genre the channel has not run lately, guided by the research files. Give every new series
-`"tts_order": ["vachana"]` and a `vachana_voice` matching its narrator (`th_m_1`, `th_m_2`,
-`th_f_1`, `th_f_2`): Gemini TTS covers only about 2-3 episodes a day, and a series keeps one voice.
+`"tts_order": ["gemini"]`, a Gemini `"voice"` (ขจี speaks: `Puck`) and `"vachana_voice": "th_m_1"`.
+**VachanaTTS is always the last resort (owner: its voice is poor).** Gemini's free tier gives about 20
+clips a day, enough for 2 episodes of 8-12 scenes; if it runs out, the render fails and the episode waits
+for tomorrow's quota. Only when today would otherwise have no upload at all, render with
+`TTS_LAST_RESORT=1 python storyforge.py render SLUG N` (adds Vachana after the series' providers).
 
 **Transition to ขจี (owner's decision, 2026-12-04):** release the five approved non-Khajee pilots first
 (2 a day). When fewer than 2 approved episodes are waiting, open the first Khajee series, and from then on
