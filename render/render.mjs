@@ -107,6 +107,21 @@ function ff(args) {
   execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: "inherit" });
 }
 
+// <use data-char="khajee" transform="translate(540 1150) scale(1)"/> in scene art is replaced by the
+// character's group from characters/<name>.svg (origin between the feet), so scenes stay short.
+const CHAR_DIR = join(HERE, "..", "characters");
+function expandCharacters(svg) {
+  return svg.replace(/<use\s+data-char="([\w-]+)"([^>]*?)\/>/g, (_, name, attrs) => {
+    const file = join(CHAR_DIR, `${name}.svg`);
+    if (!existsSync(file)) throw new Error(`unknown character: ${name}`);
+    const src = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    const open = src.match(new RegExp(`<g id="${name}"[^>]*>`));
+    if (!open) throw new Error(`characters/${name}.svg has no <g id="${name}">`);
+    const inner = src.slice(open.index + open[0].length, src.lastIndexOf("</g>"));
+    return `<g${attrs}>${inner}</g>`;
+  });
+}
+
 async function main() {
   const [manifestPath, artDir, output] = process.argv.slice(2);
   if (!manifestPath || !artDir || !output) {
@@ -117,7 +132,7 @@ async function main() {
   const svgs = m.scenes.map((s) => {
     const p = join(artDir, `scene${s.order}.svg`);
     if (!existsSync(p)) throw new Error(`missing art: ${p}`);
-    return readFileSync(p, "utf8");
+    return expandCharacters(readFileSync(p, "utf8"));
   });
   const work = mkdtempSync(join(tmpdir(), "storyforge-render-"));
   const css = fontCss();

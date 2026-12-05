@@ -1,0 +1,43 @@
+{
+  "slug": "letters-from-tomorrow",
+  "title": "ขจีกับจดหมายจากพรุ่งนี้",
+  "genre": "FANTASY",
+  "status": "active",
+  "logline": "ทุกเช้าขจีได้จดหมายหนึ่งฉบับที่เขียนด้วยลายมือของตัวเองจากวันพรุ่งนี้ บอกเรื่องเล็ก ๆ ที่กำลังจะเกิดในเมืองดอกเดซี่ แต่ข้อความมักขาดไปครึ่งหนึ่ง ขจีกับลูกเจี๊ยบปุยฝ้ายต้องเดาว่าจดหมายหมายถึงอะไร ก่อนเรื่องจะสายเกินไป",
+  "bible": {
+    "rules": [
+      "จดหมายมาถึงทุกเช้าในกล่องไปรษณีย์สีเขียวหน้าบ้าน เขียนด้วยลายมือของขจีเอง ลงวันที่ของวันพรุ่งนี้",
+      "ข้อความในจดหมายขาดหรือเลือนไปบางส่วนเสมอ ไม่เคยบอกคำตอบตรง ๆ",
+      "สิ่งที่ขจีทำเปลี่ยนจดหมายฉบับถัดไปได้ ทุกการเลือกมีผล",
+      "ไม่มีใครเจ็บตัวจริงจัง อันตรายเป็นเรื่องเล็กแต่สำคัญกับคนในเมือง เช่น ของหาย สัตว์หลงทาง งานเทศกาลจะพัง",
+      "ปุยฝ้าย ลูกเจี๊ยบของขจี พูดไม่ได้ แต่ร้องจิ๊บและชี้ทางด้วยปีก"
+    ],
+    "tone": "อบอุ่น อยากรู้อยากเห็น ลุ้นแบบน่ารัก มีมุกเล็ก ๆ ไม่น่ากลัว เหมาะกับทุกวัย",
+    "visual_style": "Soft storybook flat illustration, warm morning and golden-hour light, a small Thai-European hill town of daisies and clover fields, rounded shapes, forest green, butter yellow and ribbon red accents, gentle textures, no text",
+    "learnings": [
+      "วินาทีแรกต้องเป็นการกระทำที่น่าสงสัยหรือคำถาม ไม่ใช่การปูเรื่อง (คลิปฮิตที่ดึงคนได้ดีทำแบบนี้)",
+      "ถามคำถามที่ผู้ชมต้องเลือกตั้งแต่ต้นเรื่อง แล้วพาไปถึงจุดเลือกให้เร็ว (project-eden ep01: ดูเฉลี่ยแค่ 24%)",
+      "ไม่มีช่วงเงียบหรือช่วงยืดเยื้อ ทุกฉากต้องเดินเรื่อง"
+    ]
+  },
+  "characters": [
+    {
+      "name": "ขจี",
+      "personality": "gentle, cheerful, curious, playful, innocent, imaginative, friendly",
+      "appearance": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)",
+      "alive": true
+    },
+    {
+      "name": "ปุยฝ้าย",
+      "personality": "ลูกเจี๊ยบตัวจิ๋ว ขี้สงสัย กล้าหาญเกินตัว ร้องจิ๊บเวลาเจออะไรแปลก",
+      "appearance": "Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret",
+      "alive": true
+    }
+  ],
+  "decisions": [],
+  "tts_order": [
+    "vachana"
+  ],
+  "vachana_voice": "th_f_2",
+  "created_by": "showrunner 2026-12-05 (first Khajee-led series; hits study 2026-12-04)"
+}

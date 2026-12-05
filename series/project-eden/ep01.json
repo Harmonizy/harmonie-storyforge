@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "เพลงกล่อมจากดาวที่ว่างเปล่า",
-  "status": "published",
+  "status": "closed",
   "continues_from": null,
   "scenes": [
     {
@@ -86,5 +86,30 @@
       "C": 1
     },
     "winner": null
+  },
+  "stats": {
+    "views": 29,
+    "minutes_watched": 2.0,
+    "average_view_percentage": 23.6,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 1,
+    "synced_at": "2026-12-05T09:58:15+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "คลิปเล่าเรื่องแบบเลือกช้อยส์จะสำเร็จได้ คนดูต้องทนดูจนจบ ดังนั้นต้องมีเสียงพากย์ กระชับเวลา และส่งเข้าจุดตัดสินใจให้เร็วที่สุด",
+    "analyzed_at": "2026-12-05T09:58:40+00:00",
+    "stats_at_analysis": {
+      "views": 29,
+      "minutes_watched": 2.0,
+      "average_view_percentage": 23.6,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 1,
+      "synced_at": "2026-12-05T09:58:15+00:00"
+    }
   }
 }

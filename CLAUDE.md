@@ -117,6 +117,9 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
 - Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
+  Place ขจี with one line, `<use data-char="khajee" transform="translate(X Y) scale(S)"/>` (feet at X,Y;
+  about 880*S tall, so keep Y - 880*S above 150 and his face above y 1150); `render` swaps in the group
+  from `characters/khajee.svg`. Build an episode's scenes with a small Python script of shared pieces.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks
