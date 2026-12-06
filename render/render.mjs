@@ -40,17 +40,17 @@ const FX_CSS = `
 .fx-flicker{animation:fxflk 2.7s steps(1) infinite}
 @keyframes fxflk{0%{opacity:1}7%{opacity:.35}9%{opacity:1}52%{opacity:.8}55%{opacity:1}80%{opacity:.5}81%{opacity:1}}
 .fx-drift{animation:fxdrift 10s ease-in-out infinite alternate}
-@keyframes fxdrift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+@keyframes fxdrift{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
 .fx-float{animation:fxfloat 5s ease-in-out infinite alternate}
-@keyframes fxfloat{from{transform:translateY(-18px)}to{transform:translateY(18px)}}
+@keyframes fxfloat{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
 .fx-sway{transform-box:fill-box;transform-origin:50% 0;animation:fxsway 4s ease-in-out infinite alternate}
-@keyframes fxsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes fxsway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .fx-blink{transform-box:fill-box;transform-origin:50% 50%;animation:fxblink 4.5s infinite}
 @keyframes fxblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 .fx-pulse{animation:fxpulse 2.4s ease-in-out infinite alternate}
 @keyframes fxpulse{from{opacity:.45}to{opacity:1}}
 .fx-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:fxbreathe 3.6s ease-in-out infinite alternate}
-@keyframes fxbreathe{from{transform:scale(1)}to{transform:scale(1.025)}}
+@keyframes fxbreathe{from{transform:scale(1)}to{transform:scale(1.04)}}
 .fx-shake{animation:fxshake .3s steps(2) infinite}
 @keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}
 .fx-talk{animation:fxtalk .36s steps(1) infinite}
@@ -86,7 +86,7 @@ function captionPage(css, m, s) {
   .top{position:absolute;top:84px;left:56px;right:56px;padding:22px 34px;border-radius:30px;background:rgba(0,0,0,.55);border:3px solid #F4CF73;text-align:center}
   .top .s{font-size:32px;font-weight:700;color:#F4CF73;letter-spacing:2px}
   .top .t{font-size:46px;font-weight:700;line-height:1.35;margin-top:4px}
-  .shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72) 38%,rgba(0,0,0,.9))}
+  .shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.5) 45%,rgba(0,0,0,.74))}
   .who{display:table;margin-bottom:14px;padding:4px 26px;line-height:1.4;border-radius:18px;background:#C74635;font-size:40px;font-weight:700}
   .cap{position:absolute;left:72px;right:72px;bottom:300px;font-size:58px;font-weight:700;line-height:1.55;text-shadow:0 3px 14px #000;line-break:strict}
   </style></head><body><div class="top"><div class="s">${esc(m.series)}${ep}</div><div class="t">${esc(m.title)}</div></div>
