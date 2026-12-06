@@ -12,7 +12,7 @@ def view(w, cx=540, cy=1000, z=1.0):
     TOPS.clear()
     return f'<g transform="translate({540-cx*z:.0f} {900-cy*z:.0f}) scale({z})">{w}</g>'
 def K(x, y, s=1.0, face="default", pose="down", chick=True):
-    TOPS.append(y - (130 if pose == "sit" else 0) - (880 if chick else 800) * s - 90)
+    TOPS.append(y - (130 if pose == "sit" else 0) - (880 if chick else 800) * s - 150)
     c = "" if chick else ' data-chick="0"'
     return f'<use data-char="khajee" data-face="{face}" data-pose="{pose}"{c} transform="translate({x} {y}) scale({s})"/>'
 def beads(cx, y, n, popping=0, s=1.0):
@@ -28,7 +28,7 @@ def beads(cx, y, n, popping=0, s=1.0):
     return f'<g class="fx-float">{out}</g>'
 def kbeads(x, y, s, n, popping=0, bs=1.0): return beads(x, int(y - 880 * s - 40), n, popping, bs)
 def gbeads(x, y, s, n, bs=0.8, popping=0):
-    TOPS.append(y - 1010 * s - 120)
+    TOPS.append(y - 1010 * s - 200)
     return beads(x, int(y - 1010 * s - 60), n, popping, bs)
 # ---- people (rounded storybook figures, feet at x,y)
 def person(x, y, s, hair, top, bottom, kind="mom", arms="down", face="smile"):
@@ -42,22 +42,34 @@ def person(x, y, s, hair, top, bottom, kind="mom", arms="down", face="smile"):
              "closed": '<path d="M-22 -780 q22 14 44 0" stroke="#9A4A3A" stroke-width="7" fill="none" stroke-linecap="round"/>',
              "open": '<path d="M-26 -786 Q0 -744 26 -786z" fill="#9A4A3A"/>'}[face]
     a = {"down": "M-118 -620 L-150 -420 M118 -620 L150 -420",
-         "serve": "M-118 -620 L-150 -420 M118 -620 L230 -600",
+         "serve": "M-118 -620 L-150 -420 M118 -620 L200 -500 L270 -580",
          "hug": "M-118 -620 L60 -560 M118 -620 L220 -540",
          "wave": "M-118 -620 L-150 -420 M118 -620 L200 -800",
-         "lap": "M-118 -620 L-40 -470 M118 -620 L40 -470", "hug2": "M-118 -620 L-150 -420 M118 -620 L330 -470"}[arms]
+         "lap": "M-118 -620 L-40 -470 M118 -620 L40 -470", "hug2": "M-118 -620 L-150 -420 M118 -620 L230 -520 L330 -560"}[arms]
     legs = "" if kind == "sit" else ""
     return (f'<g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".13"/><g class="fx-breathe">'
             f'<rect x="-70" y="-260" width="50" height="250" rx="22" fill="{skin}"/><rect x="20" y="-260" width="50" height="250" rx="22" fill="{skin}"/>'
             f'<ellipse cx="-50" cy="-8" rx="46" ry="20" fill="#5A4636"/><ellipse cx="50" cy="-8" rx="46" ry="20" fill="#5A4636"/>'
             f'<path d="M-120 -420 L-150 -200 H150 L120 -420z" fill="{bottom}"/>'
             f'<path d="M-120 -660 Q0 -700 120 -660 L130 -400 H-130z" fill="{top}"/>'
-            f'<path d="{a}" stroke="{top}" stroke-width="54" stroke-linecap="round" fill="none"/>'
-            f'<path d="{a}" stroke="{skin}" stroke-width="40" stroke-linecap="round" fill="none" stroke-dasharray="0 150 400"/>'
+            + arms_svg(a, top, skin) +
             f'</g><rect x="-34" y="-720" width="68" height="70" fill="{skin}"/>{hairs if kind != "uncle" else ""}'
             f'<circle cx="0" cy="-820" r="120" fill="{skin}"/>{hairs if kind == "uncle" else ""}'
             f'<g class="fx-blink"><circle cx="-44" cy="-830" r="16" fill="#2B2230"/><circle cx="44" cy="-830" r="16" fill="#2B2230"/></g>{glasses}'
             f'<ellipse cx="-72" cy="-790" rx="20" ry="12" fill="#F3A39A" opacity=".8"/><ellipse cx="72" cy="-790" rx="20" ry="12" fill="#F3A39A" opacity=".8"/>{mouth}</g>')
+def arms_svg(a, sleeve, skin):
+    """Each arm 'M x y L x y [L x y]': sleeve on the upper 45%, skin forearm, a hand at the end."""
+    import re
+    out = ""
+    for part in a.split("M")[1:]:
+        pts = [tuple(map(float, q.split())) for q in re.split(r"L", part.strip())]
+        (x0, y0), (x1, y1) = pts[0], pts[1]
+        mx, my = x0 + (x1 - x0) * .45, y0 + (y1 - y0) * .45
+        rest = " ".join(f"L{x:.0f} {y:.0f}" for x, y in pts[1:])
+        out += (f'<path d="M{mx:.0f} {my:.0f} {rest}" stroke="{skin}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+                f'<path d="M{x0:.0f} {y0:.0f} L{mx:.0f} {my:.0f}" stroke="{sleeve}" stroke-width="56" stroke-linecap="round"/>'
+                f'<circle cx="{pts[-1][0]:.0f}" cy="{pts[-1][1]:.0f}" r="26" fill="{skin}"/>')
+    return out
 def mom(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#4A2E22", "#7FC6E8", "#2B3A67", "mom", arms, face) + f'<path d="M{x-80*s} {y-600*s} H{x+80*s} L{x+100*s} {y-250*s} H{x-100*s}z" fill="#24305E"/>'
 def grandma(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#E9E6EF", "#C9B6E4", "#F3E6CC", "grandma", arms, face)
 def kid(x, y, s=0.8): return person(x, y, s, "#2B2230", "#FF9F68", "#3E6FA8", "kid", "down", "open")
@@ -111,7 +123,7 @@ def cart(x, y):
 def popsicle(x, y): return f'<g transform="translate({x} {y})"><rect x="-22" y="-80" width="44" height="70" rx="18" fill="#FF8FB8"/><rect x="-5" y="-12" width="10" height="34" fill="#E7C08A"/></g>'
 def beadstream(x1, y1, x2, y2):
     pts = [(x1 + (x2 - x1) * t / 9, y1 + (y2 - y1) * t / 9 - 120 * (1 - (2 * t / 9 - 1) ** 2)) for t in range(10)]
-    return '<g class="fx-float">' + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="22" fill="url(#bead)" stroke="#2F7FC0" stroke-width="3"/>' for x, y in pts) + '</g>'
+    return '<g class="fx-float">' + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="30" fill="url(#bead)" stroke="#2F7FC0" stroke-width="3"/>' for x, y in pts) + '</g>'
 def bowl(x, y): return f'<g transform="translate({x} {y})"><path d="M-60 0 Q0 70 60 0z" fill="#FFFFFF" stroke="#7FC6E8" stroke-width="6"/><path d="M-56 0 Q0 -40 56 0z" fill="#FFFDF5"/></g>'
 def sparkles(x, y): return f'<g class="fx-pulse" fill="#FFE07A">' + "".join(f'<path d="M{x+dx} {y+dy-20} l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6z"/>' for dx, dy in ((-160,-40),(150,-80),(-90,-170),(110,40),(0,-220))) + '</g>'
 def sandcake(x, y): return (f'<g stroke="#A0703A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M{x-120} {y} h240 v-70 h-240z M{x-80} {y-70} v-60 h160 v60 M{x-40} {y-130} v-40 M{x} {y-130} v-40 M{x+40} {y-130} v-40"/></g>'
@@ -122,13 +134,13 @@ S[1] = view(room() + K(560, 1430, 1.05, "surprised", "cheer") + kbeads(560, 1430
 S[2] = view(room() + K(500, 1440, 1.1, "determined", "point") + flowers(500+214*1.1, 1440-402*1.1+40, 1.2) + kbeads(500, 1440, 1.1, 10, bs=0.8), 560, 1000, 1.0)
 S[3] = view(kitchen() + mom(800, 1400, 0.95, "serve") + K(440, 1460, 1.0, "surprised", "think") + bowl(560, 1000) + kbeads(440, 1460, 1.0, 5, 5, bs=0.75), 560, 1020, 1.0)
 S[4] = view(bridge() + puifai(900, 1250, 1.5, rot=38) + K(460, 1440, 1.05, "worried", "point", chick=False) + kbeads(460, 1440, 1.05, 4, 1), 600, 1040, 1.0)
-S[5] = view(lane(1000) + sandcake(600, 1150) + kid(880, 1240, 0.75) + '<path d="M455 905 L540 1130" stroke="#8E603C" stroke-width="10" stroke-linecap="round"/>' + K(300, 1250, 0.95, "happy", "point") + kbeads(300, 1250, 0.95, 4), 560, 900, 1.0)
+S[5] = view(lane(1000) + '<g transform="translate(600 1150) scale(1.3) translate(-600 -1150)">' + sandcake(600, 1150) + "</g>" + kid(820, 1240, 0.75) + beads(820, 1240 - 1010 * 0.75 + 20, 10, 0, 0.45) + '<path d="M455 905 L540 1130" stroke="#8E603C" stroke-width="10" stroke-linecap="round"/>' + K(300, 1250, 0.95, "happy", "point") + kbeads(300, 1250, 0.95, 4), 560, 900, 1.0)
 S[6] = view(lane() + cart(860, 1240) + uncle(640, 1250, 0.9) + popsicle(850, 740) + K(300, 1440, 1.05, "happy", "wai") + kbeads(300, 1440, 1.05, 4), 540, 1020, 1.0)
 S[7] = view(porch() + grandma(300, 1300, 0.8, "lap", "closed") + gbeads(300, 1300, 0.8, 10, 0.6) + K(780, 1450, 1.0, "happy", "down") + kbeads(780, 1450, 1.0, 4), 540, 1000, 1.0)
 S[8] = view(porch() + grandma(420, 1300, 0.85, "lap", "closed") + gbeads(420, 1300, 0.85, 10, 0.75), 420, 800, 1.4)
 S[9] = view(porch() + grandma(300, 1300, 0.85, "down", "smile") + gbeads(300, 1300, 0.85, 10, 0.55) + K(720, 1460, 1.05, "happy", "point") + flowers(720+214*1.05-40, 1460-402*1.05+40, 1.1) + kbeads(720, 1460, 1.05, 1, 3), 540, 1040, 1.0)
-S[10] = view(porch() + grandma(380, 1440, 0.9, "hug2", "open") + K(660, 1460, 1.05, "happy", "down") + '<path d="M486 882 L700 1000" stroke="#C9B6E4" stroke-width="54" stroke-linecap="round"/><path d="M600 942 L700 1000" stroke="#F2C9A0" stroke-width="40" stroke-linecap="round"/>' + beadstream(380, 470, 660, 520) + sparkles(520, 420), 540, 1040, 1.0)
-S[11] = view(porch() + grandma(260, 1420, 0.85, "down", "smile") + K(640, 1450, 1.05, "happy", "wave") + kbeads(640, 1450, 1.05, 1), 600, 900, 1.35)
+S[10] = view(porch() + grandma(380, 1440, 0.9, "hug2", "open") + K(660, 1460, 1.05, "happy", "down") + '<path d="M486 882 L700 1000" stroke="#C9B6E4" stroke-width="54" stroke-linecap="round"/><path d="M600 942 L700 1000" stroke="#F2C9A0" stroke-width="40" stroke-linecap="round"/>' + beadstream(380, 600, 660, 600) + sparkles(520, 420), 540, 1040, 1.0)
+S[11] = view(porch() + grandma(330, 1420, 0.85, "down", "smile") + K(700, 1450, 1.05, "happy", "wave") + kbeads(700, 1450, 1.05, 1, bs=1.5), 540, 950, 1.15)
 for n, b in S.items():
     open(f"{OUT}/scene{n}.svg", "w").write(svg(b))
 print(len(S), "scenes")
