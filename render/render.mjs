@@ -51,6 +51,8 @@ const FX_CSS = `
 @keyframes fxpulse{from{opacity:.45}to{opacity:1}}
 .fx-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:fxbreathe 3.6s ease-in-out infinite alternate}
 @keyframes fxbreathe{from{transform:scale(1)}to{transform:scale(1.04)}}
+.fx-bob{transform-box:fill-box;transform-origin:50% 100%;animation:fxbob 1.3s ease-in-out infinite alternate}
+@keyframes fxbob{from{transform:scale(1.025,.965)}to{transform:scale(.985,1.035)}}
 .fx-shake{animation:fxshake .3s steps(2) infinite}
 @keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}
 .fx-talk{animation:fxtalk .36s steps(1) infinite}
@@ -60,12 +62,12 @@ const ANIM_FPS = 15;
 
 // Camera moves per scene (manifest "camera", else cycled), as zoompan expressions of p = 0..1.
 const MOVES = {
-  in: ["1+0.10*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
-  out: ["1.10-0.10*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
+  in: ["1+0.16*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
+  out: ["1.16-0.16*P", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
   up: ["1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-P)"],
   down: ["1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*P"],
-  left: ["1.10", "(iw-iw/zoom)*(1-P)", "ih/2-(ih/zoom/2)"],
-  right: ["1.10", "(iw-iw/zoom)*P", "ih/2-(ih/zoom/2)"],
+  left: ["1.14", "(iw-iw/zoom)*(1-P)", "ih/2-(ih/zoom/2)"],
+  right: ["1.14", "(iw-iw/zoom)*P", "ih/2-(ih/zoom/2)"],
   still: ["1.02", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"],
 };
 const CYCLE = ["in", "left", "out", "up", "right", "in", "down", "out"];
@@ -145,7 +147,7 @@ function expandCharacters(svg, talkDefault = false) {
     const rest = attrs.replace(/\s*data-(face|pose|talk|chick)="[^"]*"/g, "");
     let inner = src.slice(open.index + open[0].length, src.lastIndexOf("</g>"));
     if (get("chick", "1") === "0") inner = inner.replace(/<g id="[\w-]+-chick"[\s\S]*?<\/g>\s*<\/g>/, "");
-    return `<g${rest}>${pickVariants(inner, get("face", "default"), get("pose", "down"), talk)}</g>`;
+    return `<g${rest}><g class="fx-bob">${pickVariants(inner, get("face", "default"), get("pose", "down"), talk)}</g></g>`;
   });
 }
 
