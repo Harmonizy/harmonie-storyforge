@@ -89,7 +89,9 @@ def nest(x, y, s=1.0):
 def chirps(x, y): return f'<g class="fx-pulse" fill="#FFFFFF" stroke="#4A6A8A" stroke-width="3"><path d="M{x} {y} q14 -24 28 0 q-14 10 -28 0z"/><path d="M{x+50} {y-40} q14 -24 28 0 q-14 10 -28 0z"/></g>'
 def mango(x, y, ripe=False, falling=False):
     fl = f'<path d="M{x-14} {y-70} v-40 M{x+14} {y-60} v-36" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85"/>' if falling else ""
-    return fl + f'<ellipse cx="{x}" cy="{y}" rx="26" ry="36" fill="{"#FFC233" if ripe else "#7CC24A"}" stroke="{"#E89A1A" if ripe else "#4E9A2E"}" stroke-width="4"/>'
+    return (fl + f'<ellipse cx="{x}" cy="{y}" rx="26" ry="36" fill="{"#FFC233" if ripe else "#7CC24A"}" stroke="{"#E89A1A" if ripe else "#4E9A2E"}" stroke-width="4"/>'
+            + (f'<ellipse cx="{x+8}" cy="{y+12}" rx="12" ry="16" fill="#FF8A3D" opacity=".6"/>' if ripe else "")
+            + f'<path d="M{x} {y-36} v-12" stroke="#6B4A2A" stroke-width="5"/><path d="M{x} {y-46} q22 -16 34 4 q-20 8 -34 -4z" fill="#3E9F5A"/>')
 def ladder(): return '<g stroke="#B07A50" stroke-width="16" stroke-linecap="round"><path d="M600 1180 L660 560 M700 1180 L760 560"/>' + "".join(f'<path d="M{604+i*0.1*60:.0f} {1120-i*60} h100"/>' for i in range(10)) + '</g>'
 def cloth(): return ('<path d="M206 990 Q275 1010 344 990 V1030 Q275 1050 206 1030z" fill="#FF6F91"/><path d="M204 1030 Q275 1050 346 1030 V1070 Q275 1090 204 1070z" fill="#FFD23F"/>'
                      '<path d="M202 1070 Q275 1090 348 1070 V1110 Q275 1130 202 1110z" fill="#3FA7FF"/><circle cx="345" cy="1050" r="22" fill="#FF6F91"/>'
@@ -108,19 +110,19 @@ def world(extra="", sag=False, pole=False, cl=False, lad=False, nest_on=False):
             + (ladder() if lad else "") + ('<path d="M900 1180 L900 505" stroke="#B07A50" stroke-width="40"/><path d="M860 505 h80" stroke="#8E603C" stroke-width="24" stroke-linecap="round"/>' if pole else "") + extra)
 
 S = {}
-falling = '<g class="fx-shake">' + "".join(mango(x, y, falling=True) for x, y in ((560, 1050), (760, 1000), (640, 900))) + "</g>" + "".join(mango(x, 1180) for x in (540, 610, 800))
+falling = '<g class="fx-shake">' + "".join(f'<g transform="translate({x} {y}) scale(1.5) translate({-x} {-y})">' + mango(x, y, ripe=True, falling=True) + '</g>' for x, y in ((560, 1050), (760, 1000), (640, 900))) + "</g>" + "".join(mango(x, 1180) for x in (540, 610, 800))
 S[1] = view(world(falling + dad(860, 1260, 0.8, "shrug", "o") + KA(300, 1460, 1.0, "surprised", "down", "cheer"), lad=True), 540, 1000, 1.0)
 S[2] = view(world(nangmai(275, 860, 1.2, "pout") + K(600, 1450, 1.05, "default", "wai") + garland(600, 1450-330*1.05)), 460, 1000, 1.05)
 S[3] = view(world(nangmai(275, 880, 1.6, "pout", "wag")), 330, 1000, 1.25, fit=False)
-S[4] = view(world('<g transform="translate(760 560) scale(2.4) translate(-760 -560)">' + chirps(760, 560) + "</g>" + '<g class="fx-sway"><circle cx="700" cy="520" r="70" fill="#7FCFC4"/></g>', nest_on=True), 720, 560, 1.6, fit=False)
+S[4] = view(world('<g transform="translate(760 600) scale(2.2) translate(-760 -600)">' + chirps(760, 600) + "</g>" + KA(460, 1450, 1.05, "surprised", "think", "point")), 600, 900, 1.0)
 S[5] = view(world(dad(330, 1400, 0.75, "point", "o", saw=False) + KA(780, 1450, 1.05, "worried", "down", "think"), sag=True), 560, 1050, 1.0)
 S[6] = view(world(nangmai(250, 760, 0.9, "smile", "wave") + dad(500, 1320, 0.8, "shrug", "laugh", saw=False) + KA(900, 1440, 0.95, "surprised", "point", "down")), 560, 1000, 1.0)
-S[7] = view(world(dad(760, 1350, 0.72, "point", "o", saw=False) + K(110, 1450, 1.0, "happy", "point"), sag=True, cl=True), 230, 880, 1.4, fit=False)
+S[7] = view(world(dad(760, 1350, 0.72, "point", "o", saw=False) + K(110, 1450, 1.0, "happy", "point"), sag=True, cl=True), 420, 1000, 1.0)
 S[8] = view(world('<path d="M430 580 Q560 520 660 840" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="4 20" stroke-linecap="round" fill="none"/>' + puifai(670, 850, 1.8) + chirps(720, 760) + KA(420, 1460, 1.0, "surprised", "point", "cheer", chick=False), cl=True, lad=True), 560, 1000, 1.0)
-S[9] = view(world(dad(690, 1100, 0.68, "reach", "o", saw=False, ground=False) , cl=True, lad=True, nest_on=1.8), 760, 560, 1.45, fit=False)
-S[10] = view(world(nangmai(560, 400, 1.2, "smile", "guard", float_=False) + chirps(930, 380), cl=True, nest_on=1.8), 720, 560, 1.3, fit=False)
-S[11] = view(world(dad(600, 1320, 0.78, "point", "smile", saw=False) + nangmai(560, 380, 0.7, "wink", "wave") + K(300, 1460, 1.0, "happy", "wai") + '<g transform="translate(300 1080) scale(1.9) translate(-300 -1080)">' + mango(300, 1080, ripe=True, falling=True) + '</g>', cl=True, pole=True, nest_on=True), 540, 1000, 1.0)
-S[12] = view(world(nangmai(760, 330, 0.7, "smile", "wave") + KA(520, 1450, 1.1, "happy", "point", "wave") + '<g transform="translate(755 1008) scale(1.8) translate(-755 -1008)">' + mango(755, 1008, ripe=True) + '</g>', cl=True, pole=True, nest_on=True), 540, 1030, 1.0)
+S[9] = view(world(dad(620, 1100, 0.62, "reach", "o", saw=False, ground=False) , cl=True, lad=True, nest_on=1.9), 760, 640, 1.15, fit=False)
+S[10] = view(world('<circle cx="560" cy="440" r="260" fill="#FFE2B8" opacity=".75"/>' + nangmai(560, 400, 1.0, "smile", "guard", float_=False) + chirps(930, 380), cl=True, nest_on=1.8), 720, 560, 1.3, fit=False)
+S[11] = view(world(dad(600, 1320, 0.78, "point", "smile", saw=False) + nangmai(560, 380, 0.7, "wink", "wave") + K(300, 1460, 1.0, "happy", "wai") + '<g transform="translate(300 1080) scale(1.9) translate(-300 -1080)">' + mango(300, 1080, ripe=True, falling=True) + '</g>', cl=True, pole=True, nest_on=True), 520, 1190, 1.1, fit=False)
+S[12] = view(world(nangmai(760, 330, 0.7, "smile", "wave") + KA(520, 1450, 1.1, "happy", "point", "wave") + '<g transform="translate(755 1008) scale(1.8) translate(-755 -1008)">' + mango(755, 1008, ripe=True) + '</g>', cl=True, pole=True, nest_on=True), 560, 1190, 1.1, fit=False)
 for n, b in S.items():
     open(f"{OUT}/scene{n}.svg", "w").write(svg(b))
 print(len(S), "scenes")
