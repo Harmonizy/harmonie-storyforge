@@ -1,0 +1,41 @@
+{
+  "slug": "project-eden",
+  "title": "PROJECT EDEN",
+  "genre": "SCIFI",
+  "status": "paused",
+  "logline": "นักบินอวกาศคนสุดท้ายค้นพบดาวเคราะห์ที่มีสิ่งมีชีวิตสามารถเลียนแบบความทรงจำของมนุษย์",
+  "bible": {
+    "rules": [
+      "สิ่งมีชีวิตเลียนแบบได้เฉพาะความทรงจำที่ถูกนึกถึง"
+    ],
+    "tone": "lonely sci-fi mystery",
+    "visual_style": "flat 2D vector art, deep violet and teal palette with warm orange accents, soft gradients, drifting fog, simple faceless figures, cinematic lighting",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ดร.มายา",
+      "personality": "นักบินอวกาศ มีเหตุผล แต่คิดถึงลูกสาว",
+      "appearance": "Thai woman, 40s, short hair, worn white spacesuit with orange stripe",
+      "alive": true
+    },
+    {
+      "name": "พลอย",
+      "personality": "ลูกสาววัย 8 ขวบของมายา อยู่บนโลก ร่าเริง ชอบร้องเพลงเพี้ยนท่อนเดิม",
+      "appearance": "Thai girl, about 8, shoulder-length black hair, navy pajamas with small yellow stars",
+      "alive": true
+    }
+  ],
+  "decisions": [
+    {
+      "episode": 1,
+      "winner": null,
+      "winner_text": null,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "C": 1
+      }
+    }
+  ]
+}

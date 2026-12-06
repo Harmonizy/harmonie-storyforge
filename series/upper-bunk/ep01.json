@@ -1,0 +1,86 @@
+{
+  "number": 1,
+  "title": "คนบนเตียงชั้นบน",
+  "status": "published",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "เตียงชั้นบนดังเอี๊ยดทุกคืน ทั้งที่ห้องนี้มีฉันอยู่คนเดียว",
+      "visual_prompt": "a cramped dorm room at night, a metal bunk bed with the upper bunk creaking in cold blue moonlight",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "ฉันชื่อมิ้นท์ นักศึกษาปีหนึ่ง ย้ายมาอยู่หอเก่าข้างมหาลัย เพราะค่าห้องถูกที่สุด",
+      "visual_prompt": "Thai girl, about 18, shoulder-length black hair with a clip, oversized university t-shirt, striped pajama pants, carrying a box into an old dorm room, warm desk lamp",
+      "duration_seconds": 10.0
+    },
+    {
+      "narration": "ทุกเช้า ผ้าห่มบนเตียงชั้นบนจะถูกพับไว้ แบบเดียวกับที่ฉันพับเป๊ะ ๆ ทั้งที่ฉันไม่เคยปีนขึ้นไปเลย",
+      "visual_prompt": "close-up of a neatly folded blanket on the empty upper bunk in morning light",
+      "duration_seconds": 10.9
+    },
+    {
+      "narration": "ป้าแม่บ้านบอกว่า รุ่นพี่ที่เคยอยู่ห้องนี้ ย้ายออกกันหมดในคืนที่สิบสาม",
+      "visual_prompt": "a simple faceless old cleaning lady whispering in a dim dorm corridor",
+      "duration_seconds": 9.1
+    },
+    {
+      "narration": "คืนนี้เป็นคืนที่สิบสอง ฉันเคาะเหล็กใต้เตียงเบา ๆ แล้วถามว่า มีใครอยู่ข้างบนไหม",
+      "visual_prompt": "Thai girl, about 18, shoulder-length black hair with a clip, oversized university t-shirt, striped pajama pants, lying on the lower bunk knocking on the metal frame above her",
+      "duration_seconds": 10.0
+    },
+    {
+      "narration": "เสียงเคาะตอบกลับมาหนึ่งครั้ง หนึ่งครั้งแปลว่า ใช่",
+      "visual_prompt": "close-up of the underside of the upper bunk, a shadow pressing down on the mattress",
+      "duration_seconds": 6.9
+    },
+    {
+      "narration": "แล้วไฟในห้องก็ดับลง ฉันได้ยินเสียงฝีเท้าค่อย ๆ ก้าวลงบันไดเตียง",
+      "visual_prompt": "the dark dorm room, only moonlight on the bunk ladder, a foot shape on the top rung",
+      "duration_seconds": 8.4
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ถามว่าเป็นรุ่นพี่ไหม"
+    },
+    {
+      "label": "B",
+      "text": "เปิดไฟฉายส่องบันได"
+    },
+    {
+      "label": "C",
+      "text": "วิ่งออกจากห้อง"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 7
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; fixed with the reviewer's rewrites"
+    ]
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude",
+  "youtube_video_id": "XBnIy-7ZK4k",
+  "published_at": "2026-12-05T09:58:06+00:00",
+  "voting_closes_at": "2026-12-06T09:58:06+00:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "number": 1,
+  "title": "เพลงกล่อมจากดาวที่ว่างเปล่า",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "มีคนเรียกชื่อฉัน… บนดาวที่ไม่ควรมีสิ่งมีชีวิตใดเลย",
+      "visual_prompt": "Thai woman in her 40s, short black hair, worn white spacesuit with orange stripe, standing alone on a pale violet rocky plain under a dim twin-sun sky, turning sharply toward a voice in the low fog, wide shot",
+      "duration_seconds": 6
+    },
+    {
+      "narration": "ฉันชื่อมายา นักบินอวกาศของโครงการเอเดน ลูกเรืออีกสิบเอ็ดคนไม่รอดจากการเดินทาง ตอนนี้ฉันคือคนสุดท้ายที่เหลืออยู่",
+      "visual_prompt": "Thai woman in her 40s, short black hair, worn white spacesuit with orange stripe, walking down a dim spaceship corridor past eleven empty cryo pods with dark status lights, quiet and lonely",
+      "duration_seconds": 9
+    },
+    {
+      "narration": "ดาวดวงนี้ควรจะว่างเปล่า ไม่มีน้ำ ไม่มีพืช ไม่มีอะไรเลย นอกจากหินสีม่วงกับหมอกบาง ๆ",
+      "visual_prompt": "aerial view of an empty violet rock plain covered in thin mist, a small white landing module with orange stripe in the center, no life anywhere",
+      "duration_seconds": 9
+    },
+    {
+      "narration": "ระหว่างเก็บตัวอย่างหิน ฉันเผลอฮัมเพลงที่เคยร้องกล่อมลูกทุกคืน เพลงที่เราสองคนร้องด้วยกันก่อนนอน",
+      "visual_prompt": "close-up of gloved hands holding a faintly glowing violet stone, the helmet visor of Thai woman in her 40s, short black hair, worn white spacesuit with orange stripe reflecting her soft, sad face",
+      "duration_seconds": 10
+    },
+    {
+      "narration": "แล้วจากหลังเนินหินนั้น ก็มีเสียงเด็กผู้หญิงร้องเพลงเดียวกัน ทำนองเดียวกัน และร้องเพี้ยนตรงท่อนเดิมเป๊ะ",
+      "visual_prompt": "Thai woman in her 40s, short black hair, worn white spacesuit with orange stripe, frozen mid-step, staring at a jagged violet rock ridge where the fog shimmers unnaturally",
+      "duration_seconds": 9
+    },
+    {
+      "narration": "ลูกสาวฉันอยู่บนโลก ไกลเกินกว่าที่เสียงใดจะเดินทางมาถึง เป็นไปไม่ได้เลยที่นั่นจะเป็นเสียงของพลอย",
+      "visual_prompt": "a small holographic photo of Thai girl, about 8, shoulder-length black hair, navy pajamas with small yellow stars, smiling, projected from the wrist panel of a white spacesuit with orange stripe, gloved hand trembling",
+      "duration_seconds": 10
+    },
+    {
+      "narration": "ฉันเดินอ้อมเนินไป ตรงนั้นมีหมอกก้อนหนึ่งกำลังเปลี่ยนรูปร่าง มันค่อย ๆ กลายเป็นเด็ก ใส่ชุดนอนลายดาว ชุดเดียวกับคืนที่ฉันจากมา",
+      "visual_prompt": "translucent violet mist slowly shaping itself into Thai girl, about 8, shoulder-length black hair, navy pajamas with small yellow stars, edges still flickering like smoke, Thai woman in her 40s, short black hair, worn white spacesuit with orange stripe facing it from a few steps away, eerie calm",
+      "duration_seconds": 10
+    },
+    {
+      "narration": "มันยื่นมือมาหาฉัน แล้วพูดด้วยเสียงของลูกว่า “แม่ ร้องต่อสิ” ถ้าฉันหยุดนึกถึงพลอย มันจะหายไป… หรือมันจะไปค้นความทรงจำอื่นที่ฉันไม่อยากให้ใครเห็น",
+      "visual_prompt": "extreme close-up: the small misty hand of Thai girl, about 8, shoulder-length black hair, navy pajamas with small yellow stars reaching toward a white spacesuit glove with orange stripe, both reflected in the helmet visor",
+      "duration_seconds": 9
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ร้องเพลงต่อ"
+    },
+    {
+      "label": "B",
+      "text": "หยุดนึกถึงลูก แล้วหนีกลับยาน"
+    },
+    {
+      "label": "C",
+      "text": "ถามมันว่า “เธอเป็นใคร”"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 9,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [
+      "รอบแรกไม่ผ่าน: ฉาก 2 ขัดกับ logline ('นักบินอวกาศคนสุดท้าย') แก้แล้ว",
+      "originality ผ่านแบบเฉียด: แนวสิ่งมีชีวิตเลียนแบบความทรงจำเป็น trope ที่คุ้นเคย ตอนต่อไปควรหาจุดหักมุมของตัวเอง",
+      "ผู้เขียนและผู้ตรวจเป็น Claude ตัวเดียวกัน (ไม่ได้ใช้ subagent) ควรมีคนอ่านทวนก่อนอัปโหลด"
+    ],
+    "reviewed_at": "2026-12-01T16:32:45+00:00"
+  },
+  "youtube_video_id": "b5LDvwYFfeY",
+  "published_at": "2026-12-02T18:00:00+07:00",
+  "voting_closes_at": "2026-12-04T18:00:00+07:00",
+  "votes": {
+    "total": 1,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 1
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 37,
+    "minutes_watched": 2.0,
+    "average_view_percentage": 21.0,
+    "likes": 2,
+    "comments": 1,
+    "shares": 0,
+    "subscribers_gained": 1,
+    "synced_at": "2026-12-06T08:07:52+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "คลิปเล่าเรื่องแบบเลือกช้อยส์จะสำเร็จได้ คนดูต้องทนดูจนจบ ดังนั้นต้องมีเสียงพากย์ กระชับเวลา และส่งเข้าจุดตัดสินใจให้เร็วที่สุด",
+    "analyzed_at": "2026-12-05T09:58:40+00:00",
+    "stats_at_analysis": {
+      "views": 29,
+      "minutes_watched": 2.0,
+      "average_view_percentage": 23.6,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 1,
+      "synced_at": "2026-12-05T09:58:15+00:00"
+    }
+  },
+  "retention": {
+    "hold_3s": 1.0,
+    "hold_half": 0.083,
+    "hold_end": 0.25,
+    "relative": 0.37,
+    "biggest_drops": [
+      {
+        "second": 5.4,
+        "lost": 0.333,
+        "scene": 1
+      },
+      {
+        "second": 2.3,
+        "lost": 0.167,
+        "scene": 1
+      },
+      {
+        "second": 3.9,
+        "lost": 0.167,
+        "scene": 1
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.333
+      ],
+      [
+        0.06,
+        0.833
+      ],
+      [
+        0.11,
+        0.333
+      ],
+      [
+        0.16,
+        0.25
+      ],
+      [
+        0.21,
+        0.167
+      ],
+      [
+        0.26,
+        0.167
+      ],
+      [
+        0.31,
+        0.083
+      ],
+      [
+        0.36,
+        0.083
+      ],
+      [
+        0.41,
+        0.083
+      ],
+      [
+        0.46,
+        0.083
+      ],
+      [
+        0.51,
+        0.083
+      ],
+      [
+        0.56,
+        0.083
+      ],
+      [
+        0.61,
+        0.083
+      ],
+      [
+        0.66,
+        0.083
+      ],
+      [
+        0.71,
+        0.083
+      ],
+      [
+        0.76,
+        0.25
+      ],
+      [
+        0.81,
+        0.167
+      ],
+      [
+        0.86,
+        0.083
+      ],
+      [
+        0.91,
+        0.167
+      ],
+      [
+        0.96,
+        0.167
+      ]
+    ],
+    "fetched_at": "2026-12-06T08:07:57+00:00"
+  }
+}

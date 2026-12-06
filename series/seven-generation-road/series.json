@@ -1,0 +1,42 @@
+{
+  "slug": "seven-generation-road",
+  "title": "ถนนเจ็ดชั่วโคตร",
+  "genre": "HORROR",
+  "logline": "วิศวกรหนุ่มคุมงานถนนสายหนึ่งที่สร้างมายี่สิบปีไม่เคยเสร็จ จนเขาขุดเจอเสาไม้โบราณใต้ผิวถนน และพบว่าทุกครั้งที่ถนนใกล้เสร็จ จะมีคนงานหายไปหนึ่งคน",
+  "bible": {
+    "rules": [
+      "ถนนจะไม่มีวันเสร็จตราบที่สัญญาเก่ายังไม่ถูกปลด",
+      "คนงานที่หายไปจะทิ้งหมวกนิรภัยไว้กลางถนนเสมอ",
+      "เป็นถนนสมมติ ไม่ใช่ถนนจริงเส้นใด"
+    ],
+    "tone": "slow dread construction horror, no gore",
+    "visual_style": "flat 2D vector, night construction site, sodium orange lights against deep blue, dust haze",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ภูมิ",
+      "personality": "วิศวกรหนุ่มไฟแรง เชื่อแต่ตัวเลข ไม่เชื่อเรื่องผี",
+      "appearance": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt",
+      "alive": true
+    }
+  ],
+  "vachana_voice": "th_m_1",
+  "status": "paused",
+  "decisions": [
+    {
+      "episode": 1,
+      "winner": null,
+      "winner_text": null,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  ],
+  "tts_order": [
+    "vachana"
+  ],
+  "created_by": "showrunner 2026-12-04 (daily minimum of 5 videos; trend ideas 2026-12-03)"
+}

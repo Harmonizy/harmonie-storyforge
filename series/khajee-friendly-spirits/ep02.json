@@ -1,0 +1,118 @@
+{
+  "number": 2,
+  "title": "เจ้าที่สะอึก ไฟดับทั้งบ้าน",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "question": "คุณแก้สะอึกยังไงให้หายจริง ๆ?",
+  "scenes": [
+    {
+      "narration": "ทุกครั้งที่มีเสียง ฮึก! ไฟทั้งบ้านผมจะดับวูบ แล้วเสียงนั้นดังมาจากศาลพระภูมิ",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, every window goes dark for a blink, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) startled, looking at the spirit house",
+      "duration_seconds": 6,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ผมยืนไหว้ศาลจากตรงนี้ก่อน ส่วนปุยฝ้ายเบือนหน้าหนีกอดาวเรือง ได้กลิ่นทีไรจามลั่นทุกที",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) making a wai toward the distant spirit house, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret turning her head away from the marigold bush",
+      "duration_seconds": 7,
+      "sfx": "pop"
+    },
+    {
+      "narration": "ท่านเจ้าที่ลอยออกมาหาผมกลางสนาม ตัวกระตุกเป็นจังหวะ สะอึกไม่หยุดเลย",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house floating out to the middle of the yard, jerking with hiccups, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) watching",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "ฮึก! สะอึกมาตั้งแต่บ่ายแล้วน้า ฮึก! ช่วยหน่อยได้ไหม",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, close-up of Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house hiccuping, tiny stub arms on his round belly, glow blinking",
+      "duration_seconds": 5,
+      "speaker": "เจ้าที่"
+    },
+    {
+      "narration": "ยายบอกว่าตกใจแล้วจะหายสะอึก ผมขออนุญาตก่อน ท่านพยักหน้า ผมเลยร้อง แฮ่!",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) jumping out with arms up playfully, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house who had nodded",
+      "duration_seconds": 6,
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "แต่ท่านหันมาทำตาโตใส่ ผมตกใจเองจนล้มก้นจ้ำเบ้า แล้วท่านก็ยังสะอึกอยู่ดี",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) sitting on the grass surprised, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house with huge round eyes, still hiccuping",
+      "duration_seconds": 6,
+      "sfx": "boing"
+    },
+    {
+      "narration": "ผมเลยให้ท่านกลั้นหายใจ ท่านพองตัวกลมเหมือนลูกโป่ง ลอยไปติดต้นมะม่วง แล้วก็ ฮึก! ไฟดับวูบอีกแล้ว",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house puffed up round like a balloon, stuck in the mango tree branches, windows dark, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) looking up worried",
+      "duration_seconds": 7,
+      "sfx": "boing",
+      "camera": "up"
+    },
+    {
+      "narration": "ปุยฝ้ายมองกอดาวเรือง แล้วกระโดดลงจากหมวกผม ไปซุกจมูกในดอกไม้เองเลย",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret hopping into the marigold bush on purpose and sniffing a flower, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); four-leaf clover pin (#86A64E) (the chick is NOT on him in this shot) surprised",
+      "duration_seconds": 5,
+      "sfx": "pop",
+      "camera": "in"
+    },
+    {
+      "narration": "ฮัดชิ้ว! เสียงจามดังลั่นจนท่านเจ้าที่สะดุ้งสุดตัว ร่วงลงมาจากต้นมะม่วง",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret sneezing a big sneeze in the marigolds, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house jolting in surprise and dropping from the tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); four-leaf clover pin (#86A64E) (the chick is NOT on him in this shot) amazed",
+      "duration_seconds": 6,
+      "sfx": "sting"
+    },
+    {
+      "narration": "โอ๊ย ตกใจหมดเลย แต่หายสะอึกแล้วน้า",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house smiling with relief and glowing bright, every window light back on, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret beside him",
+      "duration_seconds": 4,
+      "speaker": "เจ้าที่",
+      "sfx": "chime"
+    },
+    {
+      "narration": "ผมดีใจจนหัวเราะลั่น แล้วก็ ฮึก! ไฟดับวูบ สะอึกติดมาจากท่านซะแล้ว",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) hiccuping with a surprised face, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house giggling, windows dark for a blink",
+      "duration_seconds": 6,
+      "sfx": "boing"
+    },
+    {
+      "narration": "แล้วคุณล่ะครับ แก้สะอึกยังไงให้หายจริง ๆ",
+      "visual_prompt": "cozy Thai wooden house front yard at dusk, orange-pink sky fading to lavender, warm window light, small spirit house on its post in the background with marigold garlands, a marigold bush by the path, mango tree, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) looking at the viewer, Chao Thi, a tiny friendly house spirit the size of a cat, translucent pale-mint glowing round ghost body (#CFF3E0) with two tiny stub arms, small golden Thai crown (#F4CF73), round black dot eyes and rosy cheeks, floats beside the spirit house and Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret beside him",
+      "duration_seconds": 4
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 9,
+      "thai_quality": 8
+    },
+    "issues": [
+      "minor fixes applied: scene 2 trimmed, scene 11 links the hiccup to the spirit"
+    ],
+    "reviewed_at": "2026-12-05T19:40:00+07:00"
+  },
+  "drafted_by": "claude (free-AI draft discarded: socks on the shrine break the Thai custom rule)",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "scenes 7 and 11 could start lit and cut to dark on the hiccup",
+      "scene 6 fall still reads a little tall",
+      "scene 9 sneeze lines could point from the chick to the spirit"
+    ],
+    "reviewed_at": "2026-12-05T21:10:00+07:00",
+    "rounds": 5
+  },
+  "youtube_video_id": "YdmnywFcLOU",
+  "published_at": "2026-12-05T17:12:25+00:00"
+}

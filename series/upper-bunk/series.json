@@ -1,0 +1,31 @@
+{
+  "slug": "upper-bunk",
+  "title": "เตียงชั้นบน",
+  "genre": "HORROR",
+  "logline": "นักศึกษาปีหนึ่งย้ายเข้าหอพักเก่า ทุกคืนเธอได้ยินเสียงพลิกตัวจากเตียงชั้นบน ทั้งที่ห้องนี้มีเธออยู่คนเดียว และทุกเช้าผ้าห่มบนเตียงชั้นบนจะถูกพับไว้อย่างเรียบร้อย",
+  "bible": {
+    "rules": [
+      "สิ่งที่อยู่ชั้นบนตอบได้แค่การเคาะ หนึ่งครั้งคือใช่ สองครั้งคือไม่",
+      "มันขึ้นลงบันไดเตียงได้เฉพาะตอนไฟดับ",
+      "รุ่นพี่ที่เคยอยู่ห้องนี้ทุกคนย้ายออกในคืนที่สิบสาม"
+    ],
+    "tone": "quiet dormitory horror, slow tension, no gore",
+    "visual_style": "flat 2D vector, cramped dorm room, cold blue moonlight and warm desk lamp, long shadows",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "มิ้นท์",
+      "personality": "นักศึกษาปีหนึ่งจากต่างจังหวัด ขี้อาย ช่างสังเกต กล้าหาญกว่าที่ตัวเองคิด",
+      "appearance": "Thai girl, about 18, shoulder-length black hair with a clip, oversized university t-shirt, striped pajama pants",
+      "alive": true
+    }
+  ],
+  "vachana_voice": "th_f_1",
+  "status": "active",
+  "decisions": [],
+  "tts_order": [
+    "vachana"
+  ],
+  "created_by": "showrunner 2026-12-04 (daily minimum of 5 videos; trend ideas 2026-12-03)"
+}
