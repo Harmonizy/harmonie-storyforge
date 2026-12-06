@@ -116,8 +116,8 @@ S[5] = view(world(dad(330, 1400, 0.75, "down", "smile") + KA(780, 1450, 1.05, "w
 S[6] = view(world(nangmai(275, 900, 0.8, "smile", "wave") + dad(560, 1320, 0.8, "shrug", "laugh", saw=False) + KA(860, 1440, 0.95, "surprised", "point", "down")), 560, 1000, 1.0)
 S[7] = view(world(dad(860, 1350, 0.78, "point", "o", saw=False) + K(110, 1450, 1.0, "happy", "point"), sag=True, cl=True), 440, 1020, 1.0)
 S[8] = view(world('<path d="M430 580 Q560 520 660 840" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="4 20" stroke-linecap="round" fill="none"/>' + puifai(670, 850, 2.0) + chirps(720, 760) + K(420, 1460, 1.0, "surprised", "point", chick=False), cl=True, lad=True), 560, 1000, 1.0)
-S[9] = view(world(dad(690, 1100, 0.68, "reach", "o", saw=False, ground=False) + puifai(640, 860, 1.1), cl=True, lad=True, nest_on=1.6), 740, 760, 1.1, fit=False)
-S[10] = view(world(nangmai(600, 370, 0.9, "smile", "guard", float_=False) + chirps(900, 360), cl=True, nest_on=1.5), 700, 700, 1.25, fit=False)
+S[9] = view(world(dad(690, 1100, 0.68, "reach", "o", saw=False, ground=False) + puifai(630, 790, 1.2), cl=True, lad=True, nest_on=1.6), 740, 760, 1.1, fit=False)
+S[10] = view(world(nangmai(600, 370, 0.9, "smile", "guard", float_=False) + chirps(900, 360), cl=True, nest_on=1.5), 700, 600, 1.25, fit=False)
 S[11] = view(world(dad(600, 1320, 0.78, "point", "smile", saw=False) + nangmai(560, 380, 0.7, "wink", "wave") + K(300, 1460, 1.0, "happy", "wai") + '<g transform="translate(300 1080) scale(1.9) translate(-300 -1080)">' + mango(300, 1080, ripe=True, falling=True) + '</g>', cl=True, pole=True, nest_on=True), 540, 1000, 1.0)
 S[12] = view(world(nangmai(760, 330, 0.7, "smile", "wave") + KA(520, 1450, 1.1, "happy", "point", "wave") + '<g transform="translate(755 1008) scale(1.8) translate(-755 -1008)">' + mango(755, 1008, ripe=True) + '</g>', cl=True, pole=True, nest_on=True), 540, 1030, 1.0)
 for n, b in S.items():
