@@ -1,7 +1,7 @@
 {
   "number": 3,
   "title": "นางไม้หวงกิ่งมะม่วง",
-  "status": "draft",
+  "status": "approved",
   "continues_from": null,
   "standalone": true,
   "question": "ตั้งชื่อลูกนกสามตัวว่าอะไรดี?",
@@ -32,7 +32,7 @@
       "camera": "up"
     },
     {
-      "narration": "พ่อบอกว่า ถ้าผมหาเหตุผลดี ๆ ได้ พ่อจะไม่ตัด",
+      "narration": "พ่อบอกว่ากิ่งนี้ทับหลังคา แต่ถ้าผมหาเหตุผลดี ๆ ได้ พ่อจะไม่ตัด",
       "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile kneeling to Khajee's height, smiling, saw resting on his shoulder",
       "duration_seconds": 4
     },
@@ -80,6 +80,18 @@
     }
   ],
   "character_deaths": [],
-  "quality": null,
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 9,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [
+      "minor: roof reason added to scene 5; show Puifai back on the beret in scene 11 art"
+    ],
+    "reviewed_at": "2026-12-06T16:20:00+07:00"
+  },
   "drafted_by": "claude"
 }
