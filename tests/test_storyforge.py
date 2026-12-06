@@ -20,6 +20,11 @@ def data(tmp_path, monkeypatch):
     target = tmp_path / "series"
     shutil.copytree(REPO_SERIES, target, ignore=shutil.ignore_patterns("ep[0-9]*.json", "art", "voice"))
     monkeypatch.setattr(sf, "SERIES_DIR", target)
+    # the tests use the-13th-door as their sample series, whatever its real status is today
+    f = target / "the-13th-door" / "series.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d["status"] = "active"
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     return target
 
 

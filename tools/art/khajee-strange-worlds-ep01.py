@@ -1,0 +1,126 @@
+"""khajee-strange-worlds ep01: bright daytime storybook; word beads float above the speakers."""
+import sys, os
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+DEFS = '''<defs><linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC6F2"/><stop offset="1" stop-color="#CDEBFA"/></linearGradient>
+<radialGradient id="bead"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#9EDBFF"/><stop offset="1" stop-color="#4FA8E8"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#FFF4C2" stop-opacity=".9"/><stop offset="1" stop-color="#FFF4C2" stop-opacity="0"/></radialGradient></defs>'''
+def svg(*p): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">{DEFS}{"".join(p)}</svg>'
+TOPS = []
+def view(w, cx=540, cy=1000, z=1.0):
+    for t in TOPS:  # shift the view down so every head (and its beads) clears the banner (screen y 300)
+        cy = min(cy, t + 600 / z)
+    TOPS.clear()
+    return f'<g transform="translate({540-cx*z:.0f} {900-cy*z:.0f}) scale({z})">{w}</g>'
+def K(x, y, s=1.0, face="default", pose="down", chick=True):
+    TOPS.append(y - (130 if pose == "sit" else 0) - (880 if chick else 800) * s - 90)
+    c = "" if chick else ' data-chick="0"'
+    return f'<use data-char="khajee" data-face="{face}" data-pose="{pose}"{c} transform="translate({x} {y}) scale({s})"/>'
+def beads(cx, y, n, popping=0, s=1.0):
+    out = ""
+    total = n + popping
+    for i in range(total):
+        x = cx + (i - (total - 1) / 2) * 66 * s
+        if i < n:
+            out += f'<circle cx="{x:.0f}" cy="{y}" r="{28*s:.0f}" fill="url(#bead)" stroke="#2F7FC0" stroke-width="3"/>'
+        else:  # a bead bursting
+            out += (f'<g class="fx-pulse"><circle cx="{x:.0f}" cy="{y}" r="{28*s:.0f}" fill="none" stroke="#9EDBFF" stroke-width="4" stroke-dasharray="6 8"/>'
+                    f'<path d="M{x-30:.0f} {y-30} l12 12 M{x+30:.0f} {y-30} l-12 12 M{x:.0f} {y-40} v14" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></g>')
+    return f'<g class="fx-float">{out}</g>'
+def kbeads(x, y, s, n, popping=0): return beads(x, int(y - 880 * s - 40), n, popping)
+# ---- people (rounded storybook figures, feet at x,y)
+def person(x, y, s, hair, top, bottom, kind="mom", arms="down", face="smile"):
+    skin = "#F2C9A0"
+    hairs = {"mom": f'<circle cx="0" cy="-860" r="128" fill="{hair}"/><circle cx="0" cy="-1000" r="52" fill="{hair}"/>',
+             "grandma": f'<path d="M-140 -860 Q-150 -1010 0 -1010 Q150 -1010 140 -860 L120 -800 L-120 -800z" fill="{hair}"/>',
+             "kid": f'<path d="M-120 -830 Q-125 -965 0 -965 Q125 -965 120 -830 Q60 -880 0 -870 Q-60 -880 -120 -830z" fill="{hair}"/>',
+             "uncle": f'<path d="M-125 -880 Q0 -1000 125 -880 L130 -860 H-130z" fill="#FFFFFF"/><rect x="0" y="-890" width="140" height="22" rx="10" fill="#FFFFFF"/>'}[kind]
+    glasses = '<g fill="none" stroke="#6B5A7A" stroke-width="6"><circle cx="-44" cy="-830" r="28"/><circle cx="44" cy="-830" r="28"/><path d="M-16 -832 h32"/></g>' if kind == "grandma" else ""
+    mouth = {"smile": '<path d="M-24 -778 q24 22 48 0" stroke="#9A4A3A" stroke-width="7" fill="none" stroke-linecap="round"/>',
+             "closed": '<path d="M-20 -776 h40" stroke="#9A4A3A" stroke-width="7" stroke-linecap="round"/>',
+             "open": '<path d="M-26 -786 Q0 -744 26 -786z" fill="#9A4A3A"/>'}[face]
+    a = {"down": "M-118 -620 L-150 -420 M118 -620 L150 -420",
+         "serve": "M-118 -620 L-150 -420 M118 -620 L230 -600",
+         "hug": "M-118 -620 L60 -560 M118 -620 L220 -540",
+         "wave": "M-118 -620 L-150 -420 M118 -620 L200 -800",
+         "lap": "M-118 -620 L-40 -470 M118 -620 L40 -470"}[arms]
+    legs = "" if kind == "sit" else ""
+    return (f'<g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".13"/><g class="fx-breathe">'
+            f'<rect x="-70" y="-260" width="50" height="250" rx="22" fill="{skin}"/><rect x="20" y="-260" width="50" height="250" rx="22" fill="{skin}"/>'
+            f'<ellipse cx="-50" cy="-8" rx="46" ry="20" fill="#5A4636"/><ellipse cx="50" cy="-8" rx="46" ry="20" fill="#5A4636"/>'
+            f'<path d="M-120 -420 L-150 -200 H150 L120 -420z" fill="{bottom}"/>'
+            f'<path d="M-120 -660 Q0 -700 120 -660 L130 -400 H-130z" fill="{top}"/>'
+            f'<path d="{a}" stroke="{top}" stroke-width="54" stroke-linecap="round" fill="none"/>'
+            f'<path d="{a}" stroke="{skin}" stroke-width="40" stroke-linecap="round" fill="none" stroke-dasharray="0 150 400"/>'
+            f'</g><rect x="-34" y="-720" width="68" height="70" fill="{skin}"/>{hairs if kind != "uncle" else ""}'
+            f'<circle cx="0" cy="-820" r="120" fill="{skin}"/>{hairs if kind == "uncle" else ""}'
+            f'<g class="fx-blink"><circle cx="-44" cy="-830" r="12" fill="#2B2230"/><circle cx="44" cy="-830" r="12" fill="#2B2230"/></g>{glasses}'
+            f'<ellipse cx="-72" cy="-790" rx="20" ry="12" fill="#F3A39A" opacity=".8"/><ellipse cx="72" cy="-790" rx="20" ry="12" fill="#F3A39A" opacity=".8"/>{mouth}</g>')
+def mom(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#4A2E22", "#7FC6E8", "#2B3A67", "mom", arms, face)
+def grandma(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#E9E6EF", "#C9B6E4", "#F3E6CC", "grandma", arms, face)
+def kid(x, y, s=0.8): return person(x, y, s, "#2B2230", "#FF9F68", "#3E6FA8", "kid", "down", "open")
+def uncle(x, y, s=1.0): return person(x, y, s, "#2B2230", "#3FA7A0", "#5A6B8C", "uncle", "serve", "smile")
+def puifai(x, y, s=1.0, rot=0):
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="34" rx="40" ry="8" fill="#000" opacity=".15"/><g class="fx-shake">'
+            '<ellipse cx="0" cy="0" rx="38" ry="32" fill="#F9D978"/><circle cx="10" cy="-26" r="24" fill="#F9D978"/><circle cx="18" cy="-30" r="5" fill="#3A2A1A"/>'
+            '<path d="M30 -24 l16 5 l-16 6z" fill="#E9A14B"/><path d="M-20 -4 q-14 4 -8 16 q10 -2 14 -12z" fill="#EFC75E"/><path d="M-8 30 v10 M8 30 v10" stroke="#E9A14B" stroke-width="5"/></g></g>')
+def flowers(x, y, s=1.0):
+    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M0 0 L-20 -90 M0 0 L0 -100 M0 0 L22 -88" stroke="#3E8F6E" stroke-width="7"/>'
+            '<g fill="#FF8FB8"><circle cx="-22" cy="-100" r="22"/><circle cx="0" cy="-114" r="24"/><circle cx="24" cy="-98" r="22"/></g>'
+            '<g fill="#FFE07A"><circle cx="-22" cy="-100" r="8"/><circle cx="0" cy="-114" r="9"/><circle cx="24" cy="-98" r="8"/></g>'
+            '<path d="M-24 -10 L0 20 L24 -10z" fill="#FFFFFF"/></g>')
+# ---- sets (horizon y 1180)
+def room():
+    return ('<rect x="-900" y="-400" width="2900" height="1600" fill="#C8B8EE"/>'
+            '<rect x="620" y="420" width="320" height="380" rx="16" fill="url(#day)" stroke="#FFFFFF" stroke-width="18"/><path d="M780 420 V800 M620 610 H940" stroke="#FFFFFF" stroke-width="12"/>'
+            '<g class="fx-drift" fill="#FFFFFF" opacity=".9"><ellipse cx="720" cy="520" rx="60" ry="18"/></g>'
+            '<path d="M-900 1180 H2000 V2600 H-900z" fill="#D9A06E"/>' + "".join(f'<path d="M{-400+i*160} 2600 L{200+i*60} 1180" stroke="#C08A5C" stroke-width="5"/>' for i in range(12))
+            + '<rect x="40" y="980" width="440" height="200" rx="30" fill="#FFFFFF"/><rect x="40" y="1040" width="440" height="140" rx="20" fill="#FF8C7A"/><rect x="40" y="900" width="60" height="280" rx="16" fill="#B07A50"/>')
+def kitchen():
+    return ('<rect x="-900" y="-400" width="2900" height="1600" fill="#FFD3B5"/>'
+            + "".join(f'<rect x="{-900+i*90}" y="900" width="86" height="86" fill="#FFFFFF" opacity=".55"/>' for i in range(32))
+            + '<rect x="600" y="420" width="380" height="260" rx="14" fill="#7FD1C8"/><path d="M-900 1180 H2000 V2600 H-900z" fill="#9E7BB5"/>'
+            '<rect x="300" y="1000" width="480" height="40" rx="12" fill="#B07A50"/><rect x="330" y="1040" width="30" height="140" fill="#8E603C"/><rect x="720" y="1040" width="30" height="140" fill="#8E603C"/>'
+            '<g><path d="M380 1000 Q420 940 460 1000z" fill="#FFFFFF"/><path d="M600 1000 Q640 940 680 1000z" fill="#FFFFFF"/></g>')
+def lane(h=1180):
+    return (f'<rect x="-900" y="-400" width="2900" height="{h+400}" fill="url(#day)"/><g class="fx-drift" fill="#FFFFFF"><ellipse cx="240" cy="420" rx="120" ry="32"/><ellipse cx="840" cy="360" rx="90" ry="26"/></g>'
+            f'<g><path d="M-60 {h-420} L120 {h-560} L300 {h-420}z" fill="#E86A5A"/><rect x="-40" y="{h-420}" width="320" height="420" fill="#F6C28B"/><rect x="40" y="{h-330}" width="90" height="100" fill="#7CC6F2" stroke="#FFFFFF" stroke-width="10"/></g>'
+            f'<g><path d="M780 {h-460} L960 {h-600} L1140 {h-460}z" fill="#5A7FC8"/><rect x="800" y="{h-460}" width="320" height="460" fill="#F7E3B5"/></g>'
+            f'<g fill="#3FA7A0"><circle cx="560" cy="{h-80}" r="90"/><circle cx="660" cy="{h-60}" r="70"/></g>'
+            f'<path d="M-900 {h} H2000 V2600 H-900z" fill="#F0D19A"/>')
+def bridge():
+    return ('<rect x="-900" y="-400" width="2900" height="1600" fill="url(#day)"/><g class="fx-drift" fill="#FFFFFF"><ellipse cx="300" cy="400" rx="130" ry="34"/></g>'
+            '<g fill="#3FA7A0"><circle cx="80" cy="980" r="140"/><circle cx="1000" cy="960" r="150"/></g>'
+            '<path d="M-900 1060 H2000 V2600 H-900z" fill="#4FA8E8"/><g class="fx-drift" stroke="#CDEBFA" stroke-width="8" stroke-linecap="round"><path d="M100 1500 h120 M600 1600 h160 M300 1750 h120"/></g>'
+            '<path d="M-100 1180 H1180 V1260 H-100z" fill="#B07A50"/>' + "".join(f'<rect x="{-60+i*130}" y="1040" width="22" height="150" fill="#8E603C"/>' for i in range(10))
+            + '<rect x="-100" y="1030" width="1300" height="22" rx="8" fill="#8E603C"/>')
+def porch():
+    return ('<rect x="-900" y="-400" width="2900" height="1600" fill="url(#day)"/>'
+            '<path d="M-200 520 L540 260 L1280 520z" fill="#C0503F"/><rect x="-100" y="520" width="1280" height="660" fill="#E7B98A"/>'
+            + "".join(f'<rect x="-100" y="{540+i*60}" width="1280" height="4" fill="#CF9E70"/>' for i in range(11))
+            + '<rect x="680" y="640" width="200" height="220" rx="10" fill="#7CC6F2" stroke="#FFFFFF" stroke-width="12"/>'
+            '<g class="fx-sway"><path d="M200 520 v80" stroke="#7A5A3A" stroke-width="4"/><circle cx="200" cy="630" r="30" fill="#FFD27A"/></g>'
+            '<path d="M-900 1180 H2000 V2600 H-900z" fill="#B88A62"/><rect x="60" y="1040" width="420" height="40" rx="10" fill="#8E603C"/><rect x="80" y="1080" width="24" height="100" fill="#6E4A2C"/><rect x="436" y="1080" width="24" height="100" fill="#6E4A2C"/>')
+def cart(x, y):
+    return (f'<g transform="translate({x} {y})"><rect x="-150" y="-300" width="300" height="220" rx="20" fill="#7FD1C8"/><rect x="-150" y="-250" width="300" height="40" fill="#FFFFFF"/>'
+            '<circle cx="-90" cy="-60" r="50" fill="#5A4636"/><circle cx="90" cy="-60" r="50" fill="#5A4636"/><path d="M0 -300 V-560" stroke="#8E603C" stroke-width="12"/>'
+            '<g class="fx-sway"><path d="M-220 -540 Q0 -680 220 -540z" fill="#FF8C7A"/></g>'
+            '<g transform="translate(-60 -330)"><path d="M-16 0 L0 50 L16 0z" fill="#E7B04B"/><circle cx="0" cy="-10" r="22" fill="#FF8FB8"/></g></g>')
+def popsicle(x, y): return f'<g transform="translate({x} {y})"><rect x="-22" y="-80" width="44" height="70" rx="18" fill="#FF8FB8"/><rect x="-5" y="-12" width="10" height="34" fill="#E7C08A"/></g>'
+def sparkles(x, y): return f'<g class="fx-pulse" fill="#FFE07A">' + "".join(f'<path d="M{x+dx} {y+dy-20} l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6z"/>' for dx, dy in ((-160,-40),(150,-80),(-90,-170),(110,40),(0,-220))) + '</g>'
+def sandcake(x, y): return f'<g stroke="#A0703A" stroke-width="7" fill="none" stroke-linecap="round"><path d="M{x-90} {y} h180 v-60 h-180z M{x-60} {y-60} v-40 h120 v40 M{x} {y-100} v-30"/></g>'
+
+S = {}
+S[1] = view(room() + K(560, 1430, 1.05, "surprised", "cheer") + kbeads(560, 1430, 1.05, 10), 540, 990, 1.0)
+S[2] = view(room() + K(500, 1440, 1.1, "determined", "point") + flowers(500+214*1.1, 1440-402*1.1+40, 1.2) + kbeads(500, 1440, 1.1, 10), 560, 1000, 1.05)
+S[3] = view(kitchen() + mom(820, 1400, 0.95, "serve") + K(330, 1460, 1.0, "surprised", "think") + kbeads(330, 1460, 1.0, 5, 5), 560, 1020, 1.0)
+S[4] = view(bridge() + puifai(860, 1170, 1.4, rot=-25) + K(430, 1440, 1.05, "surprised", "point", chick=False) + kbeads(430, 1440, 1.05, 4, 1), 560, 1020, 1.0)
+S[5] = view(lane(1000) + sandcake(560, 1120) + kid(860, 1240, 0.75) + '<path d="M450 905 L520 1110" stroke="#8E603C" stroke-width="10" stroke-linecap="round"/>' + K(300, 1250, 0.95, "happy", "point") + kbeads(300, 1250, 0.95, 4), 560, 900, 1.0)
+S[6] = view(lane() + cart(820, 1240) + uncle(640, 1250, 0.9) + popsicle(820, 760) + K(300, 1440, 1.05, "happy", "wai") + kbeads(300, 1440, 1.05, 4), 540, 1020, 1.0)
+S[7] = view(porch() + grandma(270, 1180, 0.85, "lap", "closed") + beads(270, 290, 10, 0, 0.8) + K(760, 1450, 1.0, "happy", "down") + kbeads(760, 1450, 1.0, 4), 540, 960, 1.0)
+S[8] = view(porch() + grandma(400, 1180, 0.85, "lap", "closed") + beads(400, 290, 10, 0, 0.8), 400, 760, 1.5)
+S[9] = view(porch() + grandma(300, 1300, 0.85, "down", "smile") + K(720, 1460, 1.05, "happy", "point") + flowers(720+214*1.05-40, 1460-402*1.05+40, 1.1) + kbeads(720, 1460, 1.05, 1, 3), 540, 1040, 1.05)
+S[10] = view(porch() + K(640, 1460, 1.05, "happy", "down") + grandma(420, 1440, 0.9, "hug", "open") + sparkles(420, 440), 540, 1040, 1.0)
+S[11] = view(porch() + grandma(300, 1420, 0.85, "down", "smile") + K(700, 1450, 1.05, "happy", "wave") + kbeads(700, 1450, 1.05, 1), 540, 1030, 1.0)
+for n, b in S.items():
+    open(f"{OUT}/scene{n}.svg", "w").write(svg(b))
+print(len(S), "scenes")

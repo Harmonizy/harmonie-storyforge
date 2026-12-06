@@ -103,7 +103,7 @@ story studio:
   suspense series, folklore comedy and relatable numbers win, plain facts flop.
 - **Who speaks:** a scene that is another character's line gets `"speaker": "แม่"` (name box on the caption,
   that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
-  it out when ขจี speaks (his mouth moves). At most two different voices per episode. A scene may add one
+  it out when ขจี speaks (his mouth moves; `"talk": false` keeps it still when the line is only his thoughts). At most two different voices per episode. A scene may add one
   `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
 - **Format (from trend data, `research/2026-12-05-format-vidiq.md`; the owner rejected slow narrated
   stories):** ขจี tells it himself in the first person ("ผม"), no narrator. Sentence one is a strange

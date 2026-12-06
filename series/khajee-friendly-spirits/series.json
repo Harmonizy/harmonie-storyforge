@@ -52,11 +52,24 @@
       "personality": "แม่ของขจี ร่าเริง ขี้เล่น",
       "appearance": "Mom, a cheerful young Thai woman with a dark brown bun, a sky-blue blouse (#7FC6E8) and a navy apron, kind round face",
       "alive": true
+    },
+    {
+      "name": "นางไม้",
+      "personality": "นางไม้ประจำต้นมะม่วงหน้าบ้าน ขี้หวง ปากแข็งแต่ใจดี รักสัตว์ตัวเล็ก",
+      "appearance": "Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree",
+      "alive": true
+    },
+    {
+      "name": "พ่อ",
+      "personality": "พ่อของขจี ใจดี ขี้ห่วงบ้าน",
+      "appearance": "Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile",
+      "alive": true
     }
   ],
   "voice": "Puck",
   "voices": {
-    "เจ้าที่": "Charon"
+    "เจ้าที่": "Charon",
+    "นางไม้": "Leda"
   },
   "tts_order": [
     "gemini"

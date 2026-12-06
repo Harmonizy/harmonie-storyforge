@@ -488,7 +488,7 @@ def build_manifest(slug: str, number: int) -> dict:
     for i, sc in enumerate(ep["scenes"], 1):
         frames = round(sc["duration_seconds"] * FPS)
         scenes.append({"order": i, "narration": sc["narration"], "visual_prompt": sc["visual_prompt"],
-                       "start_frame": start, "duration_frames": frames, "talk": not sc.get("speaker"),
+                       "start_frame": start, "duration_frames": frames, "talk": sc.get("talk", not sc.get("speaker")),
                        **{k: sc[k] for k in ("camera", "speaker", "sfx") if sc.get(k)}})
         start += frames
     return {

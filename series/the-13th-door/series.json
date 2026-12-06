@@ -2,7 +2,7 @@
   "slug": "the-13th-door",
   "title": "THE 13TH DOOR",
   "genre": "HORROR",
-  "status": "active",
+  "status": "paused",
   "logline": "คุณตื่นขึ้นมาในอพาร์ตเมนต์ที่มีประตูเพิ่มขึ้นหนึ่งบานทุกเที่ยงคืน คืนนี้ประตูบานที่ 13 มีเสียงของคุณดังออกมา",
   "bible": {
     "rules": [
@@ -22,6 +22,17 @@
       "alive": true
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "episode": 1,
+      "winner": null,
+      "winner_text": null,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  ],
   "voice": "Charon"
 }

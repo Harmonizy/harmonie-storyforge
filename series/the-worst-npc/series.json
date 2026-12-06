@@ -2,7 +2,7 @@
   "slug": "the-worst-npc",
   "title": "THE WORST NPC",
   "genre": "COMEDY",
-  "status": "active",
+  "status": "paused",
   "logline": "ก็อบลินเจ้าของร้านขายยาค้นพบว่าตัวเองเป็น NPC ในเกม และพยายามโกงระบบเพื่อรวย",
   "bible": {
     "rules": [
@@ -20,6 +20,17 @@
       "alive": true
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "episode": 1,
+      "winner": null,
+      "winner_text": null,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  ],
   "voice": "Puck"
 }
