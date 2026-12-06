@@ -4,7 +4,7 @@ OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 DEFS = '''<defs><linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC6F2"/><stop offset="1" stop-color="#CDEBFA"/></linearGradient>
 <radialGradient id="bead"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#9EDBFF"/><stop offset="1" stop-color="#4FA8E8"/></radialGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#FFF4C2" stop-opacity=".9"/><stop offset="1" stop-color="#FFF4C2" stop-opacity="0"/></radialGradient></defs>'''
-def svg(*p): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">{DEFS}{"".join(p)}</svg>'
+def svg(*p): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">{DEFS}{STYLE}{"".join(p)}</svg>'
 TOPS = []
 FEET = []
 def view(w, cx=540, cy=1000, z=1.0, fit=True):
@@ -17,6 +17,10 @@ def view(w, cx=540, cy=1000, z=1.0, fit=True):
         for t in TOPS: cy = min(cy, t + 600 / z)
     TOPS.clear(); FEET.clear()
     return f'<g transform="translate({540-cx*z:.0f} {900-cy*z:.0f}) scale({z})">{w}</g>'
+STYLE = '<style>.alta{animation:altk 1.4s steps(1) infinite}.altb{animation:altk 1.4s steps(1) infinite;animation-delay:-.7s}@keyframes altk{0%{opacity:1}50%{opacity:0}}</style>'
+def KA(x, y, s, face, pa, pb, chick=True):
+    """Khajee gesturing: two poses swapped every 0.7 s."""
+    return f'<g class="alta">{K(x, y, s, face, pa, chick)}</g><g class="altb">{K(x, y, s, face, pb, chick)}</g>'
 def K(x, y, s=1.0, face="default", pose="down", chick=True):
     TOPS.append(y - (130 if pose == "sit" else 0) - (880 if chick else 800) * s - 120); FEET.append(y + 20)
     c = "" if chick else ' data-chick="0"'
@@ -111,12 +115,12 @@ def lane(h=1180):
 def bridge():
     return ('<rect x="-900" y="-400" width="2900" height="1600" fill="url(#day)"/><g class="fx-drift" fill="#FFFFFF"><ellipse cx="300" cy="400" rx="130" ry="34"/></g>'
             '<g fill="#3FA7A0"><circle cx="80" cy="980" r="140"/><circle cx="1000" cy="960" r="150"/></g>'
-            '<path d="M-900 1060 H2000 V2600 H-900z" fill="#4FA8E8"/><g class="fx-drift" stroke="#CDEBFA" stroke-width="8" stroke-linecap="round"><path d="M100 1500 h120 M600 1600 h160 M300 1750 h120"/></g>'
+            '<path d="M-900 1060 H2000 V2600 H-900z" fill="#6BBEF0"/><g class="fx-drift" stroke="#CDEBFA" stroke-width="8" stroke-linecap="round"><path d="M100 1500 h120 M600 1600 h160 M300 1750 h120"/></g>'
             '<path d="M-100 1180 H1180 V1260 H-100z" fill="#B07A50"/>' + "".join(f'<rect x="{-60+i*130}" y="1040" width="22" height="150" fill="#8E603C"/>' for i in range(10))
             + '<rect x="-100" y="1030" width="1300" height="22" rx="8" fill="#8E603C"/>')
 def porch():
     return ('<rect x="-900" y="-400" width="2900" height="1600" fill="url(#day)"/>'
-            '<path d="M-700 520 L540 200 L1780 520z" fill="#5C86D6"/><rect x="-600" y="520" width="2280" height="660" fill="#F7CAD3"/>'
+            '<path d="M-700 520 L540 200 L1780 520z" fill="#8FB3E8"/><rect x="-600" y="520" width="2280" height="660" fill="#F7CAD3"/>'
             + "".join(f'<rect x="-600" y="{540+i*60}" width="2280" height="4" fill="#EAA9B8"/>' for i in range(11))
             + '<rect x="680" y="640" width="200" height="220" rx="10" fill="#7CC6F2" stroke="#FFFFFF" stroke-width="12"/>'
             '<g class="fx-sway"><path d="M200 520 v80" stroke="#7A5A3A" stroke-width="4"/><circle cx="200" cy="630" r="30" fill="#FFD27A"/></g>'
@@ -139,16 +143,16 @@ def sandcake(x, y): return (f'<g stroke="#A0703A" stroke-width="9" fill="none" s
     f'<g fill="#FF9F43"><ellipse cx="{x-40}" cy="{y-182}" rx="9" ry="14"/><ellipse cx="{x}" cy="{y-182}" rx="9" ry="14"/><ellipse cx="{x+40}" cy="{y-182}" rx="9" ry="14"/></g>')
 
 S = {}
-S[1] = view(room() + K(560, 1430, 1.05, "surprised", "cheer") + kbeads(560, 1430, 1.05, 10, bs=0.8), 560, 780, 1.3, fit=False)
+S[1] = view(room() + KA(560, 1430, 1.05, "surprised", "cheer", "down") + kbeads(560, 1430, 1.05, 10, bs=0.8), 560, 780, 1.3, fit=False)
 S[2] = view(room() + K(420, 1440, 1.1, "happy", "point") + flowers(420+214*1.1, 1440-402*1.1+60, 1.7) + kbeads(420, 1440, 1.1, 10, bs=0.9), 520, 1000, 1.0)
-S[3] = view(kitchen() + mom(800, 1400, 0.95, "serve") + K(420, 1440, 1.0, "surprised", "think") + bowl(560, 1000) + kbeads(420, 1440, 1.0, 5, 5, bs=0.95), 600, 1020, 1.0)
-S[4] = view(bridge() + puifai(930, 1000, 1.8, rot=60) + '<g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"><path d="M870 930 l-30 -30 M910 900 l-10 -40 M990 930 l30 -30"/></g>' + K(560, 1240, 1.05, "surprised", "point", chick=False) + kbeads(560, 1240, 1.05, 4, 1), 640, 1000, 1.0)
-S[5] = view(lane(1000) + '<g transform="translate(600 1150) scale(1.8) translate(-600 -1150)">' + sandcake(600, 1150) + "</g>" + kid(820, 1240, 0.75) + beads(820, 1240 - 1010 * 0.75 + 20, 10, 0, 0.45) + '<g class="fx-sway"><path d="M455 905 L540 1130" stroke="#8E603C" stroke-width="10" stroke-linecap="round"/></g>' + K(300, 1250, 0.95, "happy", "point") + kbeads(300, 1250, 0.95, 4), 560, 900, 1.0)
-S[6] = view(lane() + cart(860, 1240) + uncle(640, 1250, 0.9) + '<g class="fx-float">' + popsicle(850, 740) + "</g>" + K(300, 1440, 1.05, "happy", "wai") + kbeads(300, 1440, 1.05, 4), 540, 1020, 1.0)
-S[7] = view(porch() + grandma(300, 1380, 0.8, "lap", "closed") + gbeads(300, 1380, 0.8, 10, 0.6) + K(760, 1420, 1.0, "happy", "down") + kbeads(760, 1420, 1.0, 4, bs=0.9), 540, 1000, 1.0)
-S[8] = view(porch() + grandma(420, 1300, 0.85, "heart", "smile") + gbeads(420, 1300, 0.85, 10, 0.8), 420, 800, 1.4)
+S[3] = view(kitchen() + mom(800, 1400, 0.95, "serve") + K(420, 1440, 1.0, "surprised", "think") + bowl(560, 1000) + '<g class="fx-drift" stroke="#FFFFFF" stroke-width="6" fill="none" opacity=".8"><path d="M540 960 q-15 -25 0 -50 M580 960 q15 -25 0 -50"/></g>' + kbeads(420, 1440, 1.0, 5, 5, bs=0.9), 540, 860, 1.3, fit=False)
+S[4] = view(bridge() + puifai(930, 1000, 1.8, rot=60) + '<g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"><path d="M870 930 l-30 -30 M910 900 l-10 -40 M990 930 l30 -30"/></g>' + KA(560, 1240, 1.05, "surprised", "point", "cheer", chick=False) + kbeads(560, 1240, 1.05, 4, 1), 640, 1000, 1.0)
+S[5] = view(lane(1000) + '<g transform="translate(600 1150) scale(1.8) translate(-600 -1150)">' + sandcake(600, 1150) + "</g>" + kid(820, 1240, 0.75) + beads(820, 1240 - 1010 * 0.75 + 20, 10, 0, 0.45) + '<g class="fx-sway"><path d="M455 905 L540 1130" stroke="#8E603C" stroke-width="10" stroke-linecap="round"/></g>' + KA(300, 1250, 0.95, "happy", "point", "down") + kbeads(300, 1250, 0.95, 4), 560, 900, 1.0)
+S[6] = view(lane() + cart(860, 1240) + uncle(640, 1250, 0.9) + '<g class="fx-float">' + popsicle(850, 740) + "</g>" + KA(300, 1440, 1.05, "happy", "wai", "down") + kbeads(300, 1440, 1.05, 4), 540, 1020, 1.0)
+S[7] = view(porch() + grandma(300, 1380, 0.8, "lap", "closed") + gbeads(300, 1380, 0.8, 10, 0.6) + KA(760, 1420, 1.0, "happy", "down", "wave") + kbeads(760, 1420, 1.0, 4, bs=0.9), 540, 1000, 1.0)
+S[8] = view(porch() + grandma(360, 1360, 0.85, "heart", "smile") + gbeads(360, 1360, 0.85, 10, 0.7) + K(780, 1420, 1.0, "surprised", "think") + kbeads(780, 1420, 1.0, 4, bs=0.9), 560, 900, 1.2)
 S[9] = view(porch() + grandma(330, 1400, 0.85, "down", "smile") + gbeads(330, 1400, 0.85, 10, 0.6) + K(730, 1420, 1.05, "happy", "point") + flowers(730+214*1.05-40, 1420-402*1.05+60, 1.6) + kbeads(730, 1420, 1.05, 1, 3, bs=0.9), 540, 1040, 1.0)
-TOPS.append(380); S[10] = view(porch() + grandma(330, 1430, 0.9, "open", "open") + K(720, 1440, 1.05, "happy", "down") + beadstream(330, 1430-1010*0.9-60, 720, 1440-924-40) + kbeads(720, 1440, 1.05, 1, bs=1.2) + sparkles(530, 440), 530, 1040, 1.0)
+TOPS.append(380); S[10] = view(porch() + grandma(330, 1430, 0.9, "heart", "open") + flowers(330-150*0.9, 1430-420*0.9+40, 1.3) + K(720, 1440, 1.05, "happy", "down") + beadstream(330, 1430-1010*0.9-60, 720, 1440-924-40) + kbeads(720, 1440, 1.05, 1, bs=1.2) + sparkles(530, 440), 530, 1040, 1.0)
 S[11] = view(porch() + grandma(300, 1420, 0.85, "down", "smile") + flowers(300-150*0.85, 1420-420*0.85+40, 1.3) + K(740, 1440, 1.05, "happy", "think") + f'<circle cx="740" cy="{1440-924-40}" r="80" fill="url(#glow)" class="fx-pulse"/>' + kbeads(740, 1440, 1.05, 1, bs=1.8), 530, 950, 1.0)
 for n, b in S.items():
     open(f"{OUT}/scene{n}.svg", "w").write(svg(b))

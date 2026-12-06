@@ -86,7 +86,7 @@ function captionPage(css, m, s) {
   .top{position:absolute;top:84px;left:56px;right:56px;padding:22px 34px;border-radius:30px;background:rgba(0,0,0,.55);border:3px solid #F4CF73;text-align:center}
   .top .s{font-size:32px;font-weight:700;color:#F4CF73;letter-spacing:2px}
   .top .t{font-size:46px;font-weight:700;line-height:1.35;margin-top:4px}
-  .shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.5) 45%,rgba(0,0,0,.74))}
+  .shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.4) 50%,rgba(0,0,0,.66))}
   .who{display:table;margin-bottom:14px;padding:4px 26px;line-height:1.4;border-radius:18px;background:#C74635;font-size:40px;font-weight:700}
   .cap{position:absolute;left:72px;right:72px;bottom:300px;font-size:58px;font-weight:700;line-height:1.55;text-shadow:0 3px 14px #000;line-break:strict}
   </style></head><body><div class="top"><div class="s">${esc(m.series)}${ep}</div><div class="t">${esc(m.title)}</div></div>
