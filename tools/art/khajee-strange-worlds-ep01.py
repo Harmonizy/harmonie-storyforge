@@ -11,10 +11,10 @@ def view(w, cx=540, cy=1000, z=1.0, fit=True):
     # fit everyone between the banner (screen y 300) and the caption (feet at screen y 1190)
     if FEET and fit:
         top, feet = min(TOPS), max(FEET)
-        z = min(z, 890 / (feet - top))
+        z = min(z, 800 / (feet - top))
         cy = feet - 290 / z
     else:
-        for t in TOPS: cy = min(cy, t + 600 / z)
+        for t in TOPS: cy = min(cy, t + 500 / z)
     TOPS.clear(); FEET.clear()
     return f'<g transform="translate({540-cx*z:.0f} {900-cy*z:.0f}) scale({z})">{w}</g>'
 STYLE = '<style>.alta{animation:altk 1.4s steps(1) infinite}.altb{animation:altk 1.4s steps(1) infinite;animation-delay:-.7s}@keyframes altk{0%{opacity:1}50%{opacity:0}}</style>'
