@@ -1,7 +1,7 @@
 {
   "number": 2,
   "title": "ทำไมห้ามตัดเล็บตอนกลางคืน",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "scenes": [
@@ -90,5 +90,7 @@
       "Scene 6: beam from Mom's hand"
     ],
     "reviewed_at": "2026-12-07T12:53:48+00:00"
-  }
+  },
+  "youtube_video_id": "9bZRdzka0sk",
+  "published_at": "2026-12-08T17:00:00+07:00"
 }
