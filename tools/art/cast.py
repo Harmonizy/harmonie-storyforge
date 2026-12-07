@@ -65,6 +65,7 @@ MOODS = {
     "happy": (0, "open", "smile"), "laugh": (0, "shut", "grin"), "surprised": (-14, "wide", "o"),
     "worried": (12, "open", "worry"), "silent": (0, "shut", "closed"), "speak": (0, "open", "open"),
     "default": (0, "open", "closed"), "proud": (-6, "open", "grin"),
+    "angry": (-20, "open", "worry"), "shout": (-20, "open", "open"),
 }
 
 

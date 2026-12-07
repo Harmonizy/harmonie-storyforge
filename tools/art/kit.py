@@ -194,6 +194,89 @@ def chick(x, y, s=1.0, cls="fx-hop"):
             '<path d="M42 -28 l18 6 l-18 6z" fill="#FF9F43"/><path d="M-20 -4 q-20 -10 -30 8" stroke="#E0B54A" stroke-width="6" fill="none"/></g></g>')
 
 
+def village(extra=""):
+    """Daylight Thai village lane: sky blue, wooden houses, a canal bridge, sandy lane (storybook, no green/yellow)."""
+    return ('<rect x="-900" y="-600" width="2900" height="1800" fill="url(#day)"/><g class="fx-drift" fill="#FFFFFF"><ellipse cx="300" cy="320" rx="140" ry="34"/><ellipse cx="860" cy="250" rx="110" ry="28"/></g>'
+            '<path d="M-120 700 L120 540 L360 700z" fill="#E8735F"/><rect x="-80" y="700" width="400" height="480" fill="#B9825A"/><rect x="40" y="820" width="130" height="150" fill="#7CC6F2" stroke="#F5E6CC" stroke-width="10"/>'
+            '<path d="M700 660 L960 500 L1220 660z" fill="#8E7CC3"/><rect x="740" y="660" width="440" height="520" fill="#C99A6E"/><rect x="820" y="780" width="130" height="150" fill="#7CC6F2" stroke="#F5E6CC" stroke-width="10"/>'
+            '<rect x="-900" y="1180" width="2900" height="1400" fill="#F0D3A0"/><path d="M-900 1500 Q540 1460 2000 1500 V2600 H-900z" fill="#7FCBD9"/>' + extra)
+
+
+def broom(x, y, s=1.0):
+    """A Thai grass broom held at (x, y) (top of the handle)."""
+    return (f'<g transform="translate({x} {y}) rotate(18) scale({s})"><rect x="-10" y="0" width="20" height="300" rx="8" fill="#8C5C3E"/>'
+            '<path d="M-70 420 Q-40 290 -14 290 H14 Q40 290 70 420z" fill="#E3B867" stroke="#B88A3E" stroke-width="6"/></g>')
+
+
+def coin(x, y, r=46): return f'<g class="fx-pulse"><circle cx="{x}" cy="{y}" r="{r}" fill="#FFC94A" stroke="#C9922E" stroke-width="7"/><circle cx="{x}" cy="{y}" r="{r*0.6:.0f}" fill="none" stroke="#C9922E" stroke-width="5"/></g>'
+
+
+def head_balloon(x, y, r=60, c="#FF5A5A", heart=False, cls="fx-float"):
+    """A mood balloon floating over a head at (x, y) = balloon centre; r sets its size."""
+    if heart:
+        body = f'<path d="M{x} {y+r} C{x-r*1.6} {y-r*0.2} {x-r*0.7} {y-r*1.3} {x} {y-r*0.45} C{x+r*0.7} {y-r*1.3} {x+r*1.6} {y-r*0.2} {x} {y+r}z" fill="#FF8FB8" stroke="#D9578A" stroke-width="6"/>'
+    else:
+        body = (f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*1.15:.0f}" fill="{c}" stroke="#B83A3A" stroke-width="6"/>'
+                f'<ellipse cx="{x-r*0.35:.0f}" cy="{y-r*0.45:.0f}" rx="{r*0.2:.0f}" ry="{r*0.32:.0f}" fill="#FFFFFF" opacity=".7"/>')
+    return f'<path d="M{x} {y+r*1.15:.0f} v{max(60, r*0.8):.0f}" stroke="#FFFFFF" stroke-width="4"/><g class="{cls}">{body}</g>'
+
+
+def noodle_cart(x, y):
+    """Street noodle cart, wheels on the ground at y; a steaming soup pot on top."""
+    return (f'<rect x="{x-230}" y="{y-330}" width="460" height="250" rx="16" fill="#4FA3C7" stroke="#2E6F8E" stroke-width="8"/>'
+            f'<rect x="{x-250}" y="{y-360}" width="500" height="40" rx="10" fill="#F2E2C4"/>'
+            f'<circle cx="{x-150}" cy="{y-50}" r="50" fill="#3A3346"/><circle cx="{x+150}" cy="{y-50}" r="50" fill="#3A3346"/>'
+            f'<rect x="{x+40}" y="{y-470}" width="160" height="110" rx="12" fill="#B9BFD0" stroke="#6E7A99" stroke-width="6"/>'
+            f'<g class="fx-drift" stroke="#FFFFFF" stroke-width="8" fill="none" opacity=".8"><path d="M{x+90} {y-490} q-20 -40 0 -80"/><path d="M{x+150} {y-490} q-20 -40 0 -80"/></g>')
+
+
+def bowl(x, y, s=1.0):
+    """Noodle bowl with steam, centred at (x, y)."""
+    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-90 -10 H90 Q80 80 0 80 Q-80 80 -90 -10z" fill="#FFFFFF" stroke="#4FA3C7" stroke-width="7"/>'
+            '<path d="M-80 -10 Q0 -40 80 -10" fill="#F2B45A"/><path d="M-30 -60 l20 50 M10 -70 l10 60" stroke="#8C5C3E" stroke-width="7"/>'
+            '<g class="fx-drift" stroke="#FFFFFF" stroke-width="6" fill="none"><path d="M-40 -40 q-14 -30 0 -60"/><path d="M40 -40 q-14 -30 0 -60"/></g></g>')
+
+
+def flip_v(piece, x, y):
+    """Turn a placed piece upside down around (x, y) (e.g. ขจี tumbling in bed)."""
+    return f'<g transform="rotate(180 {x} {y})">{piece}</g>'
+
+
+def shop(extra="", night=True, front=""):
+    """Small 24-hour shop: glass door with the sky outside, colourful shelves, tiled floor.
+    `front` is drawn last (e.g. counter()) so it can hide legs behind the counter."""
+    out = "#1E2A66" if night else "#9ED8F5"
+    shelves = "".join(f'<rect x="-260" y="{y}" width="900" height="22" fill="#9A7BC9"/>' + "".join(
+        f'<rect x="{-240+i*68}" y="{y-80}" width="52" height="80" rx="8" fill="{c}"/>' for i, c in enumerate(("#FF8FB8", "#5EC8FF", "#FF9F43", "#B9A3E3", "#7FCBD9", "#FF5E8A", "#FFC94A", "#8E7CC3") * 2) if i < 13)
+        for y in (560, 760, 960))
+    return (f'<rect x="-900" y="-600" width="2900" height="1800" fill="#F7D6E0"/>{shelves}'
+            f'<rect x="760" y="380" width="340" height="800" fill="{out}" stroke="#8A9BB8" stroke-width="18"/>'
+            + (stars() if night else "") +
+            '<rect x="-900" y="1180" width="2900" height="1400" fill="#9ED0D6"/><path d="M-900 1180 H2000" stroke="#6FA9B3" stroke-width="8"/>'
+            + extra + front)
+
+
+def counter(x=540, w=760):
+    """Shop counter whose top is at y 1060 (put a figure behind it with feet near y 1320)."""
+    return (f'<rect x="{x-w//2}" y="1060" width="{w}" height="300" rx="14" fill="#4F86C6" stroke="#2E5F95" stroke-width="8"/>'
+            f'<rect x="{x-w//2-20}" y="1040" width="{w+40}" height="34" rx="10" fill="#F2E2C4"/>')
+
+
+def leaf(x, y, r=0): return f'<g transform="translate({x} {y}) rotate({r})"><path d="M0 -50 Q40 0 0 50 Q-40 0 0 -50z" fill="#4CAF7A" stroke="#2E7D55" stroke-width="5"/><path d="M0 -40 V45" stroke="#2E7D55" stroke-width="4"/></g>'
+
+
+def bun(x, y): return f'<g transform="translate({x} {y})"><ellipse cx="0" cy="0" rx="70" ry="44" fill="#E9A85A" stroke="#B97A35" stroke-width="6"/><ellipse cx="0" cy="-12" rx="34" ry="14" fill="#FFE08A"/></g>'
+
+
+def ghost(piece): return f'<g opacity=".62" class="fx-float">{piece}</g>'
+
+
+def anger(x, y, s=1.0):
+    """Comic anger mark (four red curved ticks) near a head."""
+    return (f'<g class="fx-pulse" transform="translate({x} {y}) scale({s})" stroke="#E5383B" stroke-width="12" stroke-linecap="round" fill="none">'
+            '<path d="M-40 -14 q26 0 26 -26 M14 -40 q0 26 26 26 M40 14 q-26 0 -26 26 M-14 40 q0 -26 -26 -26"/></g>')
+
+
 def save(out, scenes):
     os.makedirs(out, exist_ok=True)
     for n, body in scenes.items():

@@ -1,0 +1,74 @@
+{
+  "number": 3,
+  "title": "ตีสาม ลูกค้าจ่ายเป็นใบไม้",
+  "status": "approved",
+  "continues_from": null,
+  "standalone": true,
+  "question": "ถ้าเป็นคุณ จะรับใบไม้ของยายไหม",
+  "character_deaths": [],
+  "drafted_by": "claude",
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-07T17:10:58+00:00"
+  },
+  "scenes": [
+    {
+      "narration": "ตีสาม ประตูร้านเปิดเอง! แต่ไม่มีใครอยู่เลยครับ",
+      "visual_prompt": "small 24-hour shop at night, glass door sliding open, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) behind the counter, surprised",
+      "duration_seconds": 4,
+      "sfx": "chime",
+      "camera": "in"
+    },
+    {
+      "narration": "ลูกค้าคือยายผมขาวใจดี ตัวโปร่ง ๆ ลอยได้ด้วย!",
+      "visual_prompt": "shop at night, a see-through floating old grandma ghost with a white bun, lavender cardigan and glasses, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), scared behind the counter",
+      "duration_seconds": 5,
+      "sfx": "boing",
+      "camera": "up"
+    },
+    {
+      "narration": "ขนมปังสังขยาหนึ่งชิ้นจ้ะ หลานยายชอบ",
+      "visual_prompt": "shop counter, a see-through floating old grandma ghost with a white bun, lavender cardigan and glasses smiling and pointing at a custard bun",
+      "duration_seconds": 4,
+      "speaker": "ยาย"
+    },
+    {
+      "narration": "ยายยื่นแบงก์มาให้ พอผมรับไว้ มันกลายเป็นใบไม้สามใบ",
+      "visual_prompt": "shop counter close-up, three green leaves falling into Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) hands, worried",
+      "duration_seconds": 5,
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "ผมเกือบร้องลั่น แต่เห็นมือยายสั่น เลยยิ้มบอกว่า วันนี้ร้านแจกฟรีครับ",
+      "visual_prompt": "shop counter, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), smiling and giving the bun to a see-through floating old grandma ghost with a white bun, lavender cardigan and glasses",
+      "duration_seconds": 6,
+      "camera": "out"
+    },
+    {
+      "narration": "ใจดีเหมือนหลานยายเลย",
+      "visual_prompt": "shop, a see-through floating old grandma ghost with a white bun, lavender cardigan and glasses laughing and fading into sparkles",
+      "duration_seconds": 3,
+      "speaker": "ยาย",
+      "sfx": "chime"
+    },
+    {
+      "narration": "เช้ามา ใบไม้สามใบกลายเป็นเหรียญทองสามเหรียญ! ผมเลยขอขึ้นเงินเดือนให้ตัวเอง",
+      "visual_prompt": "shop in the morning sun, three shiny gold coins on the counter, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) shocked",
+      "duration_seconds": 6,
+      "sfx": "pop",
+      "camera": "in"
+    },
+    {
+      "narration": "คืนนี้ผมขอเข้ากะดึกอีกครับ เผื่อยายแวะมา",
+      "visual_prompt": "shop at night, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) waving at the glass door, a custard bun ready on the counter",
+      "duration_seconds": 4
+    }
+  ]
+}

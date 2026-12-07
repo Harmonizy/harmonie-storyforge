@@ -38,7 +38,8 @@
   "voice": "Puck",
   "voices": {
     "แม่": "Kore",
-    "น้องข้างบ้าน": "Leda"
+    "น้องข้างบ้าน": "Leda",
+    "ยาย": "Kore"
   },
   "tts_order": [
     "gemini"
