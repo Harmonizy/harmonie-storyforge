@@ -1,7 +1,7 @@
 {
   "number": 2,
   "title": "โลกที่โกรธแล้วลูกโป่งขึ้นหัว",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "เวลาโกรธ อะไรทำให้คุณหายเร็วที่สุด",
@@ -75,5 +75,24 @@
       "duration_seconds": 4,
       "camera": "in"
     }
-  ]
+  ],
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 1 hold is long with a tiny balloon",
+      "scene 2 balloon touches the title banner",
+      "scene 5 sitting pose has no stool",
+      "scene 7 heart is small"
+    ],
+    "reviewed_at": "2026-12-07T17:20:43+00:00"
+  },
+  "youtube_video_id": "Vh78eQ-wWec",
+  "published_at": "2026-12-08T16:00:00+07:00"
 }

@@ -262,13 +262,13 @@ def counter(x=540, w=760):
             f'<rect x="{x-w//2-20}" y="1040" width="{w+40}" height="34" rx="10" fill="#F2E2C4"/>')
 
 
-def leaf(x, y, r=0): return f'<g transform="translate({x} {y}) rotate({r})"><path d="M0 -50 Q40 0 0 50 Q-40 0 0 -50z" fill="#4CAF7A" stroke="#2E7D55" stroke-width="5"/><path d="M0 -40 V45" stroke="#2E7D55" stroke-width="4"/></g>'
+def leaf(x, y, r=0, s=1.0, c="#E9893A", e="#A8561C"): return f'<g transform="translate({x} {y}) rotate({r}) scale({s})"><path d="M0 -50 Q40 0 0 50 Q-40 0 0 -50z" fill="{c}" stroke="{e}" stroke-width="5"/><path d="M0 -40 V45" stroke="{e}" stroke-width="4"/></g>'
 
 
-def bun(x, y): return f'<g transform="translate({x} {y})"><ellipse cx="0" cy="0" rx="70" ry="44" fill="#E9A85A" stroke="#B97A35" stroke-width="6"/><ellipse cx="0" cy="-12" rx="34" ry="14" fill="#FFE08A"/></g>'
+def bun(x, y, s=1.0): return f'<g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="0" rx="70" ry="44" fill="#E9A85A" stroke="#B97A35" stroke-width="6"/><ellipse cx="0" cy="-12" rx="34" ry="14" fill="#FFE08A"/></g>'
 
 
-def ghost(piece): return f'<g opacity=".62" class="fx-float">{piece}</g>'
+def ghost(piece, x=0, y=0): return (glow(x, y, 330, "blue") if x else "") + f'<g opacity=".88" class="fx-float">{piece}</g>'
 
 
 def anger(x, y, s=1.0):
