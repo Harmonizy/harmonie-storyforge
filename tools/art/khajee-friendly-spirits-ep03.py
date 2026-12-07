@@ -45,24 +45,16 @@ def mom(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#4A2E22
 def grandma(x, y, s=1.0, arms="down", face="smile"): return person(x, y, s, "#E9E6EF", "#C9B6E4", "#F3E6CC", "grandma", arms, face)
 def kid(x, y, s=0.8): return person(x, y, s, "#2B2230", "#FF9F68", "#3E6FA8", "kid", "down", "open")
 def uncle(x, y, s=1.0): return person(x, y, s, "#2B2230", "#3FA7A0", "#5A6B8C", "uncle", "serve", "smile")
-def dad(x, y, s=0.9, arms="down", face="smile", saw=True, ground=True):
-    skin = "#E8B98E"; TOPS.append(y - 990 * s - 30)
-    if ground: FEET.append(y + 20)
-    a = {"down": "M-118 -620 L-150 -420 M118 -620 L150 -420", "point": "M-118 -620 L-150 -420 M118 -620 L260 -760",
-         "shrug": "M-118 -620 L-200 -520 L-260 -600 M118 -620 L200 -520 L260 -600", "reach": "M-118 -620 L-170 -460 L-120 -360 M118 -620 L240 -700 L330 -820"}[arms]
-    mouth = {"smile": '<path d="M-26 -778 q26 22 52 0" stroke="#7A3A2A" stroke-width="7" fill="none" stroke-linecap="round"/>',
-             "laugh": '<path d="M-30 -790 Q0 -736 30 -790z" fill="#7A3A2A"/>', "o": '<ellipse cx="0" cy="-775" rx="14" ry="18" fill="#7A3A2A"/>'}[face]
-    sw = '<g transform="translate(150 -640) rotate(-30)"><path d="M0 -20 H220 V16 H0z" fill="#5E6B78"/><path d="M0 16 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 z" fill="#5E6B78"/><rect x="-60" y="-24" width="70" height="48" rx="14" fill="#C0503F"/></g>' if saw else ""
-    return (f'<g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="6" rx="150" ry="22" fill="#000" opacity=".13"/><g class="fx-breathe">'
-            f'<rect x="-76" y="-300" width="64" height="290" rx="26" fill="{skin}"/><rect x="12" y="-300" width="64" height="290" rx="26" fill="{skin}"/>'
-            '<ellipse cx="-50" cy="-10" rx="58" ry="26" fill="#3A3A48"/><ellipse cx="50" cy="-10" rx="58" ry="26" fill="#3A3A48"/>'
-            '<path d="M-110 -470 L-120 -290 H120 L110 -470z" fill="#2B3A67"/><path d="M-120 -700 Q0 -740 120 -700 L120 -460 H-120z" fill="#F28C6B"/>'
-            + arms_svg(a, "#F28C6B", skin) + f'{sw}'
-            f'</g><rect x="-34" y="-760" width="68" height="70" fill="{skin}"/><path d="M-118 -850 Q-110 -990 0 -985 Q110 -990 118 -850 Q60 -900 0 -892 Q-60 -900 -118 -850z" fill="#1F1A22"/>'
-            f'<circle cx="0" cy="-830" r="112" fill="{skin}"/><path d="M-112 -850 Q-100 -960 0 -955 Q100 -960 112 -850 Q50 -905 0 -900 Q-50 -905 -112 -850z" fill="#1F1A22"/>'
-            '<g class="fx-blink"><circle cx="-40" cy="-830" r="11" fill="#1F1A22"/><circle cx="40" cy="-830" r="11" fill="#1F1A22"/></g>'
-            + {"laugh": '<path d="M-66 -880 q26 -18 52 0 M14 -880 q26 -18 52 0"', "o": '<path d="M-66 -870 q26 -26 52 -10 M14 -880 q26 -16 52 10"'}.get(face, '<path d="M-66 -872 h52 M14 -872 h52"') + ' stroke="#1F1A22" stroke-width="9" stroke-linecap="round" fill="none"/>'
-            + f'{mouth}</g>')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from cast import chibi, ARMS
+def dad(x, y, s=0.9, arms="down", face="smile", saw=True, ground=True, arms_b=None, talk=False):
+    mood = {"smile": "happy", "laugh": "laugh", "o": "surprised"}[face]
+    out = chibi(x, y, s, "dad", arms, mood, arms_b=arms_b, talk=talk, tops=TOPS, feet=FEET if ground else None)
+    if saw:
+        hx, hy = ARMS[arms][1][2]
+        sw = '<g transform="translate(150 -640) rotate(-30)"><path d="M0 -20 H220 V16 H0z" fill="#5E6B78"/><path d="M0 16 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 z" fill="#5E6B78"/><rect x="-60" y="-24" width="70" height="48" rx="14" fill="#C0503F"/></g>' if saw else ""
+        sw = sw.replace('translate(150 -640)', f'translate({hx} {hy})')
+        out += f'<g transform="translate({x} {y}) scale({s})">{sw}</g>'
+    return out
 def dadhead(x, y, s=1.0, face="o"):
     mouth = {"o": '<ellipse cx="0" cy="40" rx="14" ry="18" fill="#7A3A2A"/>', "smile": '<path d="M-26 34 q26 22 52 0" stroke="#7A3A2A" stroke-width="7" fill="none"/>'}[face]
     return (f'<g transform="translate({x} {y}) scale({s})"><circle cx="0" cy="0" r="112" fill="#E8B98E"/><path d="M-112 -20 Q-100 -130 0 -125 Q100 -130 112 -20 Q50 -75 0 -70 Q-50 -75 -112 -20z" fill="#1F1A22"/>'
@@ -119,13 +111,13 @@ S[2] = view(world(hollow(275, 1000, 1.3) + NA(275, 880, 1.4, "pout", "cross", "w
 S[3] = view(world(hollow(275, 1000, 1.3) + NA(275, 880, 1.15, "pout", "wag", "cross")), 300, 900, 1.5, fit=False)
 S[4] = view(world('<g transform="translate(760 600) scale(2.2) translate(-760 -600)">' + chirps(760, 600) + "</g>" + KA(460, 1450, 1.05, "surprised", "think", "point")), 600, 900, 1.0)
 S[5] = view(world(dad(330, 1400, 0.75, "point", "o", saw=False) + KA(780, 1450, 1.05, "worried", "down", "think"), sag=True), 650, 806, 1.3, fit=False)
-S[6] = view(world(nangmai(250, 760, 0.9, "smile", "wave") + dad(500, 1320, 0.8, "shrug", "laugh", saw=False) + KA(900, 1440, 0.95, "surprised", "point", "down")), 560, 1000, 1.0)
+S[6] = view(world(nangmai(240, 820, 1.25, "smile", "wave") + dad(580, 1320, 0.8, "shrug", "laugh", saw=False) + KA(900, 1440, 0.95, "surprised", "point", "down")), 560, 1000, 1.0)
 S[7] = view(world(dad(760, 1350, 0.72, "point", "o", saw=False) + KA(110, 1450, 1.0, "happy", "point", "cheer"), sag=True, cl=True), 420, 1000, 1.0)
 S[8] = view(world('<path d="M430 580 Q560 520 660 840" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="4 20" stroke-linecap="round" fill="none"/>' + puifai(670, 850, 1.8) + chirps(720, 760) + KA(420, 1460, 1.0, "surprised", "point", "cheer", chick=False), cl=True, lad=True), 560, 1000, 1.0)
 S[9] = view(world(dad(620, 920, 0.55, "reach", "o", saw=False, ground=False) , cl=True, lad=True, nest_on=2.0), 760, 600, 1.5, fit=False)
 S[10] = view(world(nangmai(580, 420, 1.2, "smile", "guard", float_=False) + chirps(950, 380), cl=True, nest_on=1.8), 720, 620, 1.25, fit=False)
-w = world(dad(600, 1320, 0.78, "point", "smile", saw=False) + nangmai(560, 380, 0.7, "wink", "wave") + K(300, 1460, 1.0, "happy", "wai") + '<g transform="translate(300 1190) scale(1.9) translate(-300 -1190)">' + mango(300, 1190, ripe=True) + '</g>', cl=True, pole=True, nest_on=True); S[11] = view(w, 560, 960, 1.1, fit=False)
-w = world(nangmai(760, 330, 0.7, "smile", "wave") + KA(520, 1450, 1.1, "happy", "point", "wave") + '<g transform="translate(755 1008) scale(1.8) translate(-755 -1008)">' + mango(755, 1008, ripe=True) + '</g>', cl=True, pole=True, nest_on=True); S[12] = view(w, 560, 1000, 1.1)
+w = world(dad(600, 1320, 0.78, "point", "smile", saw=False) + nangmai(560, 430, 1.0, "wink", "wave") + K(300, 1460, 1.0, "happy", "wai") + '<g transform="translate(300 1190) scale(1.9) translate(-300 -1190)">' + mango(300, 1190, ripe=True) + '</g>', cl=True, pole=True, nest_on=True); S[11] = view(w, 560, 960, 1.1, fit=False)
+w = world(nangmai(830, 760, 1.1, "smile", "wave") + KA(520, 1450, 1.1, "happy", "point", "wave") + '<g transform="translate(755 1008) scale(1.8) translate(-755 -1008)">' + mango(755, 1008, ripe=True) + '</g>', cl=True, pole=True, nest_on=True); S[12] = view(w, 620, 860, 1.05, fit=False)
 for n, b in S.items():
     open(f"{OUT}/scene{n}.svg", "w").write(svg(b))
 print(len(S), "scenes")
