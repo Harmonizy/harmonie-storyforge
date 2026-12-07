@@ -114,5 +114,11 @@
     "rounds": 5
   },
   "youtube_video_id": "YdmnywFcLOU",
-  "published_at": "2026-12-05T17:12:25+00:00"
+  "published_at": "2026-12-05T17:12:25+00:00",
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "การนำหัวข้อใกล้ตัวในชีวิตประจำวันมาเล่าผ่านพล็อตแฟนตาซีน่ารัก แล้วปิดท้ายด้วยคำถามชวนคุย คือสูตรสร้างทั้ง Retention และ Comment Engagement ที่มีประสิทธิภาพสูง",
+    "analyzed_at": "2026-12-07T08:11:19+00:00",
+    "stats_at_analysis": null
+  }
 }

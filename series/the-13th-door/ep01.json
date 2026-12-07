@@ -85,14 +85,14 @@
     "winner": null
   },
   "stats": {
-    "views": 159,
-    "minutes_watched": 24.0,
-    "average_view_percentage": 34.3,
-    "likes": 1,
+    "views": 219,
+    "minutes_watched": 31.0,
+    "average_view_percentage": 34.4,
+    "likes": 2,
     "comments": 0,
     "shares": 0,
-    "subscribers_gained": 1,
-    "synced_at": "2026-12-06T08:07:52+00:00"
+    "subscribers_gained": 2,
+    "synced_at": "2026-12-07T08:08:41+00:00"
   },
   "retention": {
     "hold_3s": 1.034,
@@ -199,5 +199,20 @@
       ]
     ],
     "fetched_at": "2026-12-06T08:07:59+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "** เรื่องเล่าสยองขวัญแบบโต้ตอบ (Interactive Horror) จะสำเร็จได้ ภาพต้องมีจังหวะขยับบีบอารมณ์ตลอดเวลา เพื่อดึงคนดูให้อยู่รอดจนถึงวินาทีโหวตตอนท้าย",
+    "analyzed_at": "2026-12-07T08:10:46+00:00",
+    "stats_at_analysis": {
+      "views": 219,
+      "minutes_watched": 31.0,
+      "average_view_percentage": 34.4,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 2,
+      "synced_at": "2026-12-07T08:08:41+00:00"
+    }
   }
 }
