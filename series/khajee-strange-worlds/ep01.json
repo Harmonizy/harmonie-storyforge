@@ -65,7 +65,7 @@
       "visual_prompt": "porch, close on Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile smiling with lips closed, 10 full beads above her head",
       "duration_seconds": 5,
       "talk": false,
-      "camera": "in"
+      "camera": "still"
     },
     {
       "narration": "ผมยื่นดอกไม้ แล้วพูดช้า ๆ ว่า รัก ยาย นะ",
@@ -87,7 +87,7 @@
       "visual_prompt": "porch, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) looking at the viewer with one bead left above his head, Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile beside him",
       "duration_seconds": 6,
       "talk": false,
-      "camera": "out"
+      "camera": "in"
     }
   ],
   "character_deaths": [],
