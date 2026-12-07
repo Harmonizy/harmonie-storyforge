@@ -91,27 +91,21 @@ story studio:
   real audience data.
 - If there is a decision, the episode must follow directly from the winning choice.
   A pilot introduces the world and the main character, then hooks the viewer.
-- 60–120 second vertical short: 6–12 scenes, each 3–12 seconds. Narration is natural spoken
-  Thai (it will be read by a voice). `visual_prompt` is English for an image model and
-  describes each character with the same wording every time, taken from `appearance`.
-- First scene hooks in under 3 seconds. A voted episode ends on a cliffhanger with exactly three choices
-  A, B, C that lead in clearly different directions, each short enough to read in two seconds.
-- **Standalone episodes (owner, 2026-12-05):** `"standalone": true`, no `choices`, and a `"question"` ขจี
-  asks the viewers to comment on (the end card shows it; no vote, no wait, the next one can follow the
-  next day). Use them for self-contained formats (what-if, ขจีสงสัย, folklore comedy, relatable everyday
-  numbers); keep voted series for stories viewers follow. Peer data (`research/2026-12-05-peer-headlim-vidiq.md`):
-  suspense series, folklore comedy and relatable numbers win, plain facts flop.
+- **Any format, follow the trends (owner, 2026-12-07: "no limits, follow trends, many kinds, no episodes or
+  comments needed"):** pick whatever the current research says is working on Thai and global Shorts and vary it
+  from clip to clip: one-off stories, comedy skits, what-if, POV, "ขจีสงสัย" explainers with a twist, folklore
+  comedy, relatable numbers, mini-musicals, satisfying loops, reaction or challenge formats, myth vs fact, and so on.
+  Voted series (three choices A, B, C) and standalone clips (`"standalone": true`, no `choices`) are both fine; a
+  standalone clip may end on a `"question"` for the comments or just end (no question, no episode numbering in the
+  title). Narrator, first person or dialogue, any of them. Length 15-120 s, 3-14 scenes of 2-12 s. The only fixed
+  craft rules: hook in the first 2-3 seconds, no slow setup or recap, and natural spoken Thai.
+- If it is a voted series: follow the winning choice directly, and end on three clearly different choices.
+- Narration is read by a voice; `visual_prompt` is English and describes each character with the same wording
+  every time, taken from `appearance`.
 - **Who speaks:** a scene that is another character's line gets `"speaker": "แม่"` (name box on the caption,
   that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
   it out when ขจี speaks (his mouth moves; `"talk": false` keeps it still when the line is only his thoughts). At most two different voices per episode. A scene may add one
   `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
-- **Format (from trend data, `research/2026-12-05-format-vidiq.md`; the owner rejected slow narrated
-  stories):** ขจี tells it himself in the first person ("ผม"), no narrator. Sentence one is a strange
-  world rule ("ในเมืองนี้ ใครที่...") or a personal problem ("วันนี้ผม..."); then a clear goal, an obstacle or
-  rival, his clever or cute tries in quick beats (day 1, day 2... or try 1, try 2...), a twist, and the
-  choice as his question to the viewer ("ถ้าเป็นคุณ ผมควร..."). Every scene shows him doing or reacting,
-  with dialogue lines for others ("แม่บอกว่า ..."); no side tangents, no recap, no slow setup.
-  Scenes 3-8 seconds, 8-12 of them. The ticking-clock or reveal moment gets a camera move or `fx-shake`.
 - Original work only: no gore, sexual content, self-harm instructions, real people, or
   copyrighted characters. Never reuse the previous episode's structure or lines.
 - Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
@@ -124,6 +118,10 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 
 - SVG with `viewBox="0 0 1080 1920"`, self-contained (no external images or fonts), no text.
 - The bottom ~40% is covered by the caption, so keep faces and the key action in the top 60%.
+- **Graphics are free too (owner, 2026-12-07):** any art style, set, layout or camera that suits the clip and the
+  trend (flat, storybook, paper cut-out, pixel, comic panels, split screen, close-up meme faces, big text-free
+  infographic shapes...). The art direction below is a default that worked, not a limit; only ขจี's identity
+  lock, readability at phone size (faces and key props above the caption) and the content rules are fixed.
 - **Art direction (owner, 2026-12-05: the old art floated, did not connect, was hard to read and too dark):**
   one set per episode (a room or yard with a visible floor and a horizon around y 1180), drawn once and reused,
   changing only framing between scenes unless the story moves; ขจี big (scale 1.0-1.6), feet on the floor

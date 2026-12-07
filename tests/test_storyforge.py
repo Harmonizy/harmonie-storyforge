@@ -97,16 +97,16 @@ def test_valid_draft():
 def test_episode_rules():
     errs = sf.validate_episode(make_episode(number=2, scenes=[], choices=[{"label": "A", "text": "x"}]), 1)
     assert any("file name" in e for e in errs)
-    assert any("6-12 scenes" in e for e in errs)
+    assert any("3-14 scenes" in e for e in errs)
     assert any("A, B, C" in e for e in errs)
 
 
 def test_duration_limits():
-    short = make_episode(scenes=[{"narration": "n", "visual_prompt": "v", "duration_seconds": 3}] * 6)
+    short = make_episode(scenes=[{"narration": "n", "visual_prompt": "v", "duration_seconds": 3}] * 4)
     assert any("total duration" in e for e in sf.validate_episode(short))
     bad = make_episode()
     bad["scenes"][0]["duration_seconds"] = 20
-    assert any("3-12" in e for e in sf.validate_episode(bad))
+    assert any("2-12" in e for e in sf.validate_episode(bad))
 
 
 def test_duplicate_choices_rejected():
@@ -593,7 +593,7 @@ def test_fetch_retention_maps_drops_to_scenes(data, monkeypatch):
 def test_standalone_episode_rules():
     ep = make_episode(standalone=True, choices=[], question="ถ้าเป็นคุณ จะทำยังไง")
     assert sf.validate_episode(ep) == []
-    assert any("question" in e for e in sf.validate_episode(make_episode(standalone=True, choices=[])))
+    assert sf.validate_episode(make_episode(standalone=True, choices=[])) == []  # question is optional
     assert any("no choices" in e for e in sf.validate_episode(make_episode(standalone=True, question="q")))
 
 

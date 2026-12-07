@@ -104,7 +104,9 @@ function endPage(css, m, lastSvg) {
   .row{display:flex;gap:32px;align-items:center;font-size:54px;font-weight:700;line-height:1.4;margin-bottom:40px;padding:28px 36px;border:3px solid rgba(255,255,255,.7);border-radius:28px;background:rgba(0,0,0,.45)}
   .l{flex:none;width:84px;height:84px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:52px}
   .cta{margin-top:64px;font-size:46px;font-weight:700;line-height:1.5;opacity:.95}
-  </style></head><body><div class="bg">${lastSvg}</div><div class="box">${m.question
+  </style></head><body><div class="bg">${lastSvg}</div><div class="box">${m.standalone && !m.question
+    ? `<h1>กดติดตามขจีไว้นะ</h1><div class="cta">พรุ่งนี้มีคลิปใหม่</div>`
+    : m.question
     ? `<h1>${esc(m.question)}</h1><div class="cta">คอมเมนต์บอกขจีหน่อยนะ<br>กดติดตามไว้ ตอนหน้ามีเรื่องใหม่</div>`
     : `<h1>คุณจะเลือกทางไหน?</h1>${rows}<div class="cta">คอมเมนต์ A, B หรือ C<br>ทางที่ได้โหวตมากที่สุด คือตอนต่อไป</div>`}</div></body></html>`;
 }

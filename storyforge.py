@@ -185,8 +185,8 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
         errors.append(f"status must be one of {EPISODE_STATUSES}")
 
     scenes = ep.get("scenes") or []
-    if not 6 <= len(scenes) <= 12:
-        errors.append(f"needs 6-12 scenes, has {len(scenes)}")
+    if not 3 <= len(scenes) <= 14:
+        errors.append(f"needs 3-14 scenes, has {len(scenes)}")
     total = 0.0
     for i, sc in enumerate(scenes, 1):
         if not str(sc.get("narration", "")).strip():
@@ -200,19 +200,17 @@ def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:
         if "speaker" in sc and not (isinstance(sc["speaker"], str) and sc["speaker"].strip()):
             errors.append(f"scene {i}: speaker must be a name (leave it out when the lead speaks)")
         d = sc.get("duration_seconds")
-        if not isinstance(d, (int, float)) or not 3 <= d <= 12:
-            errors.append(f"scene {i}: duration_seconds must be 3-12")
+        if not isinstance(d, (int, float)) or not 2 <= d <= 12:
+            errors.append(f"scene {i}: duration_seconds must be 2-12")
         else:
             total += d
-    if scenes and not 60 <= total <= 120:
-        errors.append(f"total duration {total:g}s, must be 60-120s")
+    if scenes and not 15 <= total <= 120:
+        errors.append(f"total duration {total:g}s, must be 15-120s")
 
     choices = ep.get("choices") or []
-    if ep.get("standalone"):  # a self-contained episode: no vote, it ends on a question for the comments
+    if ep.get("standalone"):  # a self-contained clip: no vote; an optional 'question' for the comments
         if choices:
-            errors.append("a standalone episode has no choices (it ends on 'question')")
-        if not str(ep.get("question", "")).strip():
-            errors.append("a standalone episode needs 'question' (the lead asks the viewers)")
+            errors.append("a standalone episode has no choices (it may end on an optional 'question')")
         choices = None
     labels = sorted(str(c.get("label", "")).strip().upper() for c in choices or [])
     if choices is not None and labels != ["A", "B", "C"]:
@@ -792,11 +790,13 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
     if ep["status"] != "approved":
         raise StoryForgeError(f"ep{number:02d} is '{ep['status']}', only an approved episode can be uploaded")
     choices = "\n".join(f"{c['label']} – {c['text']}" for c in ep.get("choices") or [])
-    title = f"{series['title']} EP.{number:02d} | {ep['title']}"
+    title = (f"{ep['title']} | {series['title']}" if ep.get("standalone")
+             else f"{series['title']} EP.{number:02d} | {ep['title']}")
     if len(title) > 90:
         title = title[:89] + "…"
     description = (
-        f"{series['logline']}\n\n{ep['question']}\nคอมเมนต์บอกขจีหน่อยนะ\n\n"
+        f"{series['logline']}\n\n"
+        + (f"{ep['question']}\nคอมเมนต์บอกขจีหน่อยนะ\n\n" if ep.get("question") else "") +
         "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts #ขจี #เรื่องสั้น"
     ) if ep.get("standalone") else (
         f"{series['logline']}\n\nคุณจะเลือกทางไหน?\n{choices}\n\n"
