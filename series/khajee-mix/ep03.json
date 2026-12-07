@@ -1,7 +1,7 @@
 {
   "number": 3,
   "title": "ตีสาม ลูกค้าจ่ายเป็นใบไม้",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "ถ้าเป็นคุณ จะรับใบไม้ของยายไหม",
@@ -74,5 +74,23 @@
       "duration_seconds": 4,
       "camera": "out"
     }
-  ]
+  ],
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 7,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 1 hook shot static for 8 s",
+      "scenes 1-3 and 5 share the counter medium shot",
+      "scene 7 coins cramped near the caption"
+    ],
+    "reviewed_at": "2026-12-07T17:24:57+00:00"
+  },
+  "youtube_video_id": "J89duNxDOIc",
+  "published_at": "2026-12-08T18:00:00+07:00"
 }
