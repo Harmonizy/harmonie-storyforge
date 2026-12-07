@@ -73,5 +73,22 @@
     "issues": [],
     "reviewed_at": "2026-12-07T12:49:56+00:00"
   },
-  "drafted_by": "claude"
+  "drafted_by": "claude",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "Scene 1: bigger clippers",
+      "Scene 4: clearer clock time change",
+      "Scene 5: bigger window silhouette",
+      "Scene 6: beam from Mom's hand"
+    ],
+    "reviewed_at": "2026-12-07T12:53:48+00:00"
+  }
 }
