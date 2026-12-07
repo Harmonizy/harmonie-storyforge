@@ -5,9 +5,10 @@ in many genres. Viewers vote for choice A, B or C in the comments; the next epis
 winning choice.
 
 **The lead is ขจี (Khajee)** (`characters/khajee.json`, SVG group in `characters/khajee.svg`): every new
-series stars him, in any genre: cozy mystery, adventure, fantasy, comedy, heartwarming slice of life,
-what-if science of a fantasy, gentle Thai folklore, light spooky. He is gentle, cheerful, curious,
-playful and innocent, so keep stories suitable for a wide audience (no gore, no cruelty to him).
+series stars him, in any genre: horror, thriller, crime, dark folklore, action, mystery, comedy, fantasy,
+what-if, slice of life. He is gentle, cheerful, curious, playful and innocent, which makes a strong
+contrast in dark stories. **Audience (owner, 2026-12-07): not a kids' channel** (`made_for_kids: false`);
+violence, fear and dark themes are allowed within YouTube's rules (see Content rules below).
 Art style, proportions and setting may change per series, but his colours and identity never do
 (the `identity_lock` in the JSON); use the JSON's `appearance` wording verbatim in visual prompts and
 start his art from the SVG group. Study hits for formats and craft (`research/2026-12-04-hits-vidiq.md`),
@@ -106,8 +107,13 @@ story studio:
   that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
   it out when ขจี speaks (his mouth moves; `"talk": false` keeps it still when the line is only his thoughts). At most two different voices per episode. A scene may add one
   `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
-- Original work only: no gore, sexual content, self-harm instructions, real people, or
-  copyrighted characters. Never reuse the previous episode's structure or lines.
+- **Content rules = YouTube's Community Guidelines** (violent or graphic content policy,
+  support.google.com/youtube/answer/2802008): dramatized violence is fine when it is clearly fiction
+  (animation helps); avoid graphic gore, torture or dismemberment shown in detail, and titles meant to shock,
+  because they get the video age-restricted (hidden from signed-out and under-18 viewers, which kills Shorts
+  reach) or removed. Never: sexual content, self-harm instructions, real people or real victims of real crimes,
+  harm to children shown graphically, hate. Original work only, no copyrighted characters. Never reuse the
+  previous episode's structure or lines.
 - Save as `status: "draft"`, `quality: null`. Set `character_deaths` and update `alive` in
   `series.json` if someone dies.
 
