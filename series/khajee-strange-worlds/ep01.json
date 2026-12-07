@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "โลกที่พูดได้วันละสิบคำ",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "เหลือคำเดียว จะพูดคำไหนกับยาย?",
@@ -121,5 +121,7 @@
       "Scene 5: draw the cake flat in the sand"
     ],
     "reviewed_at": "2026-12-07T12:40:18+00:00"
-  }
+  },
+  "youtube_video_id": "B3jOhzIJg1c",
+  "published_at": "2026-12-07T21:30:00+07:00"
 }
