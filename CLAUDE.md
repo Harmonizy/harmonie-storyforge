@@ -338,7 +338,10 @@ The channel owner asked for a fully automatic daily upload. For one approved epi
 release slot (oldest approved first):
 
 1. `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.5+, none below 7).
-2. `python storyforge.py upload SLUG N` — stages the MP4 on the `videos` branch, calls Windsor.ai's
+2. `python storyforge.py upload SLUG N` — **with `YT_CLIENT_ID`, `YT_CLIENT_SECRET` and `YT_REFRESH_TOKEN` set it uploads
+   straight to the YouTube Data API (`youtube_api.py`, owner 2026-12-07: free quota of about 6 uploads a day;
+   Windsor's plan allows 1)**, scheduled with `publishAt`, `selfDeclaredMadeForKids: false`. Without them it
+   falls back to Windsor: it stages the MP4 on the `videos` branch, calls Windsor.ai's
    `upload_video` through the Connectors REST API with `WINDSOR_API_KEY` (no MCP plugin needed),
    uploads as private with `publish_at` so YouTube releases it at the slot, and marks the
    episode published with the returned video id. `upload-info SLUG N` previews the parameters.

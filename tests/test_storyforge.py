@@ -656,3 +656,33 @@ def test_visual_gate_average_rule():
     avg = {"scores": {"readability": 7, "staging": 7, "color": 8, "character": 7, "motion": 8}}
     assert not sf.visual_passes(avg)
     assert not sf.visual_passes(None)
+
+
+def test_upload_uses_youtube_api_when_configured(data, tmp_path, monkeypatch):
+    import io, json as _json
+    monkeypatch.setattr(sf, "MEDIA_DIR", tmp_path / "media")
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "the-13th-door-ep01.mp4").write_bytes(b"fake mp4")
+    for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
+        monkeypatch.setenv(k, "x")
+    write_ep(data, "the-13th-door", make_episode(status="approved", quality=GOOD_REVIEW, visual_quality=GOOD_VISUAL))
+    calls = []
+
+    class Resp(io.BytesIO):
+        def __init__(self, body, headers=None):
+            super().__init__(body); self.headers = headers or {}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def opener(req, timeout=None):
+        calls.append((req.get_method(), req.full_url))
+        if "oauth2" in req.full_url:
+            return Resp(b'{"access_token": "t"}')
+        if req.get_method() == "POST":
+            meta = _json.loads(req.data)
+            assert meta["status"]["selfDeclaredMadeForKids"] is False
+            return Resp(b"", {"Location": "https://upload.example/x"})
+        return Resp(b'{"id": "VID123"}')
+    out = sf.upload("the-13th-door", 1, opener=opener, push=False)
+    assert "VID123" in out and [m for m, _ in calls] == ["POST", "POST", "PUT"]
+    assert sf.load_episode("the-13th-door", 1)["youtube_video_id"] == "VID123"

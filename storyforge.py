@@ -840,6 +840,16 @@ def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -
     if now_:
         params["privacy_status"] = "public"
         params.pop("publish_at")
+    import youtube_api
+    if youtube_api.configured() and os.environ.get("UPLOADER", "auto") != "windsor":
+        # owner, 2026-12-07: YouTube Data API directly (about 6 uploads a day free) instead of Windsor's 1 a day
+        try:
+            video_id = youtube_api.upload_video(video_path(slug, number), params, **({"opener": opener} if opener else {}))
+        except youtube_api.YouTubeAPIError as e:
+            raise StoryForgeError(str(e)) from None
+        released = params.get("publish_at") or now().isoformat(timespec="seconds")
+        publish(slug, number, video_id, released)
+        return f"{slug} ep{number:02d} uploaded: https://www.youtube.com/watch?v={video_id} (public {'now' if now_ else 'at ' + released})"
     params["video_url"] = stage_video(slug, number, push=push)
     result = None
     for attempt in range(len(UPLOAD_RATE_LIMIT_WAITS) + 1):
