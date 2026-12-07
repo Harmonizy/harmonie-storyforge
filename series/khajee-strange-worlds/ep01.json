@@ -104,5 +104,22 @@
     ],
     "reviewed_at": "2026-12-06T15:40:00+07:00"
   },
-  "drafted_by": "claude (pilot)"
+  "drafted_by": "claude (pilot)",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 7,
+      "color": 8,
+      "character": 7,
+      "motion": 8
+    },
+    "issues": [
+      "Scene 7/11: framing crops Grandma at the left edge",
+      "Scene 9: hold the bouquet out toward Grandma",
+      "Scene 10: make the beads visibly travel from her head to his",
+      "Scene 5: draw the cake flat in the sand"
+    ],
+    "reviewed_at": "2026-12-07T12:40:18+00:00"
+  }
 }

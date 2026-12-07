@@ -16,4 +16,4 @@ that is not enough (at most 5 episodes a day). Before writing, read the series' 
 4. Draw the scene SVGs for approved episodes (CLAUDE.md "Drawing the scenes"); reuse character
    groups from earlier episodes.
 5. `python storyforge.py render SLUG N` — voice-over (one TTS request per clip, never a test or a
-   redo), music, captions. Then the visual gate: `python storyforge.py frames SLUG N`, a fresh subagent scores readability, staging, color, character, motion (see CLAUDE.md); save `visual_quality`; fix art and re-render until every score is 8+. Commit the new `series/*/voice/` clips.
+   redo), music, captions. Then the visual gate: `python storyforge.py frames SLUG N`, a fresh subagent scores readability, staging, color, character, motion (see CLAUDE.md); save `visual_quality`; it passes at average 7.5+ with no score below 7 (one fix round if not; leftover issues go to the next episode). Commit the new `series/*/voice/` clips.

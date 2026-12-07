@@ -187,9 +187,12 @@ understood at phone size, key prop and face above the caption), `staging` (set a
 varied shots, characters grounded), `color` (rich, story-fitting palette, he pops, bright enough),
 `character` (ขจี on-model with the identity lock, faces/poses match the lines, other characters drawn
 properly, not stick figures) and `motion` (something moves in every scene, camera varies). Save it as
-`"visual_quality": {"approved": true, "scores": {...}, "issues": [], "reviewed_at": "..."}`; `upload`
-refuses an episode unless approved and every score is at least 8. A failed review: fix the art against
-the issues, re-render (voice clips are reused, no quota) and review again until it passes.
+`"visual_quality": {"approved": true, "scores": {...}, "issues": [], "reviewed_at": "..."}`. **Rule (owner, 2026-12-07,
+after 16 rounds where reviewers contradicted each other):** `frames` first runs a script check (every scene drawn,
+something animated); then ONE fresh reviewer; `upload` passes it when the average of the five scores is at least 7.5
+and none is below 7 (`VISUAL_MIN_AVG`, `VISUAL_MIN_SCORE`). A failed review: fix the issues once, re-render (voice
+clips are reused) and review once more. The reviewer's other issues go into the next episodes' art, not more rounds;
+real viewer retention (`insights`) is the final judge of what art works.
 
 **Art styles per series:** a series may pick its own art style in `bible.visual_style` (flat vector,
 storybook watercolour look, paper cut-out, chibi, pixel, ink-and-wash folklore...). ขจี is redrawn in

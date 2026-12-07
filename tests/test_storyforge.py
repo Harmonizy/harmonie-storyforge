@@ -646,3 +646,13 @@ def test_upload_refuses_without_visual_review(data, tmp_path, monkeypatch):
     with pytest.raises(sf.StoryForgeError, match="visual review"):
         sf.upload("the-13th-door", 1, push=False)
     assert sf.load_episode("the-13th-door", 1)["status"] == "approved"
+
+
+def test_visual_gate_average_rule():
+    ok = {"scores": {"readability": 8, "staging": 7, "color": 8, "character": 7, "motion": 8}}
+    assert sf.visual_passes(ok)
+    low = {"scores": {**ok["scores"], "motion": 6, "color": 10}}
+    assert not sf.visual_passes(low)
+    avg = {"scores": {"readability": 7, "staging": 7, "color": 8, "character": 7, "motion": 8}}
+    assert not sf.visual_passes(avg)
+    assert not sf.visual_passes(None)

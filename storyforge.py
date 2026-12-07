@@ -140,6 +140,37 @@ def quality_passes(review: dict | None, minimum: int | None = None, keys: list[s
         return False
 
 
+VISUAL_MIN_AVG = float(os.environ.get("VISUAL_MIN_AVG", "7.5"))   # owner 2026-12-07: one reviewer,
+VISUAL_MIN_SCORE = int(os.environ.get("VISUAL_MIN_SCORE", "7"))     # average 7.5+, no score below 7
+
+
+def visual_passes(review: dict | None) -> bool:
+    """The visual gate: one fresh reviewer, average of VISUAL_KEYS >= VISUAL_MIN_AVG, none below VISUAL_MIN_SCORE."""
+    if not review or not isinstance(review.get("scores"), dict):
+        return False
+    try:
+        vals = [int(review["scores"][k]) for k in VISUAL_KEYS]
+    except (KeyError, TypeError, ValueError):
+        return False
+    return min(vals) >= VISUAL_MIN_SCORE and sum(vals) / len(vals) >= VISUAL_MIN_AVG
+
+
+def art_problems(slug: str, number: int) -> list[str]:
+    """Checks a script can make on the scene art: every scene drawn, and something animated in each."""
+    ep = load_episode(slug, number)
+    art = SERIES_DIR / slug / "art" / f"ep{number:02d}"
+    out = []
+    for k in range(1, len(ep.get("scenes", [])) + 1):
+        f = art / f"scene{k}.svg"
+        if not f.exists():
+            out.append(f"scene{k}.svg missing")
+            continue
+        text = f.read_text(encoding="utf-8")
+        if "fx-" not in text and 'class="alt' not in text and 'data-char=' not in text:
+            out.append(f"scene{k}: nothing animated")
+    return out
+
+
 CAMERA_MOVES = ("in", "out", "up", "down", "left", "right", "still")
 SFX = ("pop", "whoosh", "tick", "boing", "sting", "chime")  # synthesised in audio.py  # render/render.mjs MOVES
 
@@ -798,9 +829,9 @@ def upload(slug: str, number: int, opener=None, push=True, now_: bool = False) -
     """
     if not video_path(slug, number).exists():
         render(slug, number)
-    if not quality_passes(load_episode(slug, number).get("visual_quality"), keys=VISUAL_KEYS):
-        raise StoryForgeError(f"{slug} ep{number:02d} needs a passing visual review (visual_quality, every score "
-                              f">= {QUALITY_MIN_SCORE}) of the rendered video before upload")
+    if not visual_passes(load_episode(slug, number).get("visual_quality")):
+        raise StoryForgeError(f"{slug} ep{number:02d} needs a passing visual review (visual_quality: average >= "
+                              f"{VISUAL_MIN_AVG}, no score below {VISUAL_MIN_SCORE}) of the rendered video before upload")
     params = upload_info(slug, number)
     today = now().astimezone(BANGKOK).date()
     if (not now_ and parse_ts(params["publish_at"]).astimezone(BANGKOK).date() != today
@@ -1430,6 +1461,9 @@ def main(argv=None) -> int:
         elif args.cmd == "stage-video":
             print(stage_video(args.slug, args.number))
         elif args.cmd == "frames":
+            problems = art_problems(args.slug, args.number)
+            if problems:
+                raise StoryForgeError("art check failed: " + "; ".join(problems))
             print("\n".join(_rel(p) for p in frame_sheets(args.slug, args.number)))
         elif args.cmd == "upload-info":
             print(json.dumps(upload_info(args.slug, args.number), ensure_ascii=False, indent=2))
