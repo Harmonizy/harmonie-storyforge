@@ -337,7 +337,8 @@ The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
 The channel owner asked for a fully automatic daily upload. For one approved episode per free
 release slot (oldest approved first):
 
-1. `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.5+, none below 7).
+1. MP4s live in `media/`, which is not in git: a fresh session has none, and `upload` re-renders from the committed art and
+   voice clips (no TTS quota). `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.5+, none below 7).
 2. `python storyforge.py upload SLUG N` — **with `YT_CLIENT_ID`, `YT_CLIENT_SECRET` and `YT_REFRESH_TOKEN` set it uploads
    straight to the YouTube Data API (`youtube_api.py`, owner 2026-12-07: free quota of about 6 uploads a day;
    Windsor's plan allows 1)**, scheduled with `publishAt`, `selfDeclaredMadeForKids: false`. Without them it
