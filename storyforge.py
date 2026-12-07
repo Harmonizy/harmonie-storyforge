@@ -38,7 +38,7 @@ MIN_VOTES = int(os.environ.get("MIN_VOTES", "10"))
 QUALITY_MIN_SCORE = int(os.environ.get("QUALITY_MIN_SCORE", "8"))  # owner, 2026-12-05: every score 8+
 LEGACY_MIN_SCORE = 7  # the gate before 2026-12-05: episodes released under it stay valid
 MAX_ACTIVE_SERIES = int(os.environ.get("MAX_ACTIVE_SERIES", "6"))
-DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "4"))  # owner, 2026-12-05: 4 a day, to test more formats faster
+DAILY_MIN_UPLOADS = int(os.environ.get("DAILY_MIN_UPLOADS", "6"))  # owner, 2026-12-08: 6 a day (YouTube Data API free quota)
 WINDSOR_TIMEOUT = int(os.environ.get("WINDSOR_TIMEOUT_SECONDS", "600"))  # first pulls of a range can be slow
 # Windsor.ai trial plans only return the last 30 days; raise this after upgrading.
 SYNC_DAYS = int(os.environ.get("WINDSOR_HISTORY_DAYS", "30"))
@@ -550,7 +550,7 @@ def publish(slug: str, number: int, video_id: str, published_at: str | None = No
 
 BANGKOK = timezone(timedelta(hours=7))
 # Daily public release times, Bangkok time (comma-separated HH:MM).
-UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "17:00,18:30,20:00,21:30").split(",") if s.strip()]
+UPLOAD_SLOTS = [s.strip() for s in os.environ.get("UPLOAD_SLOTS", "16:00,17:00,18:00,19:00,20:00,21:30").split(",") if s.strip()]
 LONG_UPLOAD_SLOTS = [s.strip() for s in os.environ.get("LONG_UPLOAD_SLOTS", "21:00").split(",") if s.strip()]
 VIDEOS_BRANCH = os.environ.get("VIDEOS_BRANCH", "videos")
 UPLOAD_RATE_LIMIT_WAITS = (75, 120, 180)  # seconds to wait when YouTube rate-limits an upload

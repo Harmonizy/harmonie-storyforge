@@ -289,7 +289,7 @@ def test_upload_info(data):
     info = sf.upload_info("the-13th-door", 1, at=sf.datetime(2027, 1, 10, 9, 0, tzinfo=sf.BANGKOK))
     assert info["title"] == "THE 13TH DOOR EP.01 | ประตูบานที่ 13"
     assert info["made_for_kids"] is False and info["privacy_status"] == "private"
-    assert info["publish_at"] == "2027-01-10T17:00:00+07:00"  # first default slot
+    assert info["publish_at"] == "2027-01-10T16:00:00+07:00"  # first default slot
     assert "A – choice A" in info["description"] and "#Shorts" in info["description"]
 
 

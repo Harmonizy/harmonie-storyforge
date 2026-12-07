@@ -242,11 +242,11 @@ pause a series on one weak episode.
 For each series choose `continue`, `pause` (keeps failing to hold viewers), `complete`
 (story reached a natural ending) or `no_change`, and add at most one concrete lesson to
 `bible.learnings` (keep the last 10). Only change status after voting has closed.
-**4 Shorts a day (owner, 2026-12-05, to test formats faster; quality gate unchanged)** (`DAILY_MIN_UPLOADS`).
+**6 Shorts a day (owner, 2026-12-08: "upload more"; the YouTube Data API free quota allows about 6; quality gate unchanged)** (`DAILY_MIN_UPLOADS`).
 `status` prints today's count and how many approved episodes
 are waiting. A voted series gives about one episode every two days (24-hour vote), a standalone series one a
 day, so keep up to 6 series active (`max_active_series`, 6), mixing both: pause or complete the weakest by
-retention and subscribers first. Open a new series only when today's writable plus approved episodes are fewer than 4: an original premise starring
+retention and subscribers first. Open a new series only when today's writable plus approved episodes are fewer than 6: an original premise starring
 ขจี in the `series.json` format, in a genre the channel has not run lately, guided by the research files. Give every new series
 `"tts_order": ["gemini"]`, a Gemini `"voice"` (ขจี speaks: `Puck`) and `"vachana_voice": "th_m_1"`.
 **VachanaTTS is always the last resort (owner: its voice is poor).** Gemini's free tier counts requests and
@@ -356,8 +356,8 @@ day, only on StoryForge episodes, each logged in that day's `showrunner/YYYY-MM-
 
 ## Guardrails
 
-- 4 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 5 episodes written per day.
-  Release slots (`UPLOAD_SLOTS`, Bangkok): 17:00, 18:30, 20:00 and 21:30. The daily run is at 15:07 because
+- 6 new Shorts a day (`DAILY_MIN_UPLOADS`), at most 7 episodes written per day.
+  Release slots (`UPLOAD_SLOTS`, Bangkok): 16:00, 17:00, 18:00, 19:00, 20:00 and 21:30 (all after the 15:07 daily run). Long-form goes through Windsor, so it does not use the YouTube API quota. The daily run is at 15:07 because
   Windsor's shared YouTube upload capacity resets at midnight Pacific (15:00 Bangkok) and is used up by
   morning. When today's slots are used up and today has fewer than 2, `upload` releases immediately.
   At most one long-form video per day (21:00). Votes last
