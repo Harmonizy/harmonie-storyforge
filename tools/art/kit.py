@@ -1,0 +1,201 @@
+"""Reusable art kit for every StoryForge clip: framing, ขจี's ready-made animated moves, sets and props.
+
+    from kit import *            # svg, view, K, KM, P, MOVES, sets and props
+    S[1] = view(room() + KM("explain", 420, 1320) + clock(250, 520))
+
+Add new props, sets and moves HERE (not in an episode script) so the next clip can reuse them.
+Animation classes (`fx-*`, `alta`/`altb`) are defined in render/render.mjs, so scenes need no <style>.
+Cast (mom, dad, grandma, kid, uncle) comes from cast.py through P().
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cast import chibi  # noqa: E402
+
+DEFS = '''<defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2456"/><stop offset="1" stop-color="#4B4F9E"/></linearGradient>
+<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC6F2"/><stop offset="1" stop-color="#CDEBFA"/></linearGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3F8C"/><stop offset=".6" stop-color="#E9738A"/><stop offset="1" stop-color="#FFB86B"/></linearGradient>
+<radialGradient id="blue"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#8FE3FF"/><stop offset="1" stop-color="#3FA9F5" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+<radialGradient id="eerie"><stop offset="0" stop-color="#B8FFD9" stop-opacity=".9"/><stop offset="1" stop-color="#5FD6A0" stop-opacity="0"/></radialGradient></defs>'''
+TOPS, FEET = [], []
+
+
+def svg(*parts): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">{DEFS}{"".join(parts)}</svg>'
+
+
+def view(w, cx=540, cy=1000, z=1.0, fit=True):
+    """Frame a scene. fit=True zooms so every placed figure sits between the banner and the caption
+    (feet at screen y 1190); fit=False is a manual close-up centred on (cx, cy) at zoom z."""
+    if FEET and fit:
+        top, feet = min(TOPS), max(FEET)
+        z = min(z, 800 / (feet - top))
+        cy = feet - 290 / z
+    TOPS.clear(); FEET.clear()
+    return f'<g transform="translate({540-cx*z:.0f} {900-cy*z:.0f}) scale({z})">{w}</g>'
+
+
+def K(x, y, s=1.0, face="default", pose="down", chick=True):
+    """ขจี, feet at (x, y). Faces: default happy surprised sad worried determined.
+    Poses: down cheer wave point think wai sit."""
+    TOPS.append(y - (130 if pose == "sit" else 0) - (880 if chick else 800) * s - 120); FEET.append(y + 20)
+    c = "" if chick else ' data-chick="0"'
+    return f'<use data-char="khajee" data-face="{face}" data-pose="{pose}"{c} transform="translate({x} {y}) scale({s})"/>'
+
+
+def KA(x, y, s, face, pa, pb, chick=True, f2=None):
+    """ขจี swapping between two poses (and faces) every 0.7 s."""
+    return f'<g class="alta">{K(x, y, s, face, pa, chick)}</g><g class="altb">{K(x, y, s, f2 or face, pb, chick)}</g>'
+
+
+# Ready-made animated moves: (face A, pose A, face B, pose B, wrapper fx class or "")
+MOVES = {
+    "explain":   ("default", "point", "happy", "think", ""),
+    "excited":   ("happy", "cheer", "happy", "down", "fx-hop"),
+    "cheer":     ("happy", "cheer", "happy", "wave", ""),
+    "wave":      ("happy", "wave", "happy", "down", ""),
+    "scared":    ("surprised", "cheer", "worried", "down", "fx-shake"),
+    "shock":     ("surprised", "cheer", "surprised", "down", ""),
+    "worry":     ("worried", "think", "worried", "down", ""),
+    "think":     ("default", "think", "determined", "think", ""),
+    "listen":    ("default", "down", "surprised", "think", ""),
+    "sad":       ("sad", "down", "sad", "wai", ""),
+    "sorry":     ("worried", "wai", "sad", "wai", ""),
+    "determined": ("determined", "point", "determined", "down", ""),
+    "laugh":     ("happy", "cheer", "happy", "wai", "fx-hop"),
+    "walk":      ("happy", "down", "happy", "wave", "fx-walk"),
+    "sneak":     ("worried", "think", "determined", "down", "fx-walk"),
+    "sleepy":    ("sad", "sit", "default", "sit", ""),
+}
+
+
+def KM(move, x, y, s=1.0, chick=True):
+    """ขจี doing a ready-made move from MOVES."""
+    fa, pa, fb, pb, fx = MOVES[move]
+    body = KA(x, y, s, fa, pa, pb, chick, fb)
+    return f'<g class="{fx}">{body}</g>' if fx else body
+
+
+def P(*a, **k):
+    """A cast member from cast.py (kinds: mom dad grandma kid uncle), framed like ขจี."""
+    return chibi(*a, tops=TOPS, feet=FEET, **k)
+
+
+# ---------------- sets (each draws sky/wall + floor with a horizon near y 1180) ----------------
+def stars():
+    pts = [(120, 300), (300, 180), (520, 260), (760, 150), (950, 320), (200, 520), (860, 560), (620, 430), (420, 600), (1000, 700)]
+    return '<g class="fx-flicker" fill="#FFF6C9">' + "".join(f'<path d="M{x} {y-16} l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5z"/>' for x, y in pts) + '</g>'
+
+
+def moon(x=880, y=420): return f'<circle cx="{x}" cy="{y}" r="70" fill="#FFF3C4"/><circle cx="{x+25}" cy="{y-15}" r="62" fill="#3A4386"/>'
+
+
+def hill(extra=""):
+    """Night hilltop: indigo sky, stars, moon, lavender hills."""
+    return ('<rect x="-900" y="-600" width="2900" height="1800" fill="url(#night)"/>' + stars() + moon()
+            + '<g class="fx-drift" fill="#6A6FB8" opacity=".7"><ellipse cx="300" cy="700" rx="160" ry="30"/></g>'
+            + '<path d="M-900 1190 Q100 1080 540 1150 Q1000 1220 2000 1120 V2600 H-900z" fill="#8E7CC3"/>'
+            + '<path d="M-900 1300 Q300 1240 2000 1290 V2600 H-900z" fill="#7A68B4"/>' + extra)
+
+
+def room(extra="", dark=False, wall=None):
+    """Bedroom: wall, night window with moon, wall clock, wooden floor."""
+    wall = wall or ("#3B3F7E" if not dark else "#262A5C")
+    return (f'<rect x="-900" y="-600" width="2900" height="1800" fill="{wall}"/>'
+            '<rect x="700" y="420" width="260" height="300" rx="16" fill="#1B2456" stroke="#F2E2C4" stroke-width="16"/><circle cx="860" cy="500" r="40" fill="#FFF3C4"/>'
+            '<path d="M690 410 Q740 560 700 740 L660 740 Q690 560 650 410z" fill="#E98AA8"/>'
+            + clock(250, 520) +
+            '<rect x="-900" y="1180" width="2900" height="1400" fill="#B07A55"/><path d="M-900 1180 H2000" stroke="#8C5C3E" stroke-width="10"/>'
+            + extra)
+
+
+def yard(extra="", sky="day"):
+    """Thai house yard: sky, house wall with window, sandy ground."""
+    return (f'<rect x="-900" y="-600" width="2900" height="1800" fill="url(#{sky})"/><g class="fx-drift" fill="#FFFFFF"><ellipse cx="760" cy="300" rx="120" ry="30"/></g>'
+            '<path d="M560 560 L820 380 L1180 560z" fill="#D65A4A"/><rect x="600" y="560" width="560" height="620" fill="#F5D7A8"/>'
+            '<rect x="760" y="720" width="150" height="170" fill="#7CC6F2" stroke="#FFFFFF" stroke-width="12"/>'
+            '<rect x="-900" y="1180" width="2900" height="1400" fill="#F0D3A0"/>' + extra)
+
+
+def street(extra="", sky="dusk"):
+    """Soi at dusk: shophouses, lamp post, road."""
+    return (f'<rect x="-900" y="-600" width="2900" height="1800" fill="url(#{sky})"/>'
+            '<rect x="-200" y="620" width="420" height="560" fill="#6C5B9E"/><rect x="240" y="560" width="380" height="620" fill="#4F8FA8"/><rect x="640" y="640" width="520" height="540" fill="#C46F8A"/>'
+            '<g fill="#FFE29A" class="fx-flicker"><rect x="-120" y="720" width="90" height="90"/><rect x="320" y="680" width="90" height="90"/><rect x="760" y="760" width="90" height="90"/></g>'
+            '<rect x="-900" y="1180" width="2900" height="1400" fill="#5A5470"/><path d="M-900 1300 H2000" stroke="#F2E2C4" stroke-width="10" stroke-dasharray="60 50"/>' + extra)
+
+
+# ---------------- props ----------------
+def glow(x, y, r=260, kind="warm"): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#{kind})" class="fx-pulse"/>'
+
+
+def clock(x, y, h=0): return (f'<circle cx="{x}" cy="{y}" r="70" fill="#FFF8EA" stroke="#C9A97A" stroke-width="10"/>'
+                              f'<path d="M{x} {y} V{y-45}" stroke="#2B2230" stroke-width="8" stroke-linecap="round"/>'
+                              f'<path d="M{x} {y} L{x+30} {y+20}" stroke="#2B2230" stroke-width="8" stroke-linecap="round" transform="rotate({h*30} {x} {y})"/>')
+
+
+def bush(x, y, c="#3C3F86"): return f'<g fill="{c}"><circle cx="{x-70}" cy="{y-50}" r="70"/><circle cx="{x}" cy="{y-80}" r="90"/><circle cx="{x+80}" cy="{y-45}" r="70"/></g>'
+
+
+def lamp(x, y): return glow(x, y - 170, 230) + f'<rect x="{x-12}" y="{y-150}" width="24" height="150" fill="#8C5C3E"/><path d="M{x-70} {y-150} L{x-45} {y-230} H{x+45} L{x+70} {y-150}z" fill="#FFC76B"/><rect x="{x-60}" y="{y}" width="120" height="20" rx="8" fill="#8C5C3E"/>'
+
+
+def bed(x, y): return (f'<rect x="{x-330}" y="{y-200}" width="660" height="200" rx="30" fill="#F2A65A" stroke="#C97E3A" stroke-width="8"/>'
+                       f'<rect x="{x-330}" y="{y-330}" width="60" height="330" rx="20" fill="#8C5C3E"/><ellipse cx="{x-200}" cy="{y-215}" rx="90" ry="45" fill="#FFFFFF"/>')
+
+
+def orb(x, y, r=90, kind="blue"): return f'<g class="fx-float">{glow(x, y, r*2.2, kind)}<circle cx="{x}" cy="{y}" r="{r*0.45:.0f}" fill="#E8FAFF"/></g>'
+
+
+def balloon(x, y, sx, sy):
+    return (f'<path d="M{x} {y+95} Q{(x+sx)/2-40} {(y+sy)/2} {sx} {sy}" stroke="#FFFFFF" stroke-width="5" fill="none"/>'
+            f'<g class="fx-float">{glow(x, y, 190, "blue")}<ellipse cx="{x}" cy="{y}" rx="80" ry="95" fill="#5EC8FF" stroke="#2F8FD6" stroke-width="6"/>'
+            f'<ellipse cx="{x-28}" cy="{y-36}" rx="18" ry="28" fill="#FFFFFF" opacity=".8"/><path d="M{x-12} {y+95} h24 l-12 16z" fill="#2F8FD6"/></g>')
+
+
+def snack(x, y): return f'<g transform="translate({x} {y}) rotate(-10)"><path d="M-55 -70 H55 L45 70 H-45z" fill="#FF5E8A" stroke="#C93D66" stroke-width="6"/><circle cx="0" cy="0" r="26" fill="#FFE07A"/></g>'
+
+
+def scope(x, y): return (f'<g stroke="#2B2230" stroke-width="10" stroke-linecap="round"><path d="M{x} {y} l-50 -230 M{x} {y} l50 -230 M{x} {y} v-230"/></g>'
+                         f'<g transform="translate({x} {y-250}) rotate(-35)"><rect x="-110" y="-32" width="230" height="64" rx="22" fill="#FF8C5A" stroke="#C9653D" stroke-width="6"/><rect x="110" y="-42" width="40" height="84" rx="10" fill="#FFD27A"/></g>')
+
+
+def clippers(x, y, s=1.0): return f'<g transform="translate({x} {y}) rotate(-20) scale({s})"><rect x="-60" y="-16" width="120" height="32" rx="14" fill="#C9D3E8" stroke="#6E7A99" stroke-width="5"/><rect x="-60" y="-34" width="110" height="16" rx="8" fill="#AEB9D6"/></g>'
+
+
+def beam(x, y, tx, ty): return f'<path d="M{x} {y} L{tx-160} {ty} L{tx+160} {ty}z" fill="#FFE9A8" opacity=".55" class="fx-flicker"/>'
+
+
+def zz(x, y): return f'<g class="fx-float"><path d="M{x} {y} h40 l-40 40 h40" stroke="#FFFFFF" stroke-width="7" fill="none"/><path d="M{x+50} {y-60} h28 l-28 28 h28" stroke="#FFFFFF" stroke-width="6" fill="none"/></g>'
+
+
+def sparkles(x, y, c="#FFE07A"): return f'<g class="fx-pulse" fill="{c}">' + "".join(f'<path d="M{x+dx} {y+dy-20} l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6z"/>' for dx, dy in ((-160, -40), (150, -80), (-90, -170), (110, 40), (0, -220))) + '</g>'
+
+
+def shock_lines(x, y): return f'<g class="fx-shake" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"><path d="M{x-90} {y} l-40 -30 M{x+90} {y} l40 -30 M{x} {y-90} v-50"/></g>'
+
+
+def notes(x, y, c="#FFFFFF"): return f'<g class="fx-float" fill="{c}"><circle cx="{x}" cy="{y}" r="16"/><path d="M{x+14} {y} V{y-70} l40 14 v20 l-30 -10 V{y}" /><circle cx="{x+80}" cy="{y-40}" r="14"/><path d="M{x+92} {y-40} V{y-100}" stroke="{c}" stroke-width="7"/></g>'
+
+
+def thought(x, y, inner=""): return (f'<g class="fx-float"><ellipse cx="{x}" cy="{y}" rx="190" ry="150" fill="#FFF8EA" stroke="#C9A97A" stroke-width="8"/>'
+                                     f'<circle cx="{x-150}" cy="{y+170}" r="22" fill="#FFF8EA"/>{inner}</g>')
+
+
+def oil_lamp(x, y): return glow(x, y - 10, 110) + f'<path d="M{x-40} {y+60} h80 l-15 -60 h-50z" fill="#B07A55"/><path d="M{x} {y-50} q-22 30 0 50 q22 -20 0 -50z" fill="#FF9F43"/>'
+
+
+def falling(svg_piece): return f'<g class="fx-fall">{svg_piece}</g>'
+
+
+def chick(x, y, s=1.0, cls="fx-hop"):
+    """Puifai on her own (when she leaves the beret): a small yellow chick that hops."""
+    return (f'<g class="{cls}"><g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="0" rx="42" ry="36" fill="#FFE08A" stroke="#E0B54A" stroke-width="5"/>'
+            '<circle cx="18" cy="-30" r="26" fill="#FFE08A" stroke="#E0B54A" stroke-width="5"/><circle cx="26" cy="-34" r="5" fill="#2B2230"/>'
+            '<path d="M42 -28 l18 6 l-18 6z" fill="#FF9F43"/><path d="M-20 -4 q-20 -10 -30 8" stroke="#E0B54A" stroke-width="6" fill="none"/></g></g>')
+
+
+def save(out, scenes):
+    os.makedirs(out, exist_ok=True)
+    for n, body in scenes.items():
+        open(f"{out}/scene{n}.svg", "w").write(svg(body))
+    print(len(scenes), "scenes")

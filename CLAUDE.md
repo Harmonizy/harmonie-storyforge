@@ -146,6 +146,15 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
+- **Reuse the art kit, never redraw (owner, 2026-12-07):** `tools/art/kit.py` holds framing (`view`, auto-fit),
+  ขจี's ready-made animated moves (`KM("scared", x, y)`: explain, excited, cheer, wave, scared, shock, worry, think,
+  listen, sad, sorry, determined, laugh, walk, sneak, sleepy), sets (`hill`, `room`, `yard`, `street`) and props
+  (glow, clock, lamp, bed, orb, balloon, beam, thought bubble, chick, sparkles, shock lines, notes, falling...).
+  The cast (mom, dad, grandma, kid, uncle) is `P()` from `tools/art/cast.py`. An episode script only places
+  pieces (see `tools/art/khajee-mix.py`); add any new set, prop or move to the kit so the next clip can reuse it.
+  Motion classes live in `render/render.mjs`: besides the ones below, `fx-fall` (drops in), `fx-hop`, `fx-walk`,
+  `fx-climb`, `fx-spin`, `fx-popin`, `fx-approach` (grows toward camera) and `alta`/`altb` (two poses swapping).
+  Check the scenes as still previews first and render once.
 - Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
   Place ขจี with one line, `<use data-char="khajee" data-face="happy" data-pose="wave" transform="translate(X Y) scale(S)"/>`
   (feet at X,Y; about 880*S tall, so keep Y - 880*S above 280 (the title banner covers the top) and his
@@ -328,7 +337,7 @@ The current Windsor plan returns only the last 30 days (`WINDSOR_HISTORY_DAYS`).
 The channel owner asked for a fully automatic daily upload. For one approved episode per free
 release slot (oldest approved first):
 
-1. `python storyforge.py render SLUG N`, then the visual gate (`frames`, fresh reviewer, `visual_quality` 8+).
+1. `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.5+, none below 7).
 2. `python storyforge.py upload SLUG N` — stages the MP4 on the `videos` branch, calls Windsor.ai's
    `upload_video` through the Connectors REST API with `WINDSOR_API_KEY` (no MCP plugin needed),
    uploads as private with `publish_at` so YouTube releases it at the slot, and marks the

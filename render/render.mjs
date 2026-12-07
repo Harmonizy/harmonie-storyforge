@@ -57,7 +57,23 @@ const FX_CSS = `
 @keyframes fxshake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}}
 .fx-talk{animation:fxtalk .36s steps(1) infinite}
 .fx-talk-off{animation:fxtalk .36s steps(1) infinite;animation-delay:-.18s}
-@keyframes fxtalk{0%{opacity:1}50%{opacity:0}}`;
+@keyframes fxtalk{0%{opacity:1}50%{opacity:0}}
+.alta{animation:altk 1.4s steps(1) infinite}.altb{animation:altk 1.4s steps(1) infinite;animation-delay:-.7s}
+@keyframes altk{0%{opacity:1}50%{opacity:0}}
+.fx-fall{animation:fxfall 2.2s cubic-bezier(.5,0,1,.6) infinite}
+@keyframes fxfall{0%{transform:translateY(-520px);opacity:0}10%{opacity:1}55%,100%{transform:translateY(0);opacity:1}}
+.fx-hop{animation:fxhop .9s ease-out infinite}
+@keyframes fxhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-70px)}}
+.fx-walk{animation:fxwalk 3.2s ease-in-out infinite alternate}
+@keyframes fxwalk{from{transform:translateX(-130px)}to{transform:translateX(130px)}}
+.fx-climb{animation:fxclimb 3s ease-in-out infinite}
+@keyframes fxclimb{0%{transform:translate(0,0)}80%,100%{transform:translate(40px,-320px)}}
+.fx-spin{transform-box:fill-box;transform-origin:50% 50%;animation:fxspin 2.4s linear infinite}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+.fx-popin{transform-box:fill-box;transform-origin:50% 100%;animation:fxpopin .5s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes fxpopin{from{transform:scale(0)}to{transform:scale(1)}}
+.fx-approach{transform-box:fill-box;transform-origin:50% 50%;animation:fxapproach 4s ease-in both}
+@keyframes fxapproach{from{transform:scale(.35)}to{transform:scale(1)}}`;
 const ANIM_FPS = 15;
 
 // Camera moves per scene (manifest "camera", else cycled), as zoompan expressions of p = 0..1.
