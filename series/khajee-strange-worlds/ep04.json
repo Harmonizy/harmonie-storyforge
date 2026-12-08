@@ -1,0 +1,69 @@
+{
+  "number": 4,
+  "title": "โลกที่ถอยหนึ่งก้าว เวลาย้อนหนึ่งนาที",
+  "status": "draft",
+  "continues_from": null,
+  "standalone": true,
+  "scenes": [
+    {
+      "narration": "ผมถอยหลังหนึ่งก้าว นาฬิกาก็ย้อนไปหนึ่งนาที! คืนนี้มีดาวตกดวงเดียว ผมต้องขอพรให้ทัน",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), stepping backwards, amazed, the clock tower hands spinning back",
+      "duration_seconds": 6,
+      "sfx": "chime",
+      "camera": "in"
+    },
+    {
+      "narration": "ฟิ้ว! ดาวตกมาแล้ว แต่ผมดันจามฮัดชิ้ว พลาดเลย",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, a shooting star streaks past while Khajee sneezes with eyes shut",
+      "duration_seconds": 4,
+      "sfx": "sting"
+    },
+    {
+      "narration": "ผมถอยหนึ่งก้าว ดาวลอยกลับขึ้นฟ้า ผมกับปุยฝ้ายบนหมวกเบเร่ต์ยังจำได้ทุกอย่าง",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee walking backwards, the shooting star sliding back up, clock hands turning back, Puifai Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret on his beret",
+      "duration_seconds": 6,
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "รอบสอง ปุยฝ้ายตื่นเต้นจนกระพือปีกบังตาผมพอดี",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Puifai, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret, flapping her wings right over Khajee's eyes",
+      "duration_seconds": 5,
+      "sfx": "boing"
+    },
+    {
+      "narration": "ถอยอีกก้าว รอบสาม ผมจ้องไม่กะพริบเลย",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), staring wide-eyed at the sky, clock hands spinning back",
+      "duration_seconds": 4,
+      "sfx": "tick"
+    },
+    {
+      "narration": "ดาวตกลงมาแล้ว! ผมขอให้ได้ดูดาวกับปุยฝ้ายทุกคืน",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), hands raised in a happy wish as the star crosses the sky, sparkles",
+      "duration_seconds": 5,
+      "sfx": "chime"
+    },
+    {
+      "narration": "ปุยฝ้ายได้ยินแล้วอยากขอพรบ้าง เธอเลยถอยหลังหนึ่งก้าว",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Puifai, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret, hopping backwards on the grass, clock hands spinning back",
+      "duration_seconds": 5,
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "เวลาย้อนกลับไป แล้วผมก็จามฮัดชิ้วอีกรอบ!",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee sneezing again, Puifai facepalming with a wing",
+      "duration_seconds": 4,
+      "sfx": "boing",
+      "camera": "in"
+    },
+    {
+      "narration": "ถ้าย้อนเวลาได้หนึ่งนาที คุณจะย้อนไปทำอะไรครับ",
+      "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), laughing and waving at the viewer, Puifai beside him",
+      "duration_seconds": 4,
+      "camera": "out"
+    }
+  ],
+  "character_deaths": [],
+  "quality": null,
+  "drafted_by": "claude (take 3)",
+  "question": "ย้อนเวลาได้หนึ่งนาที จะย้อนไปทำอะไร"
+}

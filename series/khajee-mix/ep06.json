@@ -1,0 +1,83 @@
+{
+  "number": 6,
+  "title": "ตีสองได้ยินเสียงในครัว ที่แท้คือพ่อ",
+  "status": "approved",
+  "continues_from": null,
+  "standalone": true,
+  "scenes": [
+    {
+      "narration": "ตีสองแล้ว แต่ในครัวมีเสียงกร๊อบแกร๊บ!",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), surprised in pyjama-dark room",
+      "duration_seconds": 3,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ผมกับปุยฝ้ายย่องลงบันได ทีละขั้น ทีละขั้น",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), tiptoeing toward the kitchen",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "ไฟตู้เย็นสว่างวาบ มีเงาตัวโตนั่งยอง ๆ อยู่หน้าตู้",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, a big dark silhouette crouching in front of the glowing fridge, Khajee peeking",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "เงานั้นค่อย ๆ หันมา ในมือถือชามบะหมี่ควันฉุย",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, close-up of Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile turning around holding a steaming noodle bowl, caught",
+      "duration_seconds": 5,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "พ่อเองครับ! พ่อที่บอกทุกคนว่ากำลังลดน้ำหนักอยู่",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), pointing at Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile who freezes with the bowl",
+      "duration_seconds": 4,
+      "sfx": "boing"
+    },
+    {
+      "narration": "ชู่ว! อย่าบอกแม่นะ พ่อแบ่งให้ครึ่งชามเลย",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile, finger on lips, offering the noodle bowl to Khajee",
+      "duration_seconds": 5,
+      "speaker": "พ่อ"
+    },
+    {
+      "narration": "กลิ่นหอมมาก ปุยฝ้ายน้ำลายไหล ผมเริ่มใจอ่อนแล้ว",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), tempted, sniffing the steam, Puifai staring at the bowl",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "แต่แม่ฝากไว้ว่า ให้ผมช่วยเตือนพ่อเรื่องกินเค็ม",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), thinking hard, torn between Dad and the promise",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "แล้วเสียงฝีเท้าแม่ก็ดังลงบันไดมา!",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee and Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile panicking, footsteps from the stairs",
+      "duration_seconds": 4,
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "ถ้าเป็นคุณ จะฟ้องแม่ หรือช่วยพ่อซ่อนชาม พิมพ์มาเลย",
+      "visual_prompt": "16-bit pixel art night kitchen in a Thai house, navy brick wall, the open fridge as the one light source with a hard cold beam, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), waving at the viewer, Dad hiding the bowl behind his back",
+      "duration_seconds": 5,
+      "camera": "out"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [
+      "scene 7-8 wording tightened per review"
+    ],
+    "reviewed_at": "2026-12-08T09:47:45+00:00"
+  },
+  "drafted_by": "claude (rewrite of gemini draft)",
+  "question": "จะฟ้องแม่ หรือช่วยพ่อซ่อนชาม"
+}

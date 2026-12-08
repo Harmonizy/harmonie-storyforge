@@ -64,6 +64,7 @@ const FX_CSS = `
 @keyframes wfk{0%{opacity:1}25%{opacity:0}}
 .fx-stroll{animation:fxstroll 7s linear both}.fx-stroll-l{animation:fxstroll 7s linear both reverse}
 @keyframes fxstroll{from{transform:translateX(-240px)}to{transform:translateX(240px)}}
+.fx-rewind{transform-box:fill-box;transform-origin:50% 100%;animation:fxspin 1.2s linear infinite reverse}
 .fx-fall{animation:fxfall 2.2s cubic-bezier(.5,0,1,.6) infinite}
 @keyframes fxfall{0%{transform:translateY(-520px);opacity:0}10%{opacity:1}55%,100%{transform:translateY(0);opacity:1}}
 .fx-hop{animation:fxhop .9s ease-out infinite}

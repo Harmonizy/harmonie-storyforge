@@ -33,13 +33,20 @@
       "personality": "small, shy",
       "appearance": "neighbour kid, chibi, short brown hair, orange shirt, blue shorts",
       "alive": true
+    },
+    {
+      "name": "พ่อ",
+      "personality": "ใจดี ขี้เล่น แอบตะกละ ชอบอ้างว่ากำลังลดน้ำหนัก",
+      "appearance": "Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile",
+      "alive": true
     }
   ],
   "voice": "Puck",
   "voices": {
     "แม่": "Kore",
     "น้องข้างบ้าน": "Leda",
-    "ยาย": "Kore"
+    "ยาย": "Kore",
+    "พ่อ": "Charon"
   },
   "tts_order": [
     "gemini"

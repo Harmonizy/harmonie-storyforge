@@ -23,7 +23,7 @@ C = {
     "skin": "#FFE4C9", "blush": "#F3ACA0", "tan": "#D98E6A",
     "hair": "#FFE5A0", "hair2": "#DDB66B", "dkgreen": "#354824", "green": "#597C36", "lime": "#86A64E",
     "moss": "#3C5428", "brown": "#705038", "dkbrown": "#3C2A20", "trim": "#F4CF73",
-    "red": "#C8202E", "dkred": "#8E1020", "hot": "#FF4A4A", "neon": "#18B4E8", "dkneon": "#0E5A7A", "ice": "#7FF0FF",
+    "red": "#C8202E", "dkred": "#8E1020", "hot": "#FF4A4A", "lavender": "#B7A6E8", "neon": "#18B4E8", "dkneon": "#0E5A7A", "ice": "#7FF0FF",
 }
 ACCENTS = {"red": ("dkred", "red", "hot"), "neon": ("dkneon", "neon", "ice")}
 
@@ -842,3 +842,233 @@ def p_notes(l, x, y):
 
 def p_orb(l, x, y):
     l.ellipse(x, y, 5, 5, "ice"); l.dot(x - 2, y - 2, "white")
+
+
+# ------------------------------------------------------------------ yard + garden props (khajee-friendly-spirits)
+def yard(bg: Layer, light: Layer, time="morning"):
+    """Thai wooden house front yard in early-morning light: house on the left, packed-earth yard, low sun on the right."""
+    cols = {"morning": ("navy", "dusk", "sky", "mist", "blush"), "night": ("void", "night", "navy", "slate")}[time]
+    vgrad(bg, 0, FLOOR, cols)
+    if time == "night":
+        stars(bg)
+    r = random.Random(11)
+    for cx, cy in ((40, 40), (120, 26), (160, 60)):  # soft clouds
+        for k in range(4):
+            bg.ellipse(cx + k * 6 - 9, cy + (k % 2), 7, 3, mix("mist", "white", .4))
+    bg.poly([(0, FLOOR - 30), (50, FLOOR - 44), (110, FLOOR - 34), (GW, FLOOR - 48), (GW, FLOOR), (0, FLOOR)], mix("dusk", "navy", .4))
+    house(bg, -16, 74, 92, "rust", "dkred")
+    bg.rect(-16, FLOOR - 14, 74, 14, "dkbrown")  # raised floor posts
+    for k in range(-12, 58, 10):
+        bg.rect(k, FLOOR - 14, 3, 14, "brown")
+    ground(bg, "tan", "rust", seed=6)
+    for _ in range(30):
+        x, y = r.randrange(GW), r.randrange(FLOOR + 2, GH)
+        bg.line(x, y, x + r.choice((-1, 1)), y - 2, "moss")
+    if time == "morning":
+        LIGHT[:] = [176, 30, "glow"]
+        halo(light, 176, 30, 26, a=.12)
+        beam(light, (150, 180, 20), (60, 150, FLOOR + 40), "glow", a=.07)
+    else:
+        LIGHT[:] = [150, 40, "mist"]
+
+
+def p_tree(l, x=132, y=FLOOR + 14, branch=True, ribbon=False, prop_stick=False):
+    """Big old mango tree with a hollow; `branch` reaches left over the house roof."""
+    l.rect(x - 7, y - 110, 14, 110, "brown")
+    for k in range(-6, 7, 4):
+        l.rect(x + k, y - 108, 1, 104, "dkbrown")
+    l.poly([(x - 12, y), (x + 12, y), (x + 7, y - 8), (x - 7, y - 8)], "brown")  # roots
+    l.ellipse(x, y - 52, 4, 6, "void"); l.ellipse(x, y - 54, 3, 3, mix("void", "dkbrown", .4))  # hollow
+    if ribbon:
+        for k, c in enumerate(("hot", "gold", "neon")):
+            l.rect(x - 8, y - 34 + k * 3, 16, 3, c)
+        l.rect(x + 7, y - 31, 3, 9, "hot")
+    if branch:
+        l.poly([(x - 4, y - 92), (x - 2, y - 84), (x - 70, y - 104), (x - 72, y - 110)], "brown")
+        for bx in range(x - 70, x - 4, 9):
+            l.ellipse(bx, y - 112 + (bx - x) // 8, 9, 6, "dkgreen")
+    for cx, cy, rx, ry in ((x, y - 128, 34, 22), (x - 20, y - 118, 20, 14), (x + 22, y - 116, 20, 14), (x + 4, y - 146, 22, 12)):
+        l.ellipse(cx, cy, rx, ry, "dkgreen")
+        l.ellipse(cx - 4, cy - 4, rx - 10, ry - 7, "moss")
+    for mx, my in ((x - 14, y - 106), (x + 16, y - 104), (x - 40, y - 100), (x + 2, y - 112)):
+        p_mango(l, mx, my)
+    if prop_stick:
+        l.line(x - 44, y, x - 44, y - 99, "dkbrown"); l.line(x - 43, y, x - 43, y - 99, "rust")
+
+
+def p_mango(l, x, y, ripe=True):
+    l.ellipse(x, y, 3, 4, "gold" if ripe else "lime"); l.dot(x - 1, y - 2, "glow"); l.dot(x, y - 5, "dkgreen")
+
+
+def p_ladder(l, x, y=FLOOR + 14, h=80, lean=10):
+    for side in (0, 10):
+        l.line(x + side, y, x + side + lean, y - h, "amber")
+    for k in range(8, h, 10):
+        t = k / h
+        l.line(x + lean * t, y - k, x + 10 + lean * t, y - k, "rust")
+
+
+def p_garland(l, x, y):
+    """Jasmine garland (phuang malai) hanging from a hand at (x, y)."""
+    for k in range(9):
+        l.dot(x - 3 + (k % 2), y + k, "white"); l.dot(x + 3 - (k % 2), y + k, "white")
+    l.rect(x - 2, y + 9, 5, 3, "hot"); l.rect(x - 1, y + 12, 3, 4, "gold")
+
+
+def p_nest(l, x, y, chicks=3, open_beaks=True):
+    l.ellipse(x, y, 13, 5, "dkbrown")
+    for k in range(-12, 13, 3):
+        l.dot(x + k, y - 3, "brown"); l.dot(x + k + 1, y + 2, "rust")
+    for i in range(chicks):
+        cx = x - 7 + i * 7
+        l.ellipse(cx, y - 6, 3, 3, mix("gold", "silver", .4)); l.dot(cx - 1, y - 7, "void")
+        if open_beaks:
+            l.poly([(cx + 1, y - 10), (cx + 3, y - 14), (cx + 5, y - 10)], "hot"); l.line(cx + 2, y - 10, cx + 4, y - 10, "amber")
+
+
+def nangmai(l: Layer, x, y, face="happy", talk=False, blink=False):
+    """Nang Mai, a doll-sized glowing tree spirit (about 32 cells): peach skin, long dark hair with a jasmine flower,
+    lavender sabai dress with a gold sash. y is the hem; she floats (add cls fx-float)."""
+    hy = y - 25
+    # long hair behind (rounded crown, falling past the shoulders)
+    l.ellipse(x, hy, 7, 7, "void"); l.poly([(x - 7, hy), (x + 7, hy), (x + 6, hy + 13), (x - 6, hy + 13)], "void")
+    l.rect(x - 5, hy - 6, 3, 1, mix("void", "dusk", .6))  # hair shine
+    # dress: flared skirt, sabai over one shoulder, gold sash
+    l.poly([(x - 8, y), (x + 8, y), (x + 4, y - 12), (x - 4, y - 12)], "lavender")
+    l.line(x - 7, y - 1, x + 7, y - 1, "gold")
+    l.rect(x - 4, y - 18, 9, 6, "lavender"); l.line(x - 4, y - 18, x + 4, y - 12, "silver")
+    l.rect(x - 4, y - 13, 9, 2, "gold")
+    l.line(x - 5, y - 17, x - 8, y - 11, "blush"); l.line(x + 5, y - 17, x + 8, y - 11, "blush")  # arms
+    l.rect(x - 1, y - 20, 3, 2, "blush")  # neck
+    l.ellipse(x, hy + 1, 5, 5, "blush")
+    l.ellipse(x, hy - 3, 6, 3, "void", top_only=True); l.rect(x - 5, hy - 3, 11, 2, "void")  # fringe
+    l.rect(x + 4, hy - 5, 3, 3, "white"); l.dot(x + 5, hy - 4, "gold")  # jasmine
+    ey = hy + 1
+    if blink or face == "happy":
+        l.line(x - 3, ey, x - 2, ey - 1, "void"); l.line(x + 2, ey - 1, x + 3, ey, "void")
+    else:
+        l.rect(x - 3, ey - 1, 2, 2, "void"); l.rect(x + 2, ey - 1, 2, 2, "void")
+    if face == "angry":
+        l.line(x - 4, ey - 3, x - 2, ey - 2, "void"); l.line(x + 2, ey - 2, x + 4, ey - 3, "void")
+        l.rect(x - 1, ey + 3, 3, 1, "dkred")  # pout
+    else:
+        l.dot(x - 1, ey + 3, "dkred"); l.dot(x, ey + 3 + (1 if talk else 0), "dkred"); l.dot(x + 1, ey + 3, "dkred")
+    l.dot(x - 4, ey + 2, "hot"); l.dot(x + 4, ey + 2, "hot")
+    l.outline("violet")
+
+
+def NM(x, y, face="happy", talk=False, cls="fx-float", glow=True):
+    """Nang Mai in one line, with her own soft glow."""
+    out = ""
+    if glow:
+        g = Layer("fx-pulse"); halo(g, x, y - 16, 22, "glow", a=.12); out += g.svg()
+    a = {"x": x, "y": y, "face": face, "talk": talk}
+    return out + anim(nangmai, a, {**a, "talk": False, "blink": not talk}, cls)
+
+
+# ------------------------------------------------------------------ night kitchen (khajee-mix ep06)
+def kitchen(bg: Layer, light: Layer, accent="red", fridge_open=True, fx=136):
+    """Night kitchen: dim brick wall, plank floor, a counter with a stove, the open fridge as the one cold light."""
+    dk, ac, hi = ACCENTS[accent]
+    bricks(bg, base="night", mortar="void")
+    bg.rect(0, FLOOR - 6, GW, 3, ac); bg.rect(0, FLOOR - 3, GW, 3, dk)
+    planks(bg, base="steel")
+    bg.rect(4, FLOOR - 34, 70, 34, "dkbrown"); bg.rect(2, FLOOR - 37, 74, 4, "ash"); bg.rect(2, FLOOR - 37, 74, 1, "silver")
+    for k in (14, 40):
+        bg.rect(k, FLOOR - 28, 20, 22, "brown"); bg.dot(k + 17, FLOOR - 18, "trim")
+    bg.rect(50, FLOOR - 41, 16, 4, "void"); bg.ellipse(58, FLOOR - 42, 5, 1, "ash")  # stove
+    bg.rect(8, 70, 50, 26, "dkbrown"); bg.rect(10, 72, 46, 22, "brown")  # wall cupboard
+    bg.rect(32, 72, 1, 22, "dkbrown")
+    bg.rect(fx - 18, FLOOR - 96, 40, 96, "silver"); bg.rect(fx - 18, FLOOR - 96, 40, 2, "white")
+    bg.rect(fx - 18, FLOOR - 60, 40, 1, "ash")
+    if fridge_open:
+        LIGHT[:] = [fx, FLOOR - 70, "ice"]
+        bg.rect(fx - 15, FLOOR - 93, 34, 90, "glow"); bg.rect(fx - 15, FLOOR - 93, 34, 90, "white", .5)
+        for sy in (FLOOR - 70, FLOOR - 45, FLOOR - 22):
+            bg.rect(fx - 15, sy, 34, 2, "silver")
+        for x0, y0, c in ((fx - 10, FLOOR - 78, "hot"), (fx + 4, FLOOR - 80, "lime"), (fx - 6, FLOOR - 54, "amber"), (fx + 8, FLOOR - 32, "neon")):
+            bg.rect(x0, y0, 6, 8, c)
+        bg.poly([(fx - 18, FLOOR - 96), (fx - 30, FLOOR - 104), (fx - 30, FLOOR + 6), (fx - 18, FLOOR)], "ash")  # door
+        halo(light, fx, FLOOR - 50, 40, "ice", a=.08)
+        beam(light, (fx - 16, fx + 18, FLOOR - 92), (fx - 120, fx - 10, FLOOR + 50), "ice", a=.08)
+        pool(light, fx - 50, FLOOR + 30, 50, "ice", a=.12)
+    else:
+        LIGHT[:] = [fx, FLOOR - 70, "dusk"]
+        bg.rect(fx + 16, FLOOR - 80, 2, 14, "ash")
+
+
+def p_noodles(l, x, y, steam=True):
+    """Bowl of instant noodles (hold it at a hand: y is the rim)."""
+    l.poly([(x - 8, y), (x + 8, y), (x + 5, y + 6), (x - 5, y + 6)], "hot"); l.rect(x - 8, y, 16, 1, "white")
+    for k in range(-6, 7, 2):
+        l.dot(x + k, y - 1, "gold")
+    l.line(x + 3, y - 7, x + 6, y, "brown")
+    if steam:
+        for k, (dx, dy) in enumerate(((-3, -4), (-2, -7), (-3, -10), (1, -5), (2, -8))):
+            l.dot(x + dx, y + dy, "white", .6)
+
+
+def silhouette(l: Layer, x, y):
+    """A big dark crouching shape (the mystery figure before the reveal)."""
+    l.ellipse(x, y - 14, 13, 14, "void"); l.ellipse(x + 2, y - 34, 8, 8, "void")
+    l.rect(x - 12, y - 3, 26, 3, "void")
+
+
+# ------------------------------------------------------------------ rewind kitchen props (khajee-strange-worlds ep04)
+def p_wallclock(l, x, y, r=14):
+    """Big wall clock face; pair it with clock_hand() on its own layer (fx-rewind spins it backwards)."""
+    l.ellipse(x, y, r + 2, r + 2, "dkbrown"); l.ellipse(x, y, r, r, "white")
+    for k in range(12):
+        a = k * math.pi / 6
+        l.dot(x + (r - 2) * math.sin(a), y - (r - 2) * math.cos(a), "ash")
+    l.rect(x - 1, y - 1, 3, 3, "void")
+
+
+def clock_hand(x, y, r=14, cls="fx-rewind"):
+    """The minute hand drawn from the centre up, so fx-rewind turns it round the centre."""
+    l = Layer(cls)
+    l.rect(x, y - r + 3, 1, r - 3, "dkred"); l.rect(x - 1, y - 1, 3, 2, "dkred", .01)
+    return l
+
+
+def p_oven(l, x, y=FLOOR + 14, smoke=False):
+    l.rect(x - 18, y - 34, 36, 34, "ash"); l.rect(x - 18, y - 34, 36, 2, "silver")
+    l.rect(x - 14, y - 26, 28, 18, "void"); l.rect(x - 12, y - 24, 24, 14, "rust" if not smoke else "dkbrown")
+    for k in (-10, -4, 2, 8):
+        l.ellipse(x + k + 1, y - 38, 2, 1, "dkbrown")
+    if smoke:
+        for k, (dx, dy, r) in enumerate(((-6, -44, 5), (2, -52, 6), (-4, -62, 7), (6, -70, 6))):
+            l.ellipse(x + dx, y + dy, r, r - 1, "ash", a=.85)
+
+
+def p_tray(l, x, y, burnt=False):
+    """Tray of khanom khai (little egg cakes) held at hand height."""
+    l.rect(x - 12, y, 24, 2, "silver")
+    for k in (-8, -2, 4):
+        l.ellipse(x + k + 1, y - 2, 3, 2, "void" if burnt else "gold")
+        if not burnt:
+            l.dot(x + k, y - 3, "glow")
+
+
+def p_egg(l, x, y):
+    l.ellipse(x, y, 4, 5, "white"); l.dot(x - 1, y - 2, "silver")
+
+
+def p_egg_cracked(l, x, y):
+    l.ellipse(x, y + 2, 4, 3, "white"); l.line(x - 4, y, x - 2, y - 2, "white"); l.line(x + 4, y, x + 2, y - 2, "white")
+
+
+def p_clocktower(l, x, y=FLOOR + 6, h=70):
+    """Small clock tower on the hill (put clock_hand(x, y - h + 14) on top of it)."""
+    l.rect(x - 9, y - h, 18, h, "violet"); l.rect(x - 9, y - h, 2, h, mix("violet", "mist", .3))
+    l.poly([(x - 12, y - h), (x + 12, y - h), (x, y - h - 14)], "dkred")
+    for k in range(y - h + 30, y, 10):
+        l.rect(x - 2, k, 4, 5, "night")
+    p_wallclock(l, x, y - h + 14, 7)
+
+
+def p_star(l, x, y, trail=18):
+    """Shooting star with a fading trail toward the upper left."""
+    for k in range(trail):
+        l.dot(x - k, y - k // 2, "glow", max(.1, 1 - k / trail))
+    l.rect(x - 1, y - 1, 3, 3, "white"); l.dot(x + 2, y, "glow"); l.dot(x, y + 2, "glow")

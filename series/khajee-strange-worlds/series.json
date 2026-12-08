@@ -48,6 +48,12 @@
       "personality": "ยายของขจี ใจดี หัวเราะง่าย รักปุยฝ้าย",
       "appearance": "Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile",
       "alive": true
+    },
+    {
+      "name": "ลุง",
+      "personality": "ลุงขายลูกโป่งใจดี หัวเราะเสียงดัง รักยายข้างบ้าน",
+      "appearance": "Uncle, a cheerful Thai balloon seller with a white cap, white shirt and pink apron",
+      "alive": true
     }
   ],
   "voice": "Puck",
