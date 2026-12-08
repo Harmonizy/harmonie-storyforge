@@ -240,3 +240,16 @@ def test_check_scenes_flags_human_visuals():
         {"narration": "...", "visual": "A girl peeks through the keyhole"},
     ]
     assert visual_style.check_scenes(scenes) == ["Scene 2: visual shows humans (girl)"]
+
+
+def test_scene_video_request_matches_reference_setup(series):
+    req = visual_style.build_scene_video_request(
+        series, "A grey cat sprite creeps toward door 13", sound="clock ticking"
+    )
+    assert req["model"] == visual_style.REFERENCE_CLIP["model"] == "minimax-h3"
+    assert req["aspect_ratio"] == "9:16"
+    assert "16-bit pixel art" in req["prompt"] and "blood red" in req["prompt"]
+    assert "Ambient sound: clock ticking." in req["prompt"]
+    assert req["prompt"].endswith("no silhouettes.")
+    with pytest.raises(ValueError):
+        visual_style.build_scene_video_request(series, "A boy opens door 13")

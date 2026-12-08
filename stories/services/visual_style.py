@@ -10,13 +10,43 @@ What the rule forbids is a human appearing on screen or driving the plot.
 """
 import re
 
+# The channel's approved look, tuned to the reference clip below (owner-approved
+# 2026-12-08: "use this art style for every clip"). Change it only on the owner's say-so.
 PIXEL_ART_STYLE = {
     "medium": "16-bit pixel art, like a retro console game scene",
-    "palette": "limited palette of about 32 colours, consistent across every scene of a series",
+    "palette": (
+        "limited palette of about 32 colours: deep night blues and shadows with one strong "
+        "accent colour (blood red by default), consistent across every scene of a series"
+    ),
+    "lighting": (
+        "moody low-key lighting from one strong source (a lamp, a window, a glowing object), "
+        "long hard-edged light shapes on walls and floor, flickering light"
+    ),
     "pixels": "crisp hard-edged square pixels, no anti-aliasing, no blur, no smooth gradients",
     "canvas": "drawn on a 180x320 pixel canvas, scaled up 6x with nearest-neighbour to 1080x1920 (9:16)",
-    "camera": "side view or 3/4 top-down view, readable silhouettes",
-    "animation": "simple sprite loops of 4-8 frames, parallax background layers",
+    "camera": "side view, like a 2D game room, readable sprite silhouettes",
+    "animation": "simple sprite animation, parallax shadows and background layers",
+}
+
+# How clips are rendered (text-to-video). These produced the approved reference clip.
+VIDEO_SETTINGS = {"model": "minimax-h3", "resolution": "768p", "aspect_ratio": "9:16"}
+
+# The clip the owner approved as the house style. Compare new clips against it.
+REFERENCE_CLIP = {
+    "title": "ประตูบานที่ 13 EP.1",
+    "youtube_video_id": "NPIxPaf8DoQ",
+    **VIDEO_SETTINGS,
+    "prompt": (
+        "16-bit pixel art scene, vertical 9:16, like a retro console horror game. Midnight in a "
+        "small dark apartment, side view. A small grey cat sprite with a red collar wakes up on "
+        "an empty, unmade bed (its owner is gone, nobody else is in the room). On the bare wall "
+        "a new wooden door slowly pixel-fades into existence, a brass plate reading 13, red "
+        "light leaking from its edges. The cat's fur stands up, it creeps closer, ears flat, and "
+        "the doorknob slowly turns by itself. Crisp hard-edged pixels, limited 32-colour palette "
+        "of deep blues and blood red, no anti-aliasing, simple sprite animation, parallax "
+        "shadows, flickering lamp. Ambient sound: clock ticking, low hum, a creak. No humans "
+        "anywhere, no people, no faces, no hands, no silhouettes."
+    ),
 }
 
 NO_HUMANS_RULE = (
@@ -85,6 +115,23 @@ def build_scene_image_prompt(series, visual: str) -> dict:
     style = series_style(series)
     prompt = ", ".join([visual.strip().rstrip("."), *style.values(), "no humans"])
     return {"prompt": prompt, "negative_prompt": NEGATIVE_PROMPT}
+
+
+def build_scene_video_request(series, visual: str, sound: str = "") -> dict:
+    """Text-to-video request for one scene, in the same shape as the reference clip.
+
+    Raises ``ValueError`` if the description puts a person on screen.
+    """
+    humans = find_human_terms(visual)
+    if humans:
+        raise ValueError(f"Scene shows humans ({', '.join(humans)}): {visual!r}")
+    style = series_style(series)
+    parts = [visual.strip().rstrip(".") + "."]
+    parts.append(", ".join(style.values()) + ".")
+    if sound:
+        parts.append(f"Ambient sound: {sound.strip().rstrip('.')}.")
+    parts.append("No humans anywhere, no people, no faces, no hands, no silhouettes.")
+    return {"prompt": " ".join(parts), **VIDEO_SETTINGS}
 
 
 def check_scenes(scenes: list[dict]) -> list[str]:
