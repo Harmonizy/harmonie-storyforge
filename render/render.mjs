@@ -60,6 +60,10 @@ const FX_CSS = `
 @keyframes fxtalk{0%{opacity:1}50%{opacity:0}}
 .alta{animation:altk 1.4s steps(1) infinite}.altb{animation:altk 1.4s steps(1) infinite;animation-delay:-.7s}
 @keyframes altk{0%{opacity:1}50%{opacity:0}}
+.wf0,.wf1,.wf2,.wf3{animation:wfk .6s steps(1) infinite}.wf1{animation-delay:-.45s}.wf2{animation-delay:-.3s}.wf3{animation-delay:-.15s}
+@keyframes wfk{0%{opacity:1}25%{opacity:0}}
+.fx-stroll{animation:fxstroll 7s linear both}.fx-stroll-l{animation:fxstroll 7s linear both reverse}
+@keyframes fxstroll{from{transform:translateX(-240px)}to{transform:translateX(240px)}}
 .fx-fall{animation:fxfall 2.2s cubic-bezier(.5,0,1,.6) infinite}
 @keyframes fxfall{0%{transform:translateY(-520px);opacity:0}10%{opacity:1}55%,100%{transform:translateY(0);opacity:1}}
 .fx-hop{animation:fxhop .9s ease-out infinite}

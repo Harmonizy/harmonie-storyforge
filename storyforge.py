@@ -166,7 +166,7 @@ def art_problems(slug: str, number: int) -> list[str]:
             out.append(f"scene{k}.svg missing")
             continue
         text = f.read_text(encoding="utf-8")
-        if "fx-" not in text and 'class="alt' not in text and 'data-char=' not in text:
+        if "fx-" not in text and 'class="alt' not in text and 'class="wf' not in text and 'data-char=' not in text:
             out.append(f"scene{k}: nothing animated")
     return out
 

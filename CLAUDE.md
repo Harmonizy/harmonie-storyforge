@@ -149,12 +149,13 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
 - **Pixel art only (owner, 2026-12-08: the old flat/chibi style is cancelled).** Draw every scene with
   `tools/art/pixel.py` on the 180x320 grid (16-bit console look, dark blues + one accent, ONE light source with a
   hard flickering shaft, side-on game view, outlined sprites). One-liners: `K(x, y, face, pose, face_b, pose_b, cls,
-  puifai_on)` for ขจี, `PF(x, y, pose)` for Puifai (her own sprite now: stand, flap, cheer, peck, sleep), `P(x, y, kind,
+  puifai_on)` for ขจี, `PF(x, y, pose)` for Puifai (her own sprite now: stand, flap, cheer, peck, sleep), `walk(x, y, face, cls="fx-stroll"|"fx-stroll-l"|"", puifai_on)` for ขจี walking (4-frame cycle wf0..wf3, turns toward
+  the way he walks, crosses 80 cells in 7 s; "" walks on the spot), `P(x, y, kind,
   face, pose, talk=, ghost=)` for the cast (mom, grandma, dad, kid, uncle); sets `room`, `lane`, `shop` (+`counter`),
   `market`, `hill` (each takes a bg and a light layer); props `prop(p_*, ...)` (lamp, clock, bowl, cart, vase, flower,
   coin, leaf, bun, umbrella, glass, melon, slice, sprout, balloon, heart, bubble, anger, zz, spark, notes, orb);
   close-ups with `scene(..., zoom=2|3, focus=(x, y))` (use zoom 2 for character beats, zoom 1 for establishing shots). Not limited by vector shapes (owner 2026-12-08: "make it prettier"): each layer is painted pixel by pixel and embedded as a crisp PNG, sprites get automatic light-side rims, shadow bands and soft contact shadows from the set's one light, and sets use translucent `beam`/`halo`/`pool` light, banded `vgrad` skies, `stars`, `bricks`, `planks`; `write_palettes()` rebuilds the render palette (up to 256 colours incl. the lit/shadow mixes). Feet stand at `FLOOR + 20`. Add any new sprite, set or prop to
-  pixel.py so the next clip reuses it. Motion: `cls` takes the fx-* classes from `render/render.mjs`; two-frame sprites
+  pixel.py so the next clip reuses it. Motion: `cls` takes the fx-* classes from `render/render.mjs` (their distances are screen px, whatever the zoom); two-frame sprites
   swap with alta/altb. Check still previews first and render once. The tools in `tools/art/kit.py`/`cast.py` are the
   retired style: do not use them for new clips.
 - Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.

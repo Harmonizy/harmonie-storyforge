@@ -709,3 +709,12 @@ def test_pixel_art_scene_is_valid_svg():
                    px.P(150, px.FLOOR + 20, "mom", talk=True))
     assert svg.startswith("<svg") and 'viewBox="0 0 1080 1920"' in svg
     assert 'class="alta"' in svg and "fx-flicker" in svg and "<text" not in svg
+
+
+def test_khajee_walk_cycle_has_four_frames():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "art"))
+    import pixel as px
+    svg = px.scene(px.walk(60, px.FLOOR + 20, puifai_on=True))
+    assert all(svg.count(f'class="wf{k}"') == 2 for k in range(4)) and 'class="fx-stroll"' in svg
+    assert "__T__" not in svg

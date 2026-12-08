@@ -156,8 +156,8 @@ class Layer:
         buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
         data = base64.b64encode(buf.getvalue()).decode()
         attrs = f' class="{self.cls}"' if self.cls else ""
-        return (f'<g{attrs}><image x="{x0}" y="{y0}" width="{im.width}" height="{im.height}" style="image-rendering:pixelated" '
-                f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/></g>')
+        return (f'<g{attrs}><g transform="__T__"><image x="{x0}" y="{y0}" width="{im.width}" height="{im.height}" '
+                f'style="image-rendering:pixelated" preserveAspectRatio="none" href="data:image/png;base64,{data}"/></g></g>')
 
 
 # ------------------------------------------------------------------ light and atmosphere helpers
@@ -247,7 +247,7 @@ def scene(*layers, zoom: int = 1, focus: tuple[int, int] = (90, 160)) -> str:
     if zoom == 1:
         tx, ty = 0, 0
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" shape-rendering="crispEdges">'
-            f'<rect width="1080" height="1920" fill="{C["void"]}"/><g transform="translate({tx} {ty}) scale({k})">{body}</g></svg>')
+            f'<rect width="1080" height="1920" fill="{C["void"]}"/>{body.replace("__T__", f"translate({tx} {ty}) scale({k})")}</svg>')
 
 
 def save(out: str, scenes: dict[int, str]):
@@ -327,17 +327,34 @@ def bed(l: Layer, x, y=FLOOR + 22, accent="red"):
 
 # ------------------------------------------------------------------ ขจี (side-on 16-bit sprite, about 64 cells tall)
 FACES = ("default", "happy", "surprised", "sad", "worried", "determined")
-POSES = ("down", "cheer", "wave", "point", "think")
+POSES = ("down", "cheer", "wave", "point", "think", "walk")
 
 
-def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False, talk=False):
+def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False, talk=False, step=None, facing=0):
     """ขจี with feet at (x, y) on the grid. Identity lock: blond hair + ahoge, green eyes, forest-green beret and
     capelet with gold trim, red bow, clover pin, ivory shirt and socks, moss shorts, brown bag strap and shoes,
     Puifai is her own sprite now (owner 2026-12-08): draw her with puifai(), on the beret with
     puifai(l, *beret_top(x, y)) or anywhere else."""
     # shoes, socks, shorts
-    l.rect(x - 8, y - 3, 6, 3, "brown"); l.rect(x + 2, y - 3, 6, 3, "brown")
-    l.rect(x - 7, y - 10, 4, 7, "white"); l.rect(x + 3, y - 10, 4, 7, "white")
+    # step = walk-cycle frame 0..3 (0: left foot up, 1: passing, 2: right foot up, 3: passing; body rises on 1 and 3)
+    fy = y
+    lift = (3 if step == 0 else 0, 3 if step == 2 else 0)
+    if step in (1, 3):
+        y -= 1
+    if step is not None and facing:  # side walk: legs scissor front/back
+        f = facing
+        feet = {0: (6, -5), 1: (1, -1), 2: (-5, 6), 3: (-1, 1)}[step]
+        up = {1: (0, 2), 3: (2, 0)}.get(step, (0, 0))
+        legs = sorted(zip(feet, up), key=lambda d: d[0])  # the back leg first, darker, the front one over it
+        for (dx, u), sock, shoe in zip(legs, (mix("white", "ash", .45), "white"), ("dkbrown", "brown")):
+            ax = x - 2 + dx * f
+            for t in range(4):
+                l.line(x - 2 + t, y - 10, ax + t, fy - 3 - u, sock)
+            l.rect(ax - (1 if f < 0 else 0), fy - 3 - u, 5, 3, shoe)
+    else:
+        for (sx, kx), u in zip(((-8, -7), (2, 3)), lift):
+            l.rect(x + sx, fy - 3 - u, 6, 3, "brown")
+            l.rect(x + kx, y - 10, 4, fy - 3 - u - (y - 10), "white")
     l.rect(x - 8, y - 17, 16, 7, "moss")
     # shirt and capelet
     l.rect(x - 7, y - 30, 14, 14, "white")
@@ -352,7 +369,10 @@ def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False
             "cheer": [((-10, -31), (-15, -44)), ((10, -31), (15, -44))],
             "wave": [((-10, -30), (-11, -19)), ((10, -31), (16, -45))],
             "point": [((-10, -30), (-11, -19)), ((10, -29), (22, -30))],
-            "think": [((-10, -30), (-11, -19)), ((10, -30), (4, -38))]}[pose]
+            "think": [((-10, -30), (-11, -19)), ((10, -30), (4, -38))],
+            "walk": {0: [((-10, -30), (-12 + 2 * facing, -25)), ((10, -30), (12 + 2 * facing, -18))],
+                     2: [((-10, -30), (-12 + 2 * facing, -18)), ((10, -30), (12 + 2 * facing, -25))]}
+            .get(step, [((-10, -30), (-11, -19)), ((10, -30), (11, -19))])}[pose]
     for (sx, sy), (hx, hy) in arms:
         l.line(x + sx, y + sy, x + hx, y + hy, "green"); l.line(x + sx + (1 if sx < 0 else -1), y + sy, x + hx + (1 if sx < 0 else -1), y + hy, "green")
         l.rect(x + hx - 1, y + hy - 1, 3, 3, "skin")
@@ -366,23 +386,25 @@ def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False
     l.rect(x - 14, hy - 4, 3, 13, "hair"); l.rect(x + 11, hy - 4, 3, 13, "hair")
     l.rect(x - 14, hy + 5, 3, 4, "hair2"); l.rect(x + 11, hy + 5, 3, 4, "hair2")
     l.rect(x - 10, hy - 8, 6, 1, "white")  # shine
-    l.line(x + 1, hy - 13, x + 4, hy - 19, "hair"); l.line(x + 4, hy - 19, x + 7, hy - 18, "hair")  # ahoge
+    ah = -1 if facing < 0 else 1  # ahoge points back when walking
+    l.line(x + ah, hy - 13, x + 4 * ah * (-1 if facing else 1), hy - 19, "hair"); l.line(x + 4 * ah * (-1 if facing else 1), hy - 19, x + 7 * ah * (-1 if facing else 1), hy - 18, "hair")  # ahoge
     # beret with gold trim, tilted
     l.ellipse(x - 3, hy - 12, 12, 4, "green"); l.rect(x - 13, hy - 9, 20, 1, "trim"); l.dot(x - 3, hy - 16, "dkgreen")
     # face
+    fx = x + 2 * facing  # face turns toward the walking direction
     ey = hy + 2
     if blink or face == "happy":
-        for ex in (x - 6, x + 3):
+        for ex in (fx - 6, fx + 3):
             l.rect(ex, ey + 1, 4, 1, "dkgreen"); l.dot(ex, ey + 2, "dkgreen"); l.dot(ex + 3, ey + 2, "dkgreen")
     else:
         big = 1 if face == "surprised" else 0
-        for ex in (x - 6, x + 3):
+        for ex in (fx - 6, fx + 3):
             l.rect(ex, ey - big, 3, 4 + big, "green"); l.rect(ex, ey - big, 3, 1, "dkgreen"); l.dot(ex, ey + 1, "white")
     brows = {"worried": ((-6, -3, -3, -4), (3, -4, 6, -3)), "sad": ((-6, -3, -3, -4), (3, -4, 6, -3)),
              "determined": ((-6, -4, -3, -3), (3, -3, 6, -4)), "surprised": ((-6, -5, -3, -5), (3, -5, 6, -5))}
     for bx1, by1, bx2, by2 in brows.get(face, ()):
-        l.line(x + bx1, ey + by1, x + bx2, ey + by2, "hair2")
-    l.rect(x - 9, ey + 4, 2, 1, "blush"); l.rect(x + 7, ey + 4, 2, 1, "blush")
+        l.line(fx + bx1, ey + by1, fx + bx2, ey + by2, "hair2")
+    l.rect(fx - 9, ey + 4, 2, 1, "blush"); l.rect(fx + 7, ey + 4, 2, 1, "blush")
     my = ey + 7
     mouth = {"happy": [(-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0)], "surprised": [(-1, 0), (0, 0), (-1, 1), (0, 1)],
              "sad": [(-2, 1), (-1, 0), (0, 0), (1, 0), (2, 1)], "worried": [(-2, 1), (-1, 0), (0, 1), (1, 0), (2, 1)]}
@@ -390,9 +412,9 @@ def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False
     if talk:
         pts = [(-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
     for mx, mmy in pts:
-        l.dot(x + mx, my + mmy, "dkred")
+        l.dot(fx + mx, my + mmy, "dkred")
     l.outline("void")
-    l.shadow(x, y, 11)
+    l.shadow(x, fy, 11)
 
 
 def beret_top(x, y):
@@ -543,6 +565,23 @@ def K(x, y, face="default", pose="down", face_b=None, pose_b=None, cls="", talk=
         px, py = beret_top(x, y)
         out += anim(puifai, {"x": px, "y": py})
     return out
+
+
+def walk(x, y, face="happy", cls="fx-stroll", puifai_on=False, talk=False, facing=None):
+    """ขจี walking: a 4-frame cycle (wf0..wf3, 0.6 s, two steps) inside a group that carries the move across the
+    set. cls: fx-stroll (left to right, 80 cells in 7 s), fx-stroll-l (right to left), or "" to walk on the spot."""
+    if facing is None:
+        facing = {"fx-stroll": 1, "fx-stroll-l": -1}.get(cls, 0)
+    out = ""
+    for k in range(4):
+        l = Layer(f"wf{k}")
+        khajee(l, x, y, face, "walk", talk=talk and k % 2 == 0, step=k, facing=facing)
+        out += l.svg()
+        if puifai_on:
+            pl = Layer(f"wf{k}")
+            puifai(pl, *beret_top(x, y - (1 if k % 2 else 0)), pose="flap" if k % 2 else "stand", facing=facing or 1)
+            out += pl.svg()
+    return group(cls, out) if cls else out
 
 
 def PF(x, y, pose="stand", pose_b=None, facing=1, cls="fx-hop"):
