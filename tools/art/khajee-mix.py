@@ -24,14 +24,15 @@ elif EP == 3:  # 3 a.m. shop, the ghost grandma pays in leaves
     S[7] = view(shop("", night=False, front=KM("shock", 540, 1320, 1.1) + counter(540, 900) + coin(420, 1010, 60) + coin(540, 995, 60) + coin(660, 1010, 60)), 540, 900, 0.95, fit=False)
     S[8] = view(shop(glow(930, 760, 200) + counter(220, 420) + bun(220, 1010, 1.4), front=KM("wave", 620, 1320, 1.0)))
 elif EP == 4:  # swallowed a watermelon seed
-    seedx = '<ellipse cx="740" cy="540" rx="34" ry="50" fill="#2B2230"/><path d="M640 440 L840 640 M840 440 L640 640" stroke="#E5383B" stroke-width="16" stroke-linecap="round"/>'
-    S[1] = view(yard(KM("shock", 420, 1320, 1.1) + melon_slice(620, 880, 2.0, -15)))
-    S[2] = view(yard(thought(720, 520, melon(720, 540, 70)) + K(380, 1320, 1.05, "worried", "think")))
-    S[3] = view(yard('<path d="M520 180 Q620 260 680 420" stroke="#3E8E5A" stroke-width="10" fill="none"/>' + melon(690, 520, 95) + chick(690, 400, 1.0, "fx-float") + KM("worry", 380, 1320, 1.0, chick=False)))
-    S[4] = view(yard(umbrella(500, 1120, 1.4) + KA(450, 1320, 1.05, "determined", "think", "down") + glass(760, 1180) + glass(760, 1180) + '<path d="M690 1000 l60 30 M700 960 l60 10" stroke="#FFFFFF" stroke-width="8"/>'))
-    S[5] = view(yard(thought(740, 540, seedx) + KM("explain", 360, 1320, 1.0)))
-    S[6] = view(yard(sprout_pot(760, 1300, 1.3) + K(400, 1320, 1.1, "surprised", "point")))
-    S[7] = view(yard(sprout_pot(720, 1300, 1.2) + chick(560, 1290, 1.5) + KM("laugh", 300, 1320, 1.0, chick=False)))
+    gut = ('<g class="fx-float"><ellipse cx="740" cy="540" rx="120" ry="95" fill="#3A3346"/><ellipse cx="740" cy="560" rx="22" ry="32" fill="#2B2230" stroke="#FFFFFF" stroke-width="4"/>'
+           '<path d="M690 470 h100" stroke="#8C5C3E" stroke-width="10"/><path d="M640 640 L840 440" stroke="#E5383B" stroke-width="14" stroke-linecap="round"/></g>')
+    S[1] = view(yard(KM("shock", 480, 1320, 1.3) + melon_slice(700, 860, 2.2, -15)), 520, 660, 1.2, fit=False)
+    S[2] = view(yard(thought(740, 520, melon(740, 540, 80)) + K(360, 1320, 1.05, "worried", "think"), sky="dusk"))
+    S[3] = view(yard('<path d="M560 160 Q660 260 700 400" stroke="#3E8E5A" stroke-width="12" fill="none"/>' + melon(700, 520, 120) + chick(700, 375, 1.4, "fx-float") + KM("worry", 360, 1320, 1.0, chick=False)), 540, 600, 1.05, fit=False)
+    S[4] = view(yard(umbrella(480, 1120, 1.5, "#FF8FB8") + KA(460, 1320, 1.1, "determined", "think", "down") + glass(800, 1100) + '<path d="M860 1000 l70 30 M870 950 l70 10" stroke="#FFFFFF" stroke-width="9"/>', sky="day"), 560, 860, 1.05, fit=False)
+    S[5] = view(yard(thought(760, 520, gut) + KM("explain", 340, 1320, 1.05), sky="dusk"))
+    S[6] = view(yard(sprout_pot(700, 1300, 1.8) + K(330, 1320, 1.05, "surprised", "point") + sparkles(700, 900)), 540, 900, 1.1, fit=False)
+    S[7] = view(yard(sprout_pot(760, 1300, 1.5) + chick(580, 1290, 1.9) + KM("laugh", 300, 1320, 1.05, chick=False)))
 elif EP == 5:  # mom's "just a sec", timed
     S[1] = view(street(K(420, 1320, 1.1, "determined", "point") + hand_clock(660, 820, 1, 2.0)))
     S[2] = view(street(stall(780, 1300) + P(450, 1300, 0.9, "mom", "point", "speak", talk=True)))

@@ -1,7 +1,7 @@
 {
   "number": 5,
   "title": "แม่บอกแป๊บเดียว ผมจับเวลาจริง",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "character_deaths": [],
@@ -75,5 +75,23 @@
       "talk": false
     }
   ],
-  "question": "แป๊บเดียวของที่บ้านคุณ นานแค่ไหนครับ"
+  "question": "แป๊บเดียวของที่บ้านคุณ นานแค่ไหนครับ",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 4 squat pose awkward",
+      "scene 6 melted snack small",
+      "scene 8 close-up crops the chick under the banner"
+    ],
+    "reviewed_at": "2026-12-08T08:23:52+00:00"
+  },
+  "youtube_video_id": "A8-CJ5lrwTc",
+  "published_at": "2026-12-08T19:00:00+07:00"
 }

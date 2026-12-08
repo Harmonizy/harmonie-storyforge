@@ -1,7 +1,7 @@
 {
   "number": 3,
   "title": "โลกที่โกหกแล้วดอกไม้งอกบนหัว",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "character_deaths": [],
@@ -76,5 +76,23 @@
       "camera": "in"
     }
   ],
-  "question": "จะยอมให้ดอกไม้งอก หรือพูดความจริง?"
+  "question": "จะยอมให้ดอกไม้งอก หรือพูดความจริง?",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 3 shards plain",
+      "scene 4 bud tiny",
+      "scene 7 flowers touch the banner"
+    ],
+    "reviewed_at": "2026-12-08T08:23:52+00:00"
+  },
+  "youtube_video_id": "42yLWXqtPUQ",
+  "published_at": "2026-12-08T20:00:00+07:00"
 }
