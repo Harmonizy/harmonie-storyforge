@@ -32,7 +32,15 @@ import base64
 import io
 import random
 
-LIGHT = [130, 80, "glow"]  # the scene's one light source (grid x, y, colour); sets update it, sprites shade from it
+LIGHT = [130, 80, "glow"]
+NOIR = {"on": False, "shadow": "#0A0B16", "bg": .6, "prop": .25, "sprite": .08}
+
+
+def noir(on=True):
+    """House look from the owner's reference clip (2026-12-08): near-black indigo room, ONE red light with slatted
+    stripes and a soft bloom, red rim light on the sprites. Call before drawing; sets keep their shapes but sink
+    into shadow, and noir_light() supplies the light."""
+    NOIR["on"] = on  # the scene's one light source (grid x, y, colour); sets update it, sprites shade from it
 
 
 def rgb(c):
@@ -54,6 +62,7 @@ class Layer:
     def __init__(self, cls: str = "", opacity: float = 1.0):
         self.px: dict[tuple[int, int], tuple] = {}
         self.cls, self.opacity = cls, opacity
+        self.role = None  # "sprite" / "prop" (noir darkens backgrounds most, sprites least)
 
     def dot(self, x, y, c, a=1.0):
         x, y = int(round(x)), int(round(y))
@@ -116,7 +125,7 @@ class Layer:
         for (x, y) in solid:
             v = self.px[(x, y)][:3]
             if (x + sx, y + sy) not in solid:
-                new[(x, y)] = mix(v, lc, .38)
+                new[(x, y)] = mix(v, lc, .55 if NOIR["on"] else .38)
             elif (x - sx, y - sy) not in solid:
                 new[(x, y)] = mix(v, "void", .42)
             elif (x - 2 * sx, y - 2 * sy) not in solid:
@@ -151,7 +160,12 @@ class Layer:
         x0, y0 = min(xs), min(ys)
         im = Image.new("RGBA", (max(xs) - x0 + 1, max(ys) - y0 + 1))
         put = im.putpixel
+        k = 0.0
+        if NOIR["on"] and not any(c in self.cls for c in ("fx-flicker", "fx-pulse", "nolight")):
+            k = NOIR.get(self.role or "bg", NOIR["bg"])
         for (x, y), (r, g, b, a) in self.px.items():
+            if k:
+                r, g, b = mix((r, g, b), NOIR["shadow"], k)
             put((x - x0, y - y0), (r, g, b, round(255 * a * self.opacity)))
         buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
         data = base64.b64encode(buf.getvalue()).decode()
@@ -263,8 +277,8 @@ def write_palettes(folder="render"):
     from PIL import Image
     cols = []
     for name in C:
-        for c in (rgb(name), mix(name, "glow", .15), mix(name, "glow", .3), mix(name, "glow", .45),
-                  mix(name, "void", .22), mix(name, "void", .42), mix(name, "mist", .25)):
+        for c in (rgb(name), mix(name, "glow", .3), mix(name, "void", .22), mix(name, "void", .42),
+                  mix(name, NOIR["shadow"], .5), mix(name, "hot", .38), mix(name, NOIR["shadow"], .22)):
             if c not in cols:
                 cols.append(c)
     cols = cols[:256]
@@ -551,6 +565,7 @@ def group(cls: str, *parts) -> str:
 def anim(draw, a: dict, b: dict | None = None, cls: str = "") -> str:
     """Two sprite frames swapping every 0.7 s (alta/altb). draw(layer, **kw); b defaults to a with blink=True."""
     la, lb = Layer("alta"), Layer("altb")
+    la.role = lb.role = "sprite"
     draw(la, **a)
     draw(lb, **(b if b is not None else {**a, "blink": True}))
     return group(cls, la, lb) if cls else la.svg() + lb.svg()
@@ -574,11 +589,11 @@ def walk(x, y, face="happy", cls="fx-stroll", puifai_on=False, talk=False, facin
         facing = {"fx-stroll": 1, "fx-stroll-l": -1}.get(cls, 0)
     out = ""
     for k in range(4):
-        l = Layer(f"wf{k}")
+        l = Layer(f"wf{k}"); l.role = "sprite"
         khajee(l, x, y, face, "walk", talk=talk and k % 2 == 0, step=k, facing=facing)
         out += l.svg()
         if puifai_on:
-            pl = Layer(f"wf{k}")
+            pl = Layer(f"wf{k}"); pl.role = "sprite"
             puifai(pl, *beret_top(x, y - (1 if k % 2 else 0)), pose="flap" if k % 2 else "stand", facing=facing or 1)
             out += pl.svg()
     return group(cls, out) if cls else out
@@ -735,6 +750,7 @@ def hill(bg: Layer, light: Layer):
 # ------------------------------------------------------------------ props (each returns its own outlined Layer)
 def prop(draw, *a, cls="", outline=True, **k) -> Layer:
     l = Layer(cls)
+    l.role = "prop"
     draw(l, *a, **k)
     if outline:
         l.outline("void")
@@ -1012,12 +1028,14 @@ def p_noodles(l, x, y, steam=True):
             l.dot(x + dx, y + dy, "white", .6)
 
 
-def silhouette(l: Layer, x, y, kind="dad"):
-    """The mystery figure before the reveal: a cast member drawn all in shadow, with two glinting eyes."""
+def silhouette(l: Layer, x, y, kind="dad", rim=None):
+    """The mystery figure before the reveal: a cast member drawn all in shadow, with two glinting eyes.
+    rim="hot" edges it in light so it reads against a dark wall."""
     t = Layer(); person(t, x, y, kind, "default", "hold")
-    for p_, v in t.px.items():
-        if v[3] >= 1:
-            l.dot(*p_, mix("void", "night", .3))
+    solid = {p_ for p_, v in t.px.items() if v[3] >= 1}
+    for p_ in solid:
+        edge = rim and any((p_[0] + dx, p_[1] + dy) not in solid for dx, dy in ((1, 0), (-1, 0), (0, -1)))
+        l.dot(*p_, rim if edge else mix("void", "night", .3))
     hx, hy = x, y - 3 - round(OUTFITS[kind][5] * .2) - 4 - round(OUTFITS[kind][5] * .26) - round(OUTFITS[kind][5] * .16) + 3
     l.dot(hx - 4, hy, "white"); l.dot(hx + 4, hy, "white")
 
@@ -1035,7 +1053,8 @@ def p_wallclock(l, x, y, r=14):
 def clock_hand(x, y, r=14, cls="fx-rewind"):
     """The minute hand drawn from the centre up, so fx-rewind turns it round the centre."""
     l = Layer(cls)
-    l.rect(x, y - r + 3, 1, r - 3, "dkred"); l.rect(x - 1, y - 1, 3, 2, "dkred", .01)
+    w = 2 if r >= 14 else 1
+    l.rect(x - (w - 1) // 2, y - r + 3, w, r - 3, "dkred"); l.rect(x - 1, y - 1, 3, 2, "dkred", .01)
     return l
 
 
@@ -1066,22 +1085,52 @@ def p_egg_cracked(l, x, y):
     l.ellipse(x, y + 2, 4, 3, "white"); l.line(x - 4, y, x - 2, y - 2, "white"); l.line(x + 4, y, x + 2, y - 2, "white")
 
 
-def p_clocktower(l, x, y=FLOOR + 6, h=70):
-    """Small clock tower on the hill (put clock_hand(x, y - h + 14) on top of it)."""
-    l.rect(x - 9, y - h, 18, h, "violet"); l.rect(x - 9, y - h, 2, h, mix("violet", "mist", .3))
-    l.poly([(x - 12, y - h), (x + 12, y - h), (x, y - h - 14)], "dkred")
-    for k in range(y - h + 30, y, 10):
+def p_clocktower(l, x, y=FLOOR + 6, h=70, r=10):
+    """Clock tower on the hill (put clock_hand(x, y - h + r + 4, r) on top of it); r is the clock face radius."""
+    w = max(9, r + 3)
+    l.rect(x - w, y - h, 2 * w, h, "violet"); l.rect(x - w, y - h, 2, h, mix("violet", "mist", .3))
+    l.poly([(x - w - 3, y - h), (x + w + 3, y - h), (x, y - h - 14 - r // 2)], "dkred")
+    for k in range(y - h + 2 * r + 12, y, 10):
         l.rect(x - 2, k, 4, 5, "night")
-    p_wallclock(l, x, y - h + 14, 10)
+    p_wallclock(l, x, y - h + r + 4, r)
 
 
-def p_star(l, x, y, trail=34):
-    """Big shooting star with a thick fading trail toward the upper left."""
-    for k in range(trail):
-        a = max(.1, 1 - k / trail)
-        for w in (-1, 0, 1):
-            l.dot(x - k, y - k // 2 + w, "glow", a * (1 if w == 0 else .6))
-    halo(l, x, y, 7, "glow", a=.2)
-    l.rect(x - 2, y - 2, 5, 5, "white")
+def p_star(l, x, y, trail=34, s=1):
+    """Big shooting star with a thick fading trail toward the upper left (s=2 doubles it for phone size)."""
+    for k in range(trail * s):
+        a = max(.1, 1 - k / (trail * s))
+        for w in range(-s, s + 1):
+            l.dot(x - k, y - k // 2 + w, "glow", a * (1 if abs(w) < s else .6))
+    halo(l, x, y, 7 * s, "glow", a=.2)
+    l.rect(x - 2 * s, y - 2 * s, 4 * s + 1, 4 * s + 1, "white")
     for dx, dy in ((4, 0), (-4, 0), (0, 4), (0, -4)):
-        l.dot(x + dx, y + dy, "glow")
+        l.rect(x + dx * s - (s - 1), y + dy * s - (s - 1), 2 * s - 1, 2 * s - 1, "glow")
+
+
+def noir_light(l: Layer, x, y, c="hot", spread=70, length=None, slats=True, side=0):
+    """The noir key light: a red bloom at the source (x, y) and a hard-edged shaft that falls to the floor in
+    horizontal slat stripes (light through blinds); side -1/1 throws it left/right, 0 straight down."""
+    LIGHT[:] = [x, y, c]
+    length = (FLOOR + 40 - y) if length is None else length
+    for k, a in ((26, .1), (16, .14), (8, .2)):
+        l.ellipse(x, y, k, k, c, a=a)
+    l.ellipse(x, y, 3, 3, "glow")
+    by = y + length
+    cx = x + side * spread
+    for yy in range(int(y + 4), int(by)):
+        t = (yy - y) / max(1, length)
+        if slats and (yy // 3) % 3 == 0:
+            continue
+        half = 4 + t * spread * .5
+        mid = x + (cx - x) * t
+        for xx in range(int(mid - half), int(mid + half) + 1):
+            l.dot(xx, yy, c, .26 if abs(xx - mid) < half * .55 else .13)
+    for k in range(5):  # striped pool on the floor
+        l.rect(cx - spread * .5, FLOOR + 22 + k * 6, spread, 2, c, .24)
+
+
+def corners(l: Layer):
+    """Pitch-black upper corners like the reference."""
+    for k in range(40):
+        w = max(0, 40 - k)
+        l.rect(0, k, w, 1, NOIR["shadow"], .55); l.rect(GW - w, k, w, 1, NOIR["shadow"], .55)
