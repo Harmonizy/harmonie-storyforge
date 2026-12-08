@@ -528,6 +528,8 @@ def build_manifest(slug: str, number: int) -> dict:
         "standalone": bool(ep.get("standalone")), "question": ep.get("question"),
         "characters": [{"name": c["name"], "appearance": c["appearance"]} for c in series["characters"]],
         "visual_style": series["bible"].get("visual_style", ""),
+        "pixel": int(os.environ.get("PIXEL_ART") or series.get("pixel", 0)),  # pixel-art block size (0 = smooth)
+        "accent": series.get("accent", "red"),  # pixel palette accent: red (default) | neon
     }
 
 

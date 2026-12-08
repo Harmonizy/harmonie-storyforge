@@ -326,6 +326,43 @@ def umbrella(x, y, s=1.0, c="#5EC8FF"):
             f'<path d="M-260 -320 Q0 -560 260 -320 Q195 -360 130 -320 Q65 -360 0 -320 Q-65 -360 -130 -320 Q-195 -360 -260 -320z" fill="{c}" stroke="#2F8FD6" stroke-width="7"/></g>')
 
 
+# ---------------- 16-bit pixel-art look (owner 2026-12-08) ----------------
+# Dark blues and shadows, ONE light source per scene with a hard-edged shaft, one accent colour. Render with
+# the series' "pixel": 6 so it becomes 180x320 blocks in a 32-colour palette. Accents: red (default), neon.
+ACCENT = {"red": "#C8202E", "neon": "#18B4E8"}
+
+
+def shaft(x1, w1, x2, w2, y1=380, y2=1500, c="#FFE9A8", op=".42"):
+    """Hard-edged light shaft from a source (top edge x1..x1+w1 at y1) down to the floor (x2..x2+w2 at y2); flickers."""
+    return f'<path d="M{x1} {y1} H{x1+w1} L{x2+w2} {y2} H{x2}z" fill="{c}" opacity="{op}" class="fx-flicker"/>'
+
+
+def dust(x=540, y=800):
+    """Parallax dust motes drifting in the light (a slow background layer)."""
+    return '<g class="fx-drift" fill="#FFE9A8" opacity=".7">' + "".join(
+        f'<rect x="{x+dx}" y="{y+dy}" width="10" height="10"/>' for dx, dy in ((-120, -60), (40, -140), (150, 30), (-40, 90), (90, 170))) + '</g>'
+
+
+def pixroom(extra="", light="window", accent="red", lx=780):
+    """Side-on 2D game room at night: navy brick wall, one light source (window moon / lamp) with a hard shaft,
+    dark plank floor with a lit patch, an accent-coloured detail. Horizon at y 1180."""
+    a = ACCENT.get(accent, accent)
+    bricks = "".join(f'<rect x="{-880 + (i % 2) * 60 + j * 120}" y="{200 + i * 60}" width="112" height="52" fill="#1B2547"/>'
+                     for i in range(16) for j in range(25) if (i * 7 + j * 3) % 5 == 0)
+    if light == "window":
+        src = (f'<rect x="{lx-120}" y="380" width="240" height="280" fill="#7A96D0"/><rect x="{lx-120}" y="380" width="240" height="280" fill="none" stroke="#3C2A20" stroke-width="20"/>'
+               f'<path d="M{lx} 380 V660 M{lx-120} 520 H{lx+120}" stroke="#3C2A20" stroke-width="14"/><rect x="{lx+20}" y="410" width="70" height="70" fill="#F4F0E6"/>'
+               + shaft(lx - 120, 240, lx - 520, 360, 660, 1500, "#B8C8F0", ".30"))
+    else:  # lamp
+        src = (f'<rect x="{lx-10}" y="300" width="20" height="160" fill="#3C2A20"/><path d="M{lx-80} 460 H{lx+80} L{lx+50} 400 H{lx-50}z" fill="#FFC94A"/>'
+               + shaft(lx - 70, 140, lx - 380, 760, 460, 1500))
+    return ('<rect x="-900" y="-600" width="2900" height="1800" fill="#131A33"/>' + bricks
+            + f'<rect x="-900" y="1060" width="2900" height="24" fill="{a}"/>'  # accent skirting stripe
+            + '<rect x="-900" y="1180" width="2900" height="1400" fill="#26335E"/>'
+            + "".join(f'<rect x="-900" y="{1180 + k * 70}" width="2900" height="8" fill="#1B2547"/>' for k in range(10))
+            + src + dust(lx - 200, 820) + extra)
+
+
 def save(out, scenes):
     os.makedirs(out, exist_ok=True)
     for n, body in scenes.items():

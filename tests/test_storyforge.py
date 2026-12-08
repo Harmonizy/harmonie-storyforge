@@ -686,3 +686,14 @@ def test_upload_uses_youtube_api_when_configured(data, tmp_path, monkeypatch):
     out = sf.upload("the-13th-door", 1, opener=opener, push=False)
     assert "VID123" in out and [m for m, _ in calls] == ["POST", "POST", "PUT"]
     assert sf.load_episode("the-13th-door", 1)["youtube_video_id"] == "VID123"
+
+
+def test_manifest_carries_pixel_style(data):
+    write_ep(data, "the-13th-door", make_episode())
+    assert sf.build_manifest("the-13th-door", 1)["pixel"] == 0  # smooth unless the series asks
+    f = data / "the-13th-door" / "series.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d.update(pixel=6, accent="neon")
+    f.write_text(json.dumps(d), encoding="utf-8")
+    m = sf.build_manifest("the-13th-door", 1)
+    assert (m["pixel"], m["accent"]) == (6, "neon")

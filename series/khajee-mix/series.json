@@ -12,7 +12,7 @@
       "เปิดด้วยฮุกใน 2 วินาที จบด้วยการหักมุมที่อบอุ่นหรือขำ ไม่หลอนจริง"
     ],
     "tone": "สนุก อบอุ่น หักมุมขำ เหมาะทุกวัย",
-    "visual_style": "flat vector chibi, bright and colourful, shared cast from tools/art/cast.py",
+    "visual_style": "16-bit pixel art like an old console game (owner 2026-12-08): drawn for 180x320 and blown up 6x, a fixed 32-colour palette of dark blues and shadows cut by one accent colour (blood red; neon blue for robot stories), one light source per scene (lamp, window or glowing thing) casting hard-edged light shafts on wall and floor, flickering; side-on 2D game-room view with clear silhouettes; simple sprite moves and parallax layers. ขจี keeps every identity_lock colour and stays lit.",
     "learnings": []
   },
   "characters": [
@@ -45,5 +45,7 @@
     "gemini"
   ],
   "vachana_voice": "th_m_1",
-  "decisions": []
+  "decisions": [],
+  "pixel": 6,
+  "accent": "red"
 }
