@@ -79,5 +79,22 @@
     "reviewed_at": "2026-12-08T09:47:45+00:00"
   },
   "drafted_by": "claude (rewrite of gemini draft)",
-  "question": "จะฟ้องแม่ หรือช่วยพ่อซ่อนชาม"
+  "question": "จะฟ้องแม่ หรือช่วยพ่อซ่อนชาม",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 7,
+      "character": 7,
+      "motion": 7
+    },
+    "issues": [
+      "after one fix round still avg 7.4: dad sprite stiff with no arms in close-up",
+      "kitchen too navy, needs warmer accents",
+      "no visible stairs or mom cue in scene 9",
+      "scene 10 dad should hide the bowl"
+    ],
+    "reviewed_at": "2026-12-08T11:32:02+00:00"
+  }
 }

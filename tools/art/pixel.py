@@ -1072,11 +1072,16 @@ def p_clocktower(l, x, y=FLOOR + 6, h=70):
     l.poly([(x - 12, y - h), (x + 12, y - h), (x, y - h - 14)], "dkred")
     for k in range(y - h + 30, y, 10):
         l.rect(x - 2, k, 4, 5, "night")
-    p_wallclock(l, x, y - h + 14, 7)
+    p_wallclock(l, x, y - h + 14, 10)
 
 
-def p_star(l, x, y, trail=18):
-    """Shooting star with a fading trail toward the upper left."""
+def p_star(l, x, y, trail=34):
+    """Big shooting star with a thick fading trail toward the upper left."""
     for k in range(trail):
-        l.dot(x - k, y - k // 2, "glow", max(.1, 1 - k / trail))
-    l.rect(x - 1, y - 1, 3, 3, "white"); l.dot(x + 2, y, "glow"); l.dot(x, y + 2, "glow")
+        a = max(.1, 1 - k / trail)
+        for w in (-1, 0, 1):
+            l.dot(x - k, y - k // 2 + w, "glow", a * (1 if w == 0 else .6))
+    halo(l, x, y, 7, "glow", a=.2)
+    l.rect(x - 2, y - 2, 5, 5, "white")
+    for dx, dy in ((4, 0), (-4, 0), (0, 4), (0, -4)):
+        l.dot(x + dx, y + dy, "glow")
