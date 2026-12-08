@@ -1,7 +1,7 @@
 {
   "number": 4,
   "title": "โลกที่ถอยหนึ่งก้าว เวลาย้อนหนึ่งนาที",
-  "status": "draft",
+  "status": "approved",
   "continues_from": null,
   "standalone": true,
   "scenes": [
@@ -19,7 +19,7 @@
       "sfx": "sting"
     },
     {
-      "narration": "ผมถอยหนึ่งก้าว ดาวลอยกลับขึ้นฟ้า แต่ผมกับปุยฝ้ายยังจำได้ทุกอย่าง",
+      "narration": "ผมถอยหนึ่งก้าว เข็มนาฬิกาหมุนกลับ ดาวลอยกลับขึ้นฟ้า แต่ผมกับปุยฝ้ายยังจำได้ทุกอย่าง",
       "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Khajee walking backwards, the star sliding back up, clock hands turning back",
       "duration_seconds": 5,
       "sfx": "whoosh"
@@ -43,13 +43,13 @@
       "sfx": "chime"
     },
     {
-      "narration": "ปุยฝ้ายร้องจิ๊บ ชี้ฟ้า อยากขอบ้าง ผมขอไปแล้ว เลยยกรอบนี้ให้ เธอกระโดดลงพื้น แล้วถอยหลังหนึ่งก้าว",
+      "narration": "ปุยฝ้ายร้องจิ๊บ ชี้ฟ้า อยากขอบ้าง ผมขอไปแล้ว เลยยกรอบนี้ให้ เธอถอยหนึ่งก้าวทันที",
       "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Puifai, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret, hopping off his beret onto the grass and stepping backwards, the star sliding back up, clock hands spinning back",
       "duration_seconds": 6,
       "sfx": "whoosh"
     },
     {
-      "narration": "เธอหลับตาขอพรทัน ผมยิ้มกว้าง แต่ขนฟู ๆ ของเธอเขี่ยจมูกผมอีกแล้ว ฮัดชิ้ว! เป็นแบบนี้ทุกรอบเลยนะปุยฝ้าย",
+      "narration": "เธอหลับตาขอพรทัน ผมยิ้มกว้าง แต่ขนฟูของเธอเขี่ยจมูกผมอีกแล้ว ฮัดชิ้ว! ปุยฝ้าย!",
       "visual_prompt": "16-bit pixel art night hilltop, stars, lavender hills, a small clock tower in every shot whose hands spin backwards on each rewind, moonlight beam, Puifai fluttering at Khajee's nose with eyes closed, Khajee sneezing",
       "duration_seconds": 6,
       "sfx": "boing",
@@ -63,7 +63,19 @@
     }
   ],
   "character_deaths": [],
-  "quality": null,
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [
+      "vary the ending shape in ep05"
+    ],
+    "reviewed_at": "2026-12-08T11:25:33+00:00"
+  },
   "drafted_by": "claude (take 4)",
   "question": "ปุยฝ้ายขอพรว่าอะไร"
 }
