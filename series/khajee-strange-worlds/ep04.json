@@ -83,17 +83,18 @@
     "approved": false,
     "scores": {
       "readability": 7,
-      "staging": 6,
+      "staging": 7,
       "color": 7,
       "character": 8,
-      "motion": 7
+      "motion": 8
     },
     "issues": [
-      "after one fix round still avg 7.0: Khajee cropped at the frame edge during walks",
-      "key props (star, clock hands) too small at phone size",
-      "no wide establishing shot",
-      "Puifai over his face reads as a blob"
+      "noir redraw: samey clock-tower framing",
+      "scene 3 rewind too small, star not flying back",
+      "scene 4 wings not covering eyes",
+      "scenes 7-8 Puifai small, sneeze gag not visible",
+      "feet fade into dark red stripes near caption"
     ],
-    "reviewed_at": "2026-12-08T11:36:45+00:00"
+    "reviewed_at": "2026-12-08T23:30:00+07:00"
   }
 }
