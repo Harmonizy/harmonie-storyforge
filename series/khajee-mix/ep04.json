@@ -1,7 +1,7 @@
 {
   "number": 4,
   "title": "กลืนเมล็ดแตงโม จะงอกในท้องไหม",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "character_deaths": [],
@@ -67,5 +67,23 @@
       "camera": "out"
     }
   ],
-  "question": "ตอนเด็ก ๆ คุณเคยกลัวเมล็ดอะไรงอกในท้องบ้าง"
+  "question": "ตอนเด็ก ๆ คุณเคยกลัวเมล็ดอะไรงอกในท้องบ้าง",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "scene 1 close-up touches the banner",
+      "feet pushed into the caption in close-ups",
+      "truth-beat bubble still small"
+    ],
+    "reviewed_at": "2026-12-08T08:27:39+00:00"
+  },
+  "youtube_video_id": "UifoBGj_hyg",
+  "published_at": "2026-12-08T21:30:00+07:00"
 }
