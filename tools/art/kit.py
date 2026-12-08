@@ -277,6 +277,55 @@ def anger(x, y, s=1.0):
             '<path d="M-40 -14 q26 0 26 -26 M14 -40 q0 26 26 26 M40 14 q-26 0 -26 26 M-14 40 q0 -26 -26 -26"/></g>')
 
 
+def melon_slice(x, y, s=1.0, r=0):
+    """A watermelon slice (red flesh, black seeds) held at (x, y)."""
+    return (f'<g transform="translate({x} {y}) rotate({r}) scale({s})"><path d="M-90 0 A90 90 0 0 0 90 0z" fill="#3E8E5A"/><path d="M-78 0 A78 78 0 0 0 78 0z" fill="#FF5E6C"/>'
+            '<g fill="#2B2230"><ellipse cx="-30" cy="22" rx="6" ry="9"/><ellipse cx="10" cy="34" rx="6" ry="9"/><ellipse cx="40" cy="16" rx="6" ry="9"/></g></g>')
+
+
+def melon(x, y, r=110): return (f'<g class="fx-sway"><path d="M{x} {y-r-80} V{y-r}" stroke="#3E8E5A" stroke-width="10"/><ellipse cx="{x}" cy="{y}" rx="{r*1.2:.0f}" ry="{r}" fill="#3E8E5A" stroke="#2C6B42" stroke-width="7"/>'
+                                f'<path d="M{x-r*0.6:.0f} {y-r*0.8:.0f} Q{x-r*0.8:.0f} {y} {x-r*0.6:.0f} {y+r*0.8:.0f} M{x} {y-r} V{y+r} M{x+r*0.6:.0f} {y-r*0.8:.0f} Q{x+r*0.8:.0f} {y} {x+r*0.6:.0f} {y+r*0.8:.0f}" stroke="#7FC77F" stroke-width="10" fill="none"/></g>')
+
+
+def glass(x, y, full=True): return (f'<path d="M{x-40} {y-110} H{x+40} L{x+32} {y} H{x-32}z" fill="#E8FAFF" stroke="#8AB8D6" stroke-width="6" opacity=".95"/>'
+                                    + (f'<path d="M{x-37} {y-80} H{x+37} L{x+32} {y} H{x-32}z" fill="#7CC6F2"/>' if full else ""))
+
+
+def sprout_pot(x, y, s=1.0): return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-80 -100 H80 L60 0 H-60z" fill="#D9774B" stroke="#A8561C" stroke-width="7"/><rect x="-90" y="-120" width="180" height="30" rx="8" fill="#E98A5C"/>'
+                                     '<g class="fx-sway"><path d="M0 -120 V-220" stroke="#3E8E5A" stroke-width="10"/><path d="M0 -200 Q-60 -250 -80 -200 Q-40 -180 0 -200z M0 -215 Q60 -270 85 -215 Q40 -195 0 -215z" fill="#5DBB6B"/></g></g>')
+
+
+def flower(x, y, s=1.0, c="#FF8FB8", cls="fx-popin"):
+    """A cartoon flower whose stem base is at (x, y) (for heads: the lie flower)."""
+    petals = "".join(f'<circle cx="{30*__import__("math").cos(a*1.2566):.0f}" cy="{-70+30*__import__("math").sin(a*1.2566):.0f}" r="22" fill="{c}"/>' for a in range(5))
+    return f'<g class="{cls}"><g transform="translate({x} {y}) scale({s})"><path d="M0 0 V-60" stroke="#3E8E5A" stroke-width="8"/>{petals}<circle cx="0" cy="-70" r="16" fill="#FFE08A"/></g></g>'
+
+
+def vase(x, y, broken=False, s=1.0):
+    """A blue vase standing at (x, y); broken=True draws three shards on the floor."""
+    if broken:
+        return (f'<g transform="translate({x} {y}) scale({s})" fill="#4F86C6" stroke="#2E5F95" stroke-width="6">'
+                '<path d="M-120 0 l40 -60 l30 50z"/><path d="M-20 0 l20 -80 l40 70z"/><path d="M70 0 l50 -40 l10 40z"/></g>')
+    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-40 -220 H40 L30 -170 Q90 -110 60 0 H-60 Q-90 -110 -30 -170z" fill="#4F86C6" stroke="#2E5F95" stroke-width="7"/>'
+            '<path d="M-50 -100 H50" stroke="#F2E2C4" stroke-width="10"/></g>')
+
+
+def stall(x, y, c1="#FF8FB8", c2="#5EC8FF"):
+    """Market cloth stall with an awning, base at (x, y)."""
+    return (f'<rect x="{x-220}" y="{y-260}" width="440" height="260" fill="#C99A6E"/>'
+            f'<path d="M{x-260} {y-260} H{x+260} L{x+230} {y-340} H{x-230}z" fill="{c1}"/>'
+            + "".join(f'<rect x="{x-200+i*100}" y="{y-240}" width="80" height="140" rx="8" fill="{c}"/>' for i, c in enumerate((c2, "#FFC94A", c1, "#B9A3E3"))))
+
+
+def hand_clock(x, y, h=0, s=1.3): return f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">{clock(x, y, h)}</g>'
+
+
+def umbrella(x, y, s=1.0, c="#5EC8FF"):
+    """An open umbrella whose handle end is at (x, y)."""
+    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M0 0 V-330" stroke="#8C5C3E" stroke-width="12"/><path d="M0 0 q0 30 -30 30" stroke="#8C5C3E" stroke-width="12" fill="none"/>'
+            f'<path d="M-260 -320 Q0 -560 260 -320 Q195 -360 130 -320 Q65 -360 0 -320 Q-65 -360 -130 -320 Q-195 -360 -260 -320z" fill="{c}" stroke="#2F8FD6" stroke-width="7"/></g>')
+
+
 def save(out, scenes):
     os.makedirs(out, exist_ok=True)
     for n, body in scenes.items():

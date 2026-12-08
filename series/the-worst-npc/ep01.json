@@ -85,14 +85,14 @@
     "winner": null
   },
   "stats": {
-    "views": 311,
+    "views": 312,
     "minutes_watched": 65.0,
-    "average_view_percentage": 48.9,
+    "average_view_percentage": 48.8,
     "likes": 3,
     "comments": 0,
     "shares": 0,
     "subscribers_gained": 0,
-    "synced_at": "2026-12-07T08:08:41+00:00"
+    "synced_at": "2026-12-08T08:08:04+00:00"
   },
   "retention": {
     "hold_3s": 1.319,
