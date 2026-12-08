@@ -6,11 +6,18 @@ it can be reviewed and tested without spending API credits.
 import json
 
 from stories.models import Series
+from stories.services.visual_style import style_brief
 
 
 def build_next_episode_prompt(series: Series) -> str:
     characters = [
-        {"name": c.name, "personality": c.personality, "appearance": c.appearance, "alive": c.is_alive}
+        {
+            "name": c.name,
+            "kind": c.get_kind_display(),
+            "personality": c.personality,
+            "appearance": c.appearance,
+            "alive": c.is_alive,
+        }
         for c in series.characters.all()
     ]
     last = series.latest_episode()
@@ -24,6 +31,7 @@ def build_next_episode_prompt(series: Series) -> str:
         json.dumps(series.story_bible, ensure_ascii=False, indent=2),
         "Characters:",
         json.dumps(characters, ensure_ascii=False, indent=2),
+        style_brief(series),
     ]
     if last:
         parts += [f"Previous episode EP.{last.number:02d} \"{last.title}\" script:", last.script]
@@ -33,7 +41,10 @@ def build_next_episode_prompt(series: Series) -> str:
             "The next episode must follow directly from this choice."
         )
     parts.append(
-        "Write the next episode as a 60-120 second vertical short in Thai. "
+        "Write the next episode as a 60-120 second vertical pixel-art short. "
+        "Narration is in Thai. Each scene's visual is one English sentence describing a single "
+        "pixel-art frame: setting, which characters appear and what they do. Never put a human "
+        "in a visual, not even in the background. "
         "End with exactly three choices labelled A, B and C. Return JSON with keys: "
         "title, scenes (list of {narration, visual}), choices (list of {label, text})."
     )

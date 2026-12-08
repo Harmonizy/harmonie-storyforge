@@ -1,5 +1,8 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+
+from stories.services.visual_style import find_human_terms
 
 
 class Series(models.Model):
@@ -46,11 +49,31 @@ class Series(models.Model):
 
 
 class Character(models.Model):
+    """A cast member. Clips never show humans, so there is deliberately no HUMAN kind."""
+
+    class Kind(models.TextChoices):
+        ANIMAL = "ANIMAL", "Animal"
+        CREATURE = "CREATURE", "Creature / monster"
+        ROBOT = "ROBOT", "Robot / machine"
+        OBJECT = "OBJECT", "Living object"
+        SPIRIT = "SPIRIT", "Spirit / non-human being"
+
     series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="characters")
     name = models.CharField(max_length=100)
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.ANIMAL)
     personality = models.TextField(blank=True)
-    appearance = models.TextField(blank=True, help_text="Used to keep visuals consistent.")
+    appearance = models.TextField(
+        blank=True,
+        help_text="Pixel-art sprite description in English (size, colours, shape). No humans.",
+    )
     is_alive = models.BooleanField(default=True)
+
+    def clean(self):
+        humans = find_human_terms(self.appearance)
+        if humans:
+            raise ValidationError(
+                {"appearance": f"Characters cannot be human; remove: {', '.join(humans)}"}
+            )
 
     def __str__(self):
         return f"{self.name} ({self.series})"

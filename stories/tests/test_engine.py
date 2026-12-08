@@ -1,11 +1,12 @@
 from datetime import timedelta
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.utils import timezone
 
 from stories.models import Character, Choice, Episode, Series, Vote
-from stories.services import lifecycle, scheduler, voting
+from stories.services import lifecycle, scheduler, visual_style, voting
 from stories.services.prompts import build_next_episode_prompt
 
 YT = Vote.Source.YOUTUBE_COMMENT
@@ -161,13 +162,18 @@ def test_plan_day_assigns_distinct_series(db):
 # --- prompt & command ------------------------------------------------------
 
 def test_prompt_includes_bible_characters_and_audience_choice(episode):
-    Character.objects.create(series=episode.series, name="นิด", personality="ขี้กลัว")
+    Character.objects.create(
+        series=episode.series, name="นิด", kind=Character.Kind.ANIMAL, personality="ขี้กลัว",
+        appearance="small grey cat sprite with a red collar",
+    )
     _cast(episode, [("A", 10)])
     voting.close_voting(episode)
     prompt = build_next_episode_prompt(episode.series)
     assert "Doors only appear at midnight" in prompt
-    assert "นิด" in prompt
+    assert "นิด" in prompt and "Animal" in prompt
     assert "The audience chose A. \"เปิดประตู\"" in prompt
+    assert "16-bit pixel art" in prompt
+    assert visual_style.NO_HUMANS_RULE in prompt
 
 
 def test_close_due_votes_command(episode, capsys):
@@ -185,3 +191,49 @@ def test_close_due_votes_command(episode, capsys):
     series.refresh_from_db()
     assert series.status == "PRODUCING"
     assert "A. เปิดประตู" in capsys.readouterr().out
+
+
+# --- pixel art, no humans --------------------------------------------------
+
+@pytest.mark.parametrize("text,expected", [
+    ("A grey cat sprite stares at a glowing door", []),
+    ("A man opens the door", ["man"]),
+    ("Two PEOPLE and a child in the hallway, more people behind", ["people", "child"]),
+    ("A cat's face lit by the clock hand", []),     # animal faces / clock hands are fine
+    ("Mandarin ducks swim past a manhole", []),     # "man" inside a word is not a person
+])
+def test_find_human_terms(text, expected):
+    assert visual_style.find_human_terms(text) == expected
+
+
+def test_human_character_appearance_rejected(series):
+    c = Character(series=series, name="Bob", appearance="a tall man in a coat")
+    with pytest.raises(ValidationError):
+        c.full_clean()
+    Character(series=series, name="Pip", kind=Character.Kind.ROBOT,
+              appearance="tiny rusty robot with one antenna").full_clean()
+
+
+def test_scene_image_prompt_is_pixel_art_and_blocks_humans(series):
+    p = visual_style.build_scene_image_prompt(series, "A grey cat sprite stares at door 13.")
+    assert p["prompt"].startswith("A grey cat sprite stares at door 13, 16-bit pixel art")
+    assert "no humans" in p["prompt"]
+    assert "person" in p["negative_prompt"]
+    with pytest.raises(ValueError):
+        visual_style.build_scene_image_prompt(series, "A woman knocks on the door")
+
+
+def test_series_can_restyle_but_not_add_humans(series):
+    series.story_bible["visual_style"] = {"palette": "4-colour green handheld palette"}
+    brief = visual_style.style_brief(series)
+    assert "4-colour green handheld palette" in brief
+    assert "16-bit pixel art" in brief           # untouched keys keep the house style
+    assert visual_style.NO_HUMANS_RULE in brief  # the rule is always there
+
+
+def test_check_scenes_flags_human_visuals():
+    scenes = [
+        {"narration": "...", "visual": "Empty hallway, door 13 glows red"},
+        {"narration": "...", "visual": "A girl peeks through the keyhole"},
+    ]
+    assert visual_style.check_scenes(scenes) == ["Scene 2: visual shows humans (girl)"]

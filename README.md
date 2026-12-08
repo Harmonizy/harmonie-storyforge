@@ -9,8 +9,15 @@
 | Vote Decision Engine | `stories/services/voting.py` | แยกตัวเลือกจากคอมเมนต์, 1 คน 1 โหวต (นับโหวตล่าสุด), ปิดโหวตตามเวลา, ขั้นต่ำ 10 โหวต, ตัดสินกรณีเสมอ |
 | Story Evolution Engine | `stories/services/lifecycle.py` | State machine: PILOT → VOTING → PRODUCING → ACTIVE / DORMANT → REVIVED → COMPLETED |
 | Daily Scheduler | `stories/services/scheduler.py` | เลือกซีรีส์ลงช่อง Discovery 12:00 / Continuation 18:00 / Prime 21:00 |
-| AI Prompt Builder | `stories/services/prompts.py` | สร้าง prompt ตอนถัดไปจาก Story Bible + ตัวละคร + ผลโหวต (ยังไม่เรียก API จริง) |
+| AI Prompt Builder | `stories/services/prompts.py` | สร้าง prompt ตอนถัดไปจาก Story Bible + ตัวละคร + ผลโหวต + สไตล์ภาพ (ยังไม่เรียก API จริง) |
+| Visual Style | `stories/services/visual_style.py` | สไตล์ภาพ pixel art 16-bit (9:16), กฎ "ไม่มีคนในภาพ", สร้าง prompt + negative prompt สำหรับ image model, ตรวจฉากที่มีคน |
 | Command | `close_due_votes` | ปิดโหวตตอนที่หมดเวลา แล้วอัปเดตสถานะซีรีส์ |
+
+## แนวภาพ: Pixel art, ไม่มีคน
+- ทุกคลิปเป็น **pixel art 16-bit** แคนวาส 180x320 ขยาย 6 เท่าแบบ nearest-neighbour เป็น 1080x1920
+- **ไม่มีคนในภาพเลย** ตัวละครเป็น สัตว์ / สิ่งมีชีวิต / หุ่นยนต์ / สิ่งของมีชีวิต / วิญญาณ (`Character.kind` ไม่มีตัวเลือก "คน")
+- ซีรีส์ปรับสไตล์ได้ผ่าน `story_bible["visual_style"]` เช่น `{"palette": "4-colour green"}` แต่ปิดกฎ "ไม่มีคน" ไม่ได้
+- คำบรรยาย (narration) เป็นภาษาไทย ส่วนคำอธิบายภาพ (visual) เป็นภาษาอังกฤษ เพื่อให้ image model เข้าใจดีที่สุด และใช้ตรวจหาคำที่หมายถึงคน
 
 ## ยังไม่มี (ขั้นต่อไป)
 - เรียก Claude API เขียนบทจริง, TTS, ภาพ, Remotion render
