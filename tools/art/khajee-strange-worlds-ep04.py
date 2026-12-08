@@ -22,18 +22,19 @@ def star(x, y, cls="fx-drift"):
 
 S = {}
 S[1] = scene(*base(True), walk(80, F, "surprised", cls="fx-stroll-l", puifai_on=True), zoom=2, focus=(110, F - 60))
-S[2] = scene(*base(), K(80, F, "determined", "point", puifai_on=True), star(40, 40, "fx-pulse"))
-S[3] = scene(*base(), star(70, 60, "fx-fall"), K(84, F, "sad", "down", face_b="surprised", puifai_on=True),
+S[2] = scene(*base(), star(70, 60, "fx-fall"), K(84, F, "sad", "down", face_b="surprised", puifai_on=True),
              group("fx-shake", prop(p_spark, 96, F - 54, "white")), zoom=2, focus=(100, F - 70))
-S[4] = scene(*base(True), star(80, 40, "fx-float"), walk(90, F, "determined", cls="fx-stroll-l", puifai_on=True),
+S[3] = scene(*base(True), star(80, 40, "fx-float"), walk(90, F, "determined", cls="fx-stroll-l", puifai_on=True),
              zoom=2, focus=(110, F - 70))
-S[5] = scene(*base(), star(60, 60, "fx-fall"), K(88, F, "worried", "down"), PF(90, F - 36, "flap", "cheer", cls="fx-bob"),
+S[4] = scene(*base(), star(60, 60, "fx-fall"), K(88, F, "worried", "down"), PF(90, F - 36, "flap", "cheer", cls="fx-bob"),
              zoom=3, focus=(92, F - 60))
-S[6] = scene(*base(), star(70, 56, "fx-fall"), K(86, F, "surprised", "down", puifai_on=True), zoom=2, focus=(104, F - 70))
-S[7] = scene(*base(), K(86, F, "happy", "cheer", puifai_on=True), group("fx-pulse", prop(p_spark, 86, F - 70)),
+S[5] = scene(*base(True), K(86, F, "surprised", "down", puifai_on=True), zoom=2, focus=(104, F - 70))
+S[6] = scene(*base(), star(70, 56, "fx-fall"), K(86, F, "happy", "cheer", puifai_on=True), group("fx-pulse", prop(p_spark, 86, F - 70)),
              group("fx-float", prop(p_heart, 110, F - 90)), zoom=2, focus=(100, F - 64))
-S[8] = scene(*base(True), K(76, F, "surprised", "down"), PF(110, F, "flap", "peck", facing=-1, cls="fx-stroll-l"),
-             group("fx-pulse", prop(p_anger, 118, F - 24)), zoom=2, focus=(100, F - 50))
-S[9] = scene(*base(), K(80, F, "happy", "wave", face_b="happy"), PF(112, F, "stand", "peck", facing=-1),
-             group("fx-pulse", prop(p_anger, 118, F - 22)), zoom=2, focus=(100, F - 50))
+S[7] = scene(*base(True), K(76, F, "surprised", "down"), PF(110, F, "cheer", "flap", facing=-1, cls="fx-stroll-l"),
+             zoom=2, focus=(100, F - 50))
+S[8] = scene(*base(), K(86, F, "sad", "down", face_b="surprised"), PF(96, F - 40, "flap", "sleep", facing=-1, cls="fx-bob"),
+             group("fx-shake", prop(p_spark, 84, F - 50, "white")), zoom=3, focus=(90, F - 56))
+S[9] = scene(*base(), K(80, F, "happy", "wave", face_b="happy"), PF(112, F, "stand", "cheer", facing=-1),
+             group("fx-pulse", prop(p_notes, 118, F - 26)), zoom=2, focus=(100, F - 50))
 save(OUT, S)

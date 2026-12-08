@@ -977,6 +977,10 @@ def kitchen(bg: Layer, light: Layer, accent="red", fridge_open=True, fx=136):
     for k in (14, 40):
         bg.rect(k, FLOOR - 28, 20, 22, "brown"); bg.dot(k + 17, FLOOR - 18, "trim")
     bg.rect(50, FLOOR - 41, 16, 4, "void"); bg.ellipse(58, FLOOR - 42, 5, 1, "ash")  # stove
+    bg.rect(40, 100, 36, 4, "dkbrown"); bg.rect(44, 104, 28, 2, "glow")  # warm under-cabinet night light
+    halo(light, 58, 106, 22, "amber", a=.1); beam(light, (44, 72, 106), (30, 86, FLOOR - 37), "amber", a=.08)
+    for k in range(6):  # staircase on the far left
+        bg.rect(-4, FLOOR - 12 - k * 14, 24 - k * 2, 3, "brown"); bg.rect(-4, FLOOR - 9 - k * 14, 24 - k * 2, 11, "dkbrown")
     bg.rect(8, 70, 50, 26, "dkbrown"); bg.rect(10, 72, 46, 22, "brown")  # wall cupboard
     bg.rect(32, 72, 1, 22, "dkbrown")
     bg.rect(fx - 18, FLOOR - 96, 40, 96, "silver"); bg.rect(fx - 18, FLOOR - 96, 40, 2, "white")
@@ -1008,10 +1012,14 @@ def p_noodles(l, x, y, steam=True):
             l.dot(x + dx, y + dy, "white", .6)
 
 
-def silhouette(l: Layer, x, y):
-    """A big dark crouching shape (the mystery figure before the reveal)."""
-    l.ellipse(x, y - 14, 13, 14, "void"); l.ellipse(x + 2, y - 34, 8, 8, "void")
-    l.rect(x - 12, y - 3, 26, 3, "void")
+def silhouette(l: Layer, x, y, kind="dad"):
+    """The mystery figure before the reveal: a cast member drawn all in shadow, with two glinting eyes."""
+    t = Layer(); person(t, x, y, kind, "default", "hold")
+    for p_, v in t.px.items():
+        if v[3] >= 1:
+            l.dot(*p_, mix("void", "night", .3))
+    hx, hy = x, y - 3 - round(OUTFITS[kind][5] * .2) - 4 - round(OUTFITS[kind][5] * .26) - round(OUTFITS[kind][5] * .16) + 3
+    l.dot(hx - 4, hy, "white"); l.dot(hx + 4, hy, "white")
 
 
 # ------------------------------------------------------------------ rewind kitchen props (khajee-strange-worlds ep04)

@@ -103,5 +103,21 @@
     ],
     "reviewed_at": "2026-12-06T16:20:00+07:00"
   },
-  "drafted_by": "claude"
+  "drafted_by": "claude",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 7,
+      "motion": 8
+    },
+    "issues": [
+      "spirit floats small with no ground contact; add a shadow or sparkle next time",
+      "Khajee body poses stiff in scenes 2 and 7",
+      "scenes 4-7 repeat similar framing"
+    ],
+    "reviewed_at": "2026-12-08T11:23:08+00:00"
+  }
 }
