@@ -77,5 +77,22 @@
     "reviewed_at": "2026-12-08T11:25:33+00:00"
   },
   "drafted_by": "claude (take 4)",
-  "question": "ปุยฝ้ายขอพรว่าอะไร"
+  "question": "ปุยฝ้ายขอพรว่าอะไร",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 7,
+      "staging": 6,
+      "color": 7,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "after one fix round still avg 7.0: Khajee cropped at the frame edge during walks",
+      "key props (star, clock hands) too small at phone size",
+      "no wide establishing shot",
+      "Puifai over his face reads as a blob"
+    ],
+    "reviewed_at": "2026-12-08T11:36:45+00:00"
+  }
 }
