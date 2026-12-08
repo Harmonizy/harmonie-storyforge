@@ -174,6 +174,7 @@ def test_prompt_includes_bible_characters_and_audience_choice(episode):
     assert "The audience chose A. \"เปิดประตู\"" in prompt
     assert "16-bit pixel art" in prompt
     assert visual_style.NO_HUMANS_RULE in prompt
+    assert "Narration may mention people" in prompt
 
 
 def test_close_due_votes_command(episode, capsys):
@@ -233,7 +234,9 @@ def test_series_can_restyle_but_not_add_humans(series):
 
 def test_check_scenes_flags_human_visuals():
     scenes = [
-        {"narration": "...", "visual": "Empty hallway, door 13 glows red"},
+        # people may be mentioned in the narration; only the visual is checked
+        {"narration": "เจ้าของห้องหายไปสามคืนแล้ว ไม่มีใครรู้ว่าเขาไปไหน",
+         "visual": "Empty hallway, door 13 glows red"},
         {"narration": "...", "visual": "A girl peeks through the keyhole"},
     ]
     assert visual_style.check_scenes(scenes) == ["Scene 2: visual shows humans (girl)"]

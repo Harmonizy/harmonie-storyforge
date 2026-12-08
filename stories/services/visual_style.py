@@ -4,6 +4,9 @@ Every series uses the same base look so the channel stays recognisable. A series
 adjust the look through ``story_bible["visual_style"]`` (palette, camera, mood ...),
 but the no-humans rule is not configurable: the cast is always animals, creatures,
 robots or living objects.
+
+The story may still talk about people (an owner who left, the townsfolk, the viewer).
+What the rule forbids is a human appearing on screen or driving the plot.
 """
 import re
 
@@ -17,9 +20,12 @@ PIXEL_ART_STYLE = {
 }
 
 NO_HUMANS_RULE = (
-    "No humans anywhere on screen: no people, faces, hands, body parts, silhouettes, crowds, "
-    "mannequins, or human shadows and reflections. Every character is an animal, a creature, "
-    "a robot or a living object. Show human traces only through empty rooms and objects."
+    "No human ever appears on screen or moves the story forward. The narration and the "
+    "characters may mention or talk about people (an owner who left, the townsfolk), but "
+    "people stay off screen: no people, faces, hands, body parts, silhouettes, crowds, "
+    "mannequins, or human shadows and reflections in any frame. Every character who acts, "
+    "decides or is shown is an animal, a creature, a robot or a living object. Show people "
+    "only through what they left behind: empty rooms, objects, sounds."
 )
 
 NEGATIVE_PROMPT = (

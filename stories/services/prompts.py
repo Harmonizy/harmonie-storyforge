@@ -44,8 +44,10 @@ def build_next_episode_prompt(series: Series) -> str:
         "Write the next episode as a 60-120 second vertical pixel-art short. "
         "Narration is in Thai. Each scene's visual is one English sentence describing a single "
         "pixel-art frame: setting, which characters appear and what they do. Never put a human "
-        "in a visual, not even in the background. "
-        "End with exactly three choices labelled A, B and C. Return JSON with keys: "
+        "in a visual, not even in the background. Narration may mention people, but every "
+        "action and decision that moves the plot belongs to the non-human cast. "
+        "End with exactly three choices labelled A, B and C, each an action the cast takes. "
+        "Return JSON with keys: "
         "title, scenes (list of {narration, visual}), choices (list of {label, text})."
     )
     return "\n\n".join(parts)
