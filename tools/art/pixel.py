@@ -1,7 +1,7 @@
 """Native 16-bit pixel art (owner 2026-12-08: the old flat/chibi style is cancelled).
 
-Everything is drawn on a 180x320 grid (one cell = 6x6 screen px in the 1080x1920 frame) and written as an SVG of
-crisp rects, so render.mjs, the camera moves and the fx-* motion classes keep working. Each scene is a few layers:
+Everything is drawn pixel by pixel on a 180x320 grid (one cell = 6x6 screen px in the 1080x1920 frame) with per-pixel
+shading, translucent light and texture; each layer is embedded as a crisp PNG inside the scene SVG, so render.mjs, the camera moves and the fx-* motion classes keep working. Each scene is a few layers:
 a static background, an optional parallax layer (fx-drift), the light (fx-flicker) and sprites (fx-breathe, alta/altb).
 
 Look: dark blues and shadows, one accent colour (red by default, neon blue for robot stories), one light source per
@@ -28,32 +28,59 @@ C = {
 ACCENTS = {"red": ("dkred", "red", "hot"), "neon": ("dkneon", "neon", "ice")}
 
 
+import base64
+import io
+import random
+
+LIGHT = [130, 80, "glow"]  # the scene's one light source (grid x, y, colour); sets update it, sprites shade from it
+
+
+def rgb(c):
+    if isinstance(c, tuple):
+        return c[:3]
+    h = C.get(c, c).lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    a, b = rgb(a), rgb(b)
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
 class Layer:
-    """A sparse grid of colour names; draw with the helpers, then svg() merges runs into rects."""
+    """A sparse grid of pixels (colour name or rgb, with alpha). svg() writes it as ONE crisp embedded PNG, so the
+    art can use per-pixel shading, translucent light and texture instead of flat vector shapes."""
 
     def __init__(self, cls: str = "", opacity: float = 1.0):
-        self.px: dict[tuple[int, int], str] = {}
+        self.px: dict[tuple[int, int], tuple] = {}
         self.cls, self.opacity = cls, opacity
 
-    def dot(self, x, y, c):
+    def dot(self, x, y, c, a=1.0):
         x, y = int(round(x)), int(round(y))
-        if -40 <= x < GW + 40 and -40 <= y < GH + 40:
-            self.px[(x, y)] = c
+        if not (-40 <= x < GW + 40 and -40 <= y < GH + 40):
+            return
+        col = rgb(c)
+        old = self.px.get((x, y))
+        if a < 1 and old is not None:  # stack translucent strokes (light bands)
+            a2 = old[3] + a * (1 - old[3])
+            col = mix(old[:3], col, a / a2) if a2 else col
+            a = a2
+        self.px[(x, y)] = (*col, a)
 
-    def rect(self, x, y, w, h, c):
+    def rect(self, x, y, w, h, c, a=1.0):
         for j in range(int(round(h))):
             for i in range(int(round(w))):
-                self.dot(x + i, y + j, c)
+                self.dot(x + i, y + j, c, a)
 
-    def ellipse(self, cx, cy, rx, ry, c, top_only=False):
+    def ellipse(self, cx, cy, rx, ry, c, top_only=False, a=1.0):
         for j in range(-int(ry), int(ry) + 1):
             if top_only and j > 0:
                 break
             half = rx * math.sqrt(max(0.0, 1 - (j / (ry + 0.5)) ** 2))
             for i in range(-int(half), int(half) + 1):
-                self.dot(cx + i, cy + j, c)
+                self.dot(cx + i, cy + j, c, a)
 
-    def poly(self, pts, c):
+    def poly(self, pts, c, a=1.0):
         """Fill a polygon (scanline)."""
         ys = [p[1] for p in pts]
         for y in range(int(min(ys)), int(max(ys)) + 1):
@@ -62,46 +89,158 @@ class Layer:
                 if (y1 <= y < y2) or (y2 <= y < y1):
                     xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
             xs.sort()
-            for a, b in zip(xs[::2], xs[1::2]):
-                for x in range(int(math.ceil(a)), int(math.floor(b)) + 1):
-                    self.dot(x, y, c)
+            for p0, p1 in zip(xs[::2], xs[1::2]):
+                for x in range(int(math.ceil(p0)), int(math.floor(p1)) + 1):
+                    self.dot(x, y, c, a)
 
-    def line(self, x1, y1, x2, y2, c):
+    def line(self, x1, y1, x2, y2, c, a=1.0):
         n = int(max(abs(x2 - x1), abs(y2 - y1))) + 1
         for k in range(n):
             t = k / max(1, n - 1)
-            self.dot(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, c)
+            self.dot(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, c, a)
 
-    def outline(self, c="void"):
-        """16-bit sprite outline: a dark cell on every empty side of the drawing."""
-        filled = set(self.px)
-        for (x, y) in list(filled):
+    def shade(self, light=None):
+        """16-bit volume: a lit rim on the side facing the scene's light, two shadow bands on the far side."""
+        lx, ly, lc = light or LIGHT
+        solid = {p for p, v in self.px.items() if v[3] >= 1}
+        if not solid:
+            return
+        cx = sum(p[0] for p in solid) / len(solid)
+        cy = sum(p[1] for p in solid) / len(solid)
+        dx, dy = lx - cx, ly - cy
+        n = math.hypot(dx, dy) or 1
+        sx, sy = round(dx / n), round(dy / n)
+        if sx == sy == 0:
+            sy = -1
+        new = {}
+        for (x, y) in solid:
+            v = self.px[(x, y)][:3]
+            if (x + sx, y + sy) not in solid:
+                new[(x, y)] = mix(v, lc, .38)
+            elif (x - sx, y - sy) not in solid:
+                new[(x, y)] = mix(v, "void", .42)
+            elif (x - 2 * sx, y - 2 * sy) not in solid:
+                new[(x, y)] = mix(v, "void", .22)
+        for p, v in new.items():
+            self.px[p] = (*v, 1.0)
+
+    def outline(self, c="void", shade=True):
+        """Shade from the light, then a selective outline: each edge cell is a deep shade of the colour it borders."""
+        if shade:
+            self.shade()
+        filled = {p for p, v in self.px.items() if v[3] >= 1}
+        add = {}
+        for (x, y) in filled:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if (x + dx, y + dy) not in filled:
-                    self.px[(x + dx, y + dy)] = c
+                q = (x + dx, y + dy)
+                if q not in filled and q not in add:
+                    add[q] = mix(self.px[(x, y)][:3], c, .78)
+        for q, v in add.items():
+            self.px[q] = (*v, 1.0)
+
+    def shadow(self, x, y, w):
+        """Soft contact shadow under feet (translucent, two bands)."""
+        self.ellipse(x, y + 1, w, 2, "void", a=.28)
+        self.ellipse(x, y + 1, w - 3, 1, "void", a=.25)
 
     def svg(self) -> str:
-        rows: dict[int, list[tuple[int, str]]] = {}
-        for (x, y), c in self.px.items():
-            rows.setdefault(y, []).append((x, c))
-        out = []
-        for y, cells in rows.items():
-            cells.sort()
-            start, prev, col = cells[0][0], cells[0][0], cells[0][1]
-            for x, c in cells[1:] + [(10**6, None)]:
-                if x == prev + 1 and c == col:
-                    prev = x
-                    continue
-                out.append(f'<rect x="{start}" y="{y}" width="{prev - start + 1}" height="1" fill="{C[col]}"/>')
-                start, prev, col = x, x, c
-        attrs = (f' class="{self.cls}"' if self.cls else "") + (f' opacity="{self.opacity}"' if self.opacity < 1 else "")
-        return f'<g{attrs}>{"".join(out)}</g>'
+        if not self.px:
+            return ""
+        from PIL import Image
+        xs = [p[0] for p in self.px]; ys = [p[1] for p in self.px]
+        x0, y0 = min(xs), min(ys)
+        im = Image.new("RGBA", (max(xs) - x0 + 1, max(ys) - y0 + 1))
+        put = im.putpixel
+        for (x, y), (r, g, b, a) in self.px.items():
+            put((x - x0, y - y0), (r, g, b, round(255 * a * self.opacity)))
+        buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
+        data = base64.b64encode(buf.getvalue()).decode()
+        attrs = f' class="{self.cls}"' if self.cls else ""
+        return (f'<g{attrs}><image x="{x0}" y="{y0}" width="{im.width}" height="{im.height}" style="image-rendering:pixelated" '
+                f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/></g>')
 
 
-def scene(*layers: Layer, zoom: int = 1, focus: tuple[int, int] = (90, 160)) -> str:
+# ------------------------------------------------------------------ light and atmosphere helpers
+def beam(l: Layer, top, bottom, c="glow", bands=3, a=.11):
+    """A hard-edged light shaft: top=(x0, x1, y), bottom=(x0, x1, y); nested bands make a brighter core."""
+    (t0, t1, ty), (b0, b1, by) = top, bottom
+    for k in range(bands):
+        f = k / bands * .5
+        l.poly([(t0 + (t1 - t0) * f, ty), (t1 - (t1 - t0) * f, ty), (b1 - (b1 - b0) * f, by), (b0 + (b1 - b0) * f, by)], c, a)
+
+
+def halo(l: Layer, x, y, r, c="glow", bands=3, a=.14):
+    for k in range(bands):
+        rr = r * (1 - k / bands)
+        l.ellipse(x, y, rr, rr, c, a=a)
+
+
+def pool(l: Layer, x, y, rx, c="glow", a=.16):
+    """Light pool on the floor under a source."""
+    for k in range(3):
+        l.ellipse(x, y, rx * (1 - k * .3), max(2, rx * .18 * (1 - k * .3)), c, a=a)
+
+
+def vgrad(l: Layer, y0, y1, cols):
+    """Vertical gradient in hard bands (no dithering) through a list of colours."""
+    n = (len(cols) - 1) * 3
+    h = (y1 - y0) / (n + 1)
+    for k in range(n + 1):
+        seg, t = divmod(k, 3)
+        c = cols[-1] if seg >= len(cols) - 1 else mix(cols[seg], cols[seg + 1], t / 3)
+        l.rect(0, y0 + round(k * h), GW, round((k + 1) * h) - round(k * h), c)
+
+
+def stars(l: Layer, n=26, ymax=110, seed=3):
+    r = random.Random(seed)
+    for _ in range(n):
+        x, y = r.randrange(GW), r.randrange(ymax)
+        l.dot(x, y, "white" if r.random() < .4 else "silver")
+        if r.random() < .15:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                l.dot(x + dx, y + dy, "dusk")
+
+
+def planks(l: Layer, top=None, base="slate", seed=5):
+    """Wooden floor in perspective-free side view: planks with varied tone, lit top edges and dark gaps."""
+    top = FLOOR if top is None else top
+    r = random.Random(seed)
+    y, hgt = top, 5
+    while y < GH:
+        tone = mix(base, "void", r.choice((0, .08, .16)))
+        l.rect(0, y, GW, hgt, tone)
+        l.rect(0, y, GW, 1, mix(tone, "mist", .18))
+        x = r.randrange(-30, 0)
+        while x < GW:
+            x += r.randrange(26, 50)
+            l.rect(x, y, 1, hgt, mix(tone, "void", .45))
+        y += hgt
+        hgt = min(14, hgt + 1)
+
+
+def bricks(l: Layer, y0=0, y1=None, base="navy", mortar="night", seed=7):
+    y1 = FLOOR if y1 is None else y1
+    r = random.Random(seed)
+    l.rect(0, y0, GW, y1 - y0, mortar)
+    for row in range(y0, y1, 8):
+        off = 0 if ((row - y0) // 8) % 2 == 0 else 8
+        for x in range(-off, GW, 16):
+            tone = mix(base, r.choice(("void", "steel", base)), r.choice((0, .12, .22)))
+            l.rect(x + 1, row + 1, 14, 6, tone)
+            l.rect(x + 1, row + 1, 14, 1, mix(tone, "dusk", .35))
+            l.rect(x + 1, row + 6, 14, 1, mix(tone, "void", .3))
+
+
+def vignette(l: Layer):
+    for k, a in ((0, .3), (6, .18), (12, .1)):
+        l.rect(k, 0, 6, GH, "void", a); l.rect(GW - 6 - k, 0, 6, GH, "void", a)
+
+
+def scene(*layers, zoom: int = 1, focus: tuple[int, int] = (90, 160)) -> str:
     """Compose layers. zoom 2 or 3 is a game-style close-up: every cell grows the same (12 or 18 px), centred on
     `focus` (a grid point, e.g. ขจี's face), so pixels stay uniform within the frame."""
-    body = "".join(l.svg() for l in layers if l.px)
+    v = Layer(); vignette(v)
+    body = "".join(l if isinstance(l, str) else l.svg() for l in (*layers, v) if isinstance(l, str) or l.px)
     k = CELL * zoom
     fx, fy = focus
     tx, ty = 540 - fx * k, 760 - fy * k  # focus lands at screen (540, 760), above the caption
@@ -118,40 +257,64 @@ def save(out: str, scenes: dict[int, str]):
     print(len(scenes), "scenes")
 
 
+def write_palettes(folder="render"):
+    """render's pixel filter snaps every frame to a palette: build it from C plus the lit/shadow mixes the art
+    uses (up to 256 colours, 16x16 PNG), so shading and translucent light survive the snap."""
+    from PIL import Image
+    cols = []
+    for name in C:
+        for c in (rgb(name), mix(name, "glow", .15), mix(name, "glow", .3), mix(name, "glow", .45),
+                  mix(name, "void", .22), mix(name, "void", .42), mix(name, "mist", .25)):
+            if c not in cols:
+                cols.append(c)
+    cols = cols[:256]
+    im = Image.new("RGB", (16, 16))
+    im.putdata([cols[i % len(cols)] for i in range(256)])
+    for acc in ACCENTS:
+        im.save(f"{folder}/palette-{acc}.png")
+    return len(cols)
+
+
 # ------------------------------------------------------------------ sets
 FLOOR = 200  # horizon / floor line on the grid (screen y 1200), above the caption
 
 
 def room(bg: Layer, light: Layer, accent="red", src="window", lx=130):
-    """Side-on night room: navy brick wall, plank floor, accent skirting, ONE light source with a hard shaft."""
+    """Side-on night room: textured brick wall, plank floor, accent skirting, ONE light source with a hard shaft."""
     dk, ac, hi = ACCENTS[accent]
-    bg.rect(0, 0, GW, FLOOR, "night")
-    for row in range(0, FLOOR, 8):
-        off = 0 if (row // 8) % 2 == 0 else 8
-        for x in range(-off, GW, 16):
-            if (x * 3 + row) % 7 in (0, 3):
-                bg.rect(x + 1, row + 1, 14, 6, "navy")
-    bg.rect(0, FLOOR - 6, GW, 3, ac)
-    bg.rect(0, FLOOR - 3, GW, 1, dk)
-    bg.rect(0, FLOOR, GW, GH - FLOOR, "slate")
-    for k in range(FLOOR + 6, GH, 9):
-        bg.rect(0, k, GW, 1, "navy")
+    bricks(bg)
+    bg.rect(0, FLOOR - 6, GW, 3, ac); bg.rect(0, FLOOR - 6, GW, 1, hi); bg.rect(0, FLOOR - 3, GW, 3, dk)
+    planks(bg)
     if src == "window":
-        bg.rect(lx - 20, 60, 40, 46, "dkbrown")
-        bg.rect(lx - 17, 63, 34, 40, "mist")
-        bg.rect(lx - 1, 63, 2, 40, "dkbrown")
-        bg.rect(lx - 17, 82, 34, 2, "dkbrown")
-        bg.ellipse(lx + 8, 72, 5, 5, "white")
-        light.poly([(lx - 17, 106), (lx + 17, 106), (lx - 30, FLOOR + 40), (lx - 95, FLOOR + 40)], "mist")
+        LIGHT[:] = [lx, 80, "mist"]
+        bg.rect(lx - 21, 59, 42, 48, "dkbrown"); vgrad_box(bg, lx - 17, 63, 34, 40, ("night", "steel", "sky"))
+        bg.rect(lx - 1, 63, 2, 40, "dkbrown"); bg.rect(lx - 17, 82, 34, 2, "dkbrown")
+        bg.ellipse(lx + 8, 72, 4, 4, "white"); bg.rect(lx - 23, 106, 46, 3, "brown")
+        beam(light, (lx - 17, lx + 17, 106), (lx - 100, lx - 30, FLOOR + 40), "mist", a=.1)
+        pool(light, lx - 64, FLOOR + 30, 40, "mist")
     else:  # hanging lamp
+        LIGHT[:] = [lx, 58, "glow"]
         bg.rect(lx, 0, 1, 50, "dkbrown")
-        bg.poly([(lx - 12, 62), (lx + 13, 62), (lx + 7, 50), (lx - 6, 50)], "gold")
-        light.poly([(lx - 10, 62), (lx + 11, 62), (lx + 45, FLOOR + 40), (lx - 44, FLOOR + 40)], "glow")
+        bg.poly([(lx - 12, 62), (lx + 13, 62), (lx + 7, 50), (lx - 6, 50)], "gold"); bg.rect(lx - 12, 60, 26, 2, "amber")
+        bg.rect(lx - 3, 62, 7, 2, "white")
+        halo(light, lx, 58, 26)
+        beam(light, (lx - 10, lx + 11, 63), (lx - 46, lx + 47, FLOOR + 40), "glow")
+        pool(light, lx, FLOOR + 36, 46)
 
 
-def dust(layer: Layer, x=80, y=120):
-    for dx, dy in ((-14, -8), (6, -20), (18, 4), (-4, 12), (12, 26), (-20, 22)):
-        layer.dot(x + dx, y + dy, "glow")
+def vgrad_box(l: Layer, x, y, w, h, cols):
+    t = Layer(); vgrad(t, 0, h, cols)
+    for (i, j), v in t.px.items():
+        if i < w:
+            l.dot(x + i, y + j, v[:3])
+
+
+def dust(layer: Layer, x=None, y=None):
+    """Floating motes inside the light shaft (put the layer on fx-drift)."""
+    x = LIGHT[0] if x is None else x
+    y = LIGHT[1] + 50 if y is None else y
+    for dx, dy in ((-14, -8), (6, -20), (18, 4), (-4, 12), (12, 26), (-20, 22), (2, 40), (-26, 44)):
+        layer.dot(x + dx, y + dy, "glow", .8)
 
 
 def bed(l: Layer, x, y=FLOOR + 22, accent="red"):
@@ -167,10 +330,11 @@ FACES = ("default", "happy", "surprised", "sad", "worried", "determined")
 POSES = ("down", "cheer", "wave", "point", "think")
 
 
-def khajee(l: Layer, x, y, face="default", pose="down", chick=True, blink=False, talk=False):
+def khajee(l: Layer, x, y, face="default", pose="down", chick=False, blink=False, talk=False):
     """ขจี with feet at (x, y) on the grid. Identity lock: blond hair + ahoge, green eyes, forest-green beret and
     capelet with gold trim, red bow, clover pin, ivory shirt and socks, moss shorts, brown bag strap and shoes,
-    Puifai the yellow chick on the beret."""
+    Puifai is her own sprite now (owner 2026-12-08): draw her with puifai(), on the beret with
+    puifai(l, *beret_top(x, y)) or anywhere else."""
     # shoes, socks, shorts
     l.rect(x - 8, y - 3, 6, 3, "brown"); l.rect(x + 2, y - 3, 6, 3, "brown")
     l.rect(x - 7, y - 10, 4, 7, "white"); l.rect(x + 3, y - 10, 4, 7, "white")
@@ -205,9 +369,6 @@ def khajee(l: Layer, x, y, face="default", pose="down", chick=True, blink=False,
     l.line(x + 1, hy - 13, x + 4, hy - 19, "hair"); l.line(x + 4, hy - 19, x + 7, hy - 18, "hair")  # ahoge
     # beret with gold trim, tilted
     l.ellipse(x - 3, hy - 12, 12, 4, "green"); l.rect(x - 13, hy - 9, 20, 1, "trim"); l.dot(x - 3, hy - 16, "dkgreen")
-    if chick:  # Puifai
-        l.ellipse(x + 8, hy - 17, 4, 3, "gold"); l.ellipse(x + 10, hy - 21, 3, 3, "gold")
-        l.dot(x + 11, hy - 22, "void"); l.rect(x + 13, hy - 21, 2, 1, "amber")
     # face
     ey = hy + 2
     if blink or face == "happy":
@@ -231,4 +392,414 @@ def khajee(l: Layer, x, y, face="default", pose="down", chick=True, blink=False,
     for mx, mmy in pts:
         l.dot(x + mx, my + mmy, "dkred")
     l.outline("void")
-    l.rect(x - 10, y + 2, 20, 1, "navy")  # shadow
+    l.shadow(x, y, 11)
+
+
+def beret_top(x, y):
+    """Where Puifai sits when she rides on ขจี's beret (ขจี's feet at x, y)."""
+    return x - 2, y - 61
+
+
+# ------------------------------------------------------------------ Puifai (her own sprite, owner 2026-12-08)
+def puifai(l: Layer, x, y, pose="stand", facing=1, blink=False):
+    """Puifai the fluffy yellow chick, feet at (x, y), about 14 cells tall. Poses: stand, flap, sleep, peck, cheer."""
+    f = facing
+    if pose == "sleep":
+        l.ellipse(x, y - 5, 7, 5, "gold"); l.ellipse(x - 2 * f, y - 7, 3, 2, "glow")
+        l.rect(x + 2 * f - (1 if f < 0 else 0), y - 7, 3, 1, "dkbrown")
+        l.outline("void"); return
+    by = y - 6
+    l.ellipse(x, by, 7, 5, "gold"); l.ellipse(x - 2 * f, by + 1, 4, 3, "glow")  # body + fluffy belly
+    hx, hy = x + 3 * f, by - 7 - (2 if pose == "cheer" else 0)
+    l.ellipse(hx, hy, 5, 5, "gold"); l.dot(hx - 2 * f, hy - 6, "gold"); l.dot(hx - 1 * f, hy - 7, "gold")  # head + tuft
+    if blink:
+        l.rect(hx + 1 * f - (1 if f < 0 else 0), hy - 1, 2, 1, "void")
+    else:
+        l.rect(hx + 1 * f - (1 if f < 0 else 0), hy - 2, 2, 2, "void"); l.dot(hx + 1 * f, hy - 2, "white")
+    l.rect(hx + 5 * f - (2 if f < 0 else 0), hy, 3, 2, "amber")  # beak
+    if pose == "peck":
+        l.rect(hx + 5 * f - (2 if f < 0 else 0), hy + 2, 3, 1, "amber")
+    l.dot(hx + 3 * f, hy + 2, "blush")
+    wing = {"flap": [(-6, -9), (-8, -11), (-9, -12)], "cheer": [(-6, -9), (-7, -12), (-6, -14)]}.get(pose)
+    if wing:
+        for wx, wy in wing:
+            l.rect(x + wx * f - (2 if f > 0 else 0), y + wy, 3, 2, "gold")
+    else:
+        l.ellipse(x - 2 * f, by, 3, 2, "hair2")
+    l.rect(x - 2, y - 1, 1, 1, "amber"); l.rect(x + 1, y - 1, 1, 1, "amber")  # feet
+    l.outline("void")
+
+
+# ------------------------------------------------------------------ cast (16-bit sprites, outlined)
+OUTFITS = {  # hair, hair style, top, bottom, skin, height (cells)
+    "mom":     ("dkbrown", "bob",   "hot",    "sky",   "skin", 70),
+    "grandma": ("silver",  "bun",   "violet", "white", "tan",  66),
+    "dad":     ("void",    "short", "amber",  "slate", "tan",  74),
+    "kid":     ("brown",   "short", "amber",  "neon",  "skin", 54),
+    "uncle":   ("dkbrown", "cap",   "white",  "sky",   "tan",  72),
+}
+ARMS = {"down": [((-1, -0.62), (-1.1, -0.42)), ((1, -0.62), (1.1, -0.42))],
+        "wave": [((-1, -0.62), (-1.1, -0.42)), ((1, -0.63), (1.5, -0.86))],
+        "point": [((-1, -0.62), (-1.1, -0.42)), ((1, -0.6), (2.2, -0.62))],
+        "open": [((-1, -0.62), (-1.9, -0.55)), ((1, -0.62), (1.9, -0.55))],
+        "hold": [((-1, -0.62), (-0.3, -0.5)), ((1, -0.62), (0.3, -0.5))],
+        "hips": [((-1, -0.62), (-1.5, -0.5)), ((1, -0.62), (1.5, -0.5))],
+        "cheer": [((-1, -0.63), (-1.4, -0.88)), ((1, -0.63), (1.4, -0.88))],
+        "heart": [((-1, -0.62), (-0.2, -0.56)), ((1, -0.62), (0.2, -0.56))]}
+
+
+def person(l: Layer, x, y, kind="mom", face="happy", pose="down", talk=False, blink=False, ghost=False):
+    """A cast member (mom, grandma, dad, kid, uncle), feet at (x, y). Faces: happy, laugh, surprised, worried,
+    angry, sad, default. Poses: down, wave, point, open, hold, hips, cheer, heart. ghost=True: pale and floating."""
+    hair, style, top, bottom, skin, h = OUTFITS[kind]
+    if ghost:
+        top, bottom, skin = "silver", "mist", "white"
+        y -= 6
+    w = max(7, round(h * 0.12))  # half body width
+    if not ghost:
+        l.rect(x - w + 1, y - 3, w - 2, 3, "dkbrown"); l.rect(x + 2, y - 3, w - 2, 3, "dkbrown")  # shoes
+    legs = round(h * 0.2)
+    skirt = kind in ("grandma", "mom") or ghost
+    if skirt:
+        l.poly([(x - w - 2, y - 3), (x + w + 2, y - 3), (x + w, y - 3 - legs - 8), (x - w, y - 3 - legs - 8)], bottom)
+    else:
+        l.rect(x - w + 1, y - 3 - legs, w - 2, legs, bottom); l.rect(x + 2, y - 3 - legs, w - 2, legs, bottom)
+        l.rect(x - w, y - 3 - legs - 4, 2 * w, 5, bottom)
+    ty = y - 3 - legs - 4
+    tb = round(h * 0.26)
+    l.rect(x - w, ty - tb, 2 * w, tb, top)
+    if kind == "uncle":
+        l.rect(x - w + 2, ty - tb + 4, 2 * w - 4, tb - 2, "blush")  # apron
+    if kind == "grandma":
+        for k in range(3):
+            l.dot(x, ty - tb + 4 + k * 5, "white")
+    for (sx, sy), (hx, hy) in ARMS[pose]:
+        ax, ay = x + sx * w, y + sy * h
+        bx, by = x + hx * w, y + hy * h
+        l.line(ax, ay, bx, by, top); l.line(ax + (1 if sx < 0 else -1), ay, bx + (1 if sx < 0 else -1), by, top)
+        l.rect(bx - 1, by - 1, 3, 3, skin)
+    # head
+    r = round(h * 0.16)
+    hy = ty - tb - r + 2
+    l.rect(x - 2, ty - tb - 2, 4, 3, skin)
+    l.ellipse(x, hy, r, r, skin)
+    if style == "bob":
+        l.ellipse(x, hy - 2, r + 2, r, hair, top_only=True); l.rect(x - r - 2, hy - 2, 4, r + 2, hair); l.rect(x + r - 1, hy - 2, 4, r + 2, hair)
+        l.rect(x - r, hy - r + 1, 2 * r, 3, hair)
+    elif style == "bun":
+        l.ellipse(x, hy - 2, r + 2, r, hair, top_only=True); l.rect(x - r - 2, hy - 2, 3, 6, hair); l.rect(x + r, hy - 2, 3, 6, hair)
+        l.ellipse(x, hy - r - 2, 5, 4, hair)
+        l.rect(x - 7, hy, 6, 4, "void"); l.rect(x + 2, hy, 6, 4, "void"); l.rect(x - 6, hy + 1, 4, 2, "mist"); l.rect(x + 3, hy + 1, 4, 2, "mist")  # glasses
+    elif style == "cap":
+        l.ellipse(x, hy - 4, r + 1, r - 2, "white", top_only=True); l.rect(x, hy - 5, r + 6, 2, "white"); l.rect(x - r, hy - 4, 2 * r, 1, "sky")
+    else:  # short
+        l.ellipse(x, hy - 3, r + 1, r - 1, hair, top_only=True); l.rect(x - r - 1, hy - 3, 2, 5, hair); l.rect(x + r, hy - 3, 2, 5, hair)
+    ey = hy + 1
+    if style != "bun":
+        if blink or face == "laugh":
+            for ex in (x - 5, x + 3):
+                l.rect(ex, ey + 1, 3, 1, "void")
+        else:
+            big = 1 if face == "surprised" else 0
+            for ex in (x - 5, x + 3):
+                l.rect(ex, ey - big, 2, 3 + big, "void"); l.dot(ex, ey - big, "white")
+    brows = {"angry": ((-6, -3, -3, -1), (3, -1, 6, -3)), "worried": ((-6, -1, -3, -3), (3, -3, 6, -1)),
+             "sad": ((-6, -1, -3, -3), (3, -3, 6, -1))}
+    for bx1, by1, bx2, by2 in brows.get(face, ()):
+        l.line(x + bx1, ey + by1, x + bx2, ey + by2, "void" if hair != "void" else "dkbrown")
+    l.rect(x - 7, ey + 4, 2, 1, "blush"); l.rect(x + 6, ey + 4, 2, 1, "blush")
+    my = ey + 6
+    m = {"happy": [(-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0)], "laugh": [(-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (-1, 1), (0, 1), (1, 1)],
+         "surprised": [(0, 0), (0, 1), (1, 0), (1, 1)], "sad": [(-2, 1), (-1, 0), (0, 0), (1, 0), (2, 1)],
+         "worried": [(-2, 1), (-1, 0), (0, 1), (1, 0), (2, 1)], "angry": [(-2, 1), (-1, 0), (0, 0), (1, 0), (2, 1)]}.get(face, [(-1, 0), (0, 0), (1, 0)])
+    if talk:
+        m = [(-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
+    for mx, mmy in m:
+        l.dot(x + mx, my + mmy, "dkred")
+    l.outline("void" if not ghost else "dusk")
+    if not ghost:
+        l.shadow(x, y, w + 2)
+
+
+# ------------------------------------------------------------------ motion helpers (two-frame sprites)
+def group(cls: str, *parts) -> str:
+    return f'<g class="{cls}">' + "".join(p if isinstance(p, str) else p.svg() for p in parts) + "</g>"
+
+
+def anim(draw, a: dict, b: dict | None = None, cls: str = "") -> str:
+    """Two sprite frames swapping every 0.7 s (alta/altb). draw(layer, **kw); b defaults to a with blink=True."""
+    la, lb = Layer("alta"), Layer("altb")
+    draw(la, **a)
+    draw(lb, **(b if b is not None else {**a, "blink": True}))
+    return group(cls, la, lb) if cls else la.svg() + lb.svg()
+
+
+def K(x, y, face="default", pose="down", face_b=None, pose_b=None, cls="", talk=False, puifai_on=False):
+    """ขจี in one line: two frames (blink, or a second face/pose), optional motion class, optional Puifai on the beret."""
+    a = {"x": x, "y": y, "face": face, "pose": pose, "talk": talk}
+    b = None if face_b is None and pose_b is None else {**a, "face": face_b or face, "pose": pose_b or pose, "talk": False}
+    out = anim(khajee, a, b, cls)
+    if puifai_on:
+        px, py = beret_top(x, y)
+        out += anim(puifai, {"x": px, "y": py})
+    return out
+
+
+def PF(x, y, pose="stand", pose_b=None, facing=1, cls="fx-hop"):
+    """Puifai in one line."""
+    return anim(puifai, {"x": x, "y": y, "pose": pose, "facing": facing}, {"x": x, "y": y, "pose": pose_b or pose, "facing": facing, "blink": pose_b is None}, cls)
+
+
+def P(x, y, kind="mom", face="happy", pose="down", face_b=None, pose_b=None, talk=False, ghost=False, cls=""):
+    """A cast member in one line (talk=True alternates an open mouth)."""
+    a = {"x": x, "y": y, "kind": kind, "face": face, "pose": pose, "ghost": ghost, "talk": talk}
+    b = {**a, "face": face_b or face, "pose": pose_b or pose, "talk": False, "blink": face_b is None and pose_b is None and not talk}
+    return anim(person, a, b, cls or ("fx-float" if ghost else ""))
+
+
+# ------------------------------------------------------------------ more sets (each fills bg + one light source)
+def sky(bg: Layer, time="night", moon=(148, 40)):
+    cols = {"night": ("void", "night", "navy", "slate"), "dusk": ("plum", "violet", "rust", "amber"),
+            "day": ("sky", "mist", "mist", "white")}[time]
+    vgrad(bg, 0, FLOOR, cols)
+    if time == "night":
+        stars(bg)
+        mx, my = moon
+        halo(bg, mx, my, 20, "mist", a=.1)
+        bg.ellipse(mx, my, 9, 9, "white"); bg.ellipse(mx + 3, my - 1, 3, 2, "silver"); bg.dot(mx - 3, my + 3, "silver")
+
+
+def ground(bg: Layer, c="slate", line="navy", seed=2):
+    r = random.Random(seed)
+    bg.rect(0, FLOOR, GW, GH - FLOOR, c)
+    bg.rect(0, FLOOR, GW, 2, mix(c, "mist", .2))
+    for k in range(FLOOR + 8, GH, 10):
+        bg.rect(0, k, GW, 1, line)
+    for _ in range(60):  # pebbles / grit
+        x, y = r.randrange(GW), r.randrange(FLOOR + 3, GH)
+        bg.dot(x, y, mix(c, "void" if r.random() < .6 else "mist", .3))
+
+
+def house(bg: Layer, x, w, h, wall="brown", roof="dkred", lit=True):
+    """Thai wooden house: plank wall, peaked roof with eaves, a glowing window."""
+    top = FLOOR - h
+    for i in range(0, w, 4):
+        bg.rect(x + i, top, 4, h, mix(wall, "void", .12 if (i // 4) % 2 else 0))
+        bg.rect(x + i, top, 1, h, mix(wall, "void", .4))
+    bg.rect(x, top, w, 2, mix(wall, "void", .5))
+    bg.poly([(x - 6, top), (x + w + 6, top), (x + w // 2, top - w // 2)], roof)
+    bg.line(x - 6, top, x + w // 2, top - w // 2, mix(roof, "glow", .3))
+    bg.rect(x - 6, top, w + 12, 2, mix(roof, "void", .4))
+    wx = x + w // 2 - 8
+    bg.rect(wx - 1, top + 11, 18, 18, "dkbrown")
+    bg.rect(wx, top + 12, 16, 16, "gold" if lit else "night")
+    if lit:
+        bg.rect(wx, top + 12, 16, 5, "glow"); bg.rect(wx + 7, top + 12, 2, 16, "dkbrown"); bg.rect(wx, top + 19, 16, 1, "dkbrown")
+
+
+def lane(bg: Layer, light: Layer, time="night", accent="red", lx=120):
+    """Thai village lane: wooden houses, a lamp post as the one light source, packed-earth road."""
+    sky(bg, time)
+    bg.poly([(0, FLOOR - 40), (40, FLOOR - 58), (90, FLOOR - 44), (140, FLOOR - 62), (GW, FLOOR - 46), (GW, FLOOR), (0, FLOOR)],
+            mix("navy", "void", .3) if time != "day" else "mist")  # far tree line
+    house(bg, -10, 56, 70, "rust", ACCENTS[accent][0]); house(bg, 118, 66, 82, "brown", "violet")
+    ground(bg, "tan" if time == "day" else "steel", "rust" if time == "day" else "slate")
+    bg.rect(lx, FLOOR - 90, 3, 92, "dkbrown"); bg.rect(lx + 2, FLOOR - 90, 1, 92, "brown")
+    bg.rect(lx - 6, FLOOR - 95, 15, 3, "dkbrown"); bg.rect(lx - 4, FLOOR - 92, 11, 4, "glow")
+    if time != "day":
+        LIGHT[:] = [lx + 1, FLOOR - 90, "glow"]
+        halo(light, lx + 1, FLOOR - 90, 18)
+        beam(light, (lx - 4, lx + 7, FLOOR - 88), (lx - 40, lx + 44, FLOOR + 34))
+        pool(light, lx + 2, FLOOR + 30, 44)
+    else:
+        LIGHT[:] = [150, -40, "white"]
+
+
+def shop(bg: Layer, light: Layer, accent="red", night=True):
+    """Small 24-hour shop at night: shelves of colourful packs, glass door, ceiling tube light."""
+    LIGHT[:] = [70, 10, "white"]
+    vgrad(bg, 0, FLOOR, ("night", "navy", "slate"))
+    r = random.Random(4)
+    packs = ("hot", "neon", "gold", "lime", "amber", "ice", "red", "silver", "blush", "sky", "trim", "violet")
+    for sy in (70, 110, 150):
+        bg.rect(2, sy, 108, 4, "dusk"); bg.rect(2, sy, 108, 1, "mist"); bg.rect(2, sy + 3, 108, 1, "void")
+        x = 5
+        while x < 104:
+            c = r.choice(packs); w = r.choice((5, 6, 7)); hh = r.choice((9, 11, 13))
+            bg.rect(x, sy - hh, w, hh, c); bg.rect(x, sy - hh, 1, hh, mix(c, "white", .35)); bg.rect(x + w - 1, sy - hh, 1, hh, mix(c, "void", .35))
+            bg.rect(x + 1, sy - hh + 3, w - 2, 2, "white")
+            x += w + 1
+    bg.rect(122, 48, 54, 152, "dusk"); vgrad_box(bg, 126, 52, 46, 148, ("void", "night", "navy") if night else ("mist", "sky", "mist"))
+    bg.line(134, 60, 120 + 46, 120, mix("mist", "void", .5)); bg.rect(126, 120, 2, 14, "silver")
+    bg.rect(36, 6, 68, 4, "white"); bg.rect(36, 10, 68, 1, "silver")
+    halo(light, 70, 8, 30, "white", a=.08)
+    beam(light, (36, 104, 11), (4, 136, FLOOR + 36), "white", a=.07)
+    bg.rect(0, FLOOR - 4, GW, 3, ACCENTS[accent][1]); bg.rect(0, FLOOR - 4, GW, 1, ACCENTS[accent][2])
+    bg.rect(0, FLOOR, GW, GH - FLOOR, "silver")
+    for i in range(0, GW, 12):  # tiles with a shine
+        for j in range(FLOOR, GH, 12):
+            bg.rect(i, j, 1, 12, "ash"); bg.rect(i, j, 12, 1, "ash")
+            if (i // 12 + j // 12) % 3 == 0:
+                bg.dot(i + 3, j + 3, "white")
+
+
+def counter(l: Layer, x=60, w=80):
+    """Shop counter (front layer: draw it after a sprite standing behind it)."""
+    l.rect(x - w // 2, FLOOR - 26, w, 30, "steel"); l.rect(x - w // 2 - 2, FLOOR - 29, w + 4, 4, "white")
+    for k in range(x - w // 2 + 6, x + w // 2 - 4, 14):
+        l.rect(k, FLOOR - 20, 10, 18, "slate")
+    l.outline("void")
+
+
+def market(bg: Layer, light: Layer, accent="red"):
+    """Night market: stalls with striped awnings, goods, and a string of warm bulbs (the light)."""
+    sky(bg, "night", moon=(30, 30))
+    bg.poly([(0, FLOOR - 70), (30, FLOOR - 92), (70, FLOOR - 80), (110, FLOOR - 98), (150, FLOOR - 84), (GW, FLOOR - 96), (GW, FLOOR), (0, FLOOR)],
+            mix("navy", "void", .35))  # rooftops behind
+    LIGHT[:] = [90, 60, "glow"]
+    goods = (("hot", "red"), ("gold", "amber"), ("lime", "green"), ("ice", "neon"))
+    for sx, c in ((2, ACCENTS[accent][1]), (62, "neon"), (122, "amber")):
+        bg.rect(sx, FLOOR - 50, 56, 50, "brown")
+        for k in range(0, 56, 4):
+            bg.rect(sx + k, FLOOR - 50, 1, 50, "dkbrown")
+        bg.rect(sx + 2, FLOOR - 30, 52, 4, "dkbrown"); bg.rect(sx + 2, FLOOR - 30, 52, 1, "tan")
+        for i, (g1, g2) in enumerate(goods):  # baskets of fruit
+            gx = sx + 8 + i * 13
+            bg.ellipse(gx, FLOOR - 34, 5, 3, g1); bg.dot(gx - 2, FLOOR - 36, "white"); bg.ellipse(gx, FLOOR - 33, 5, 1, g2)
+        for k in range(0, 56, 8):
+            bg.rect(sx + k, FLOOR - 62, 4, 10, c); bg.rect(sx + k + 4, FLOOR - 62, 4, 10, "white")
+            bg.rect(sx + k, FLOOR - 52, 4, 2, mix(c, "void", .4)); bg.rect(sx + k + 4, FLOOR - 52, 4, 2, "silver")
+    bg.line(0, 56, GW, 62, "dkbrown")
+    for k in range(6, GW, 16):
+        yy = 56 + round(6 * k / GW) + 2
+        bg.rect(k - 1, yy, 3, 3, "glow"); bg.dot(k, yy - 1, "dkbrown")
+        halo(light, k, yy + 1, 7, a=.12)
+    pool(light, 90, FLOOR + 30, 80, a=.1)
+    ground(bg, "steel", "slate")
+
+
+def hill(bg: Layer, light: Layer):
+    """Night hilltop: stars, big moon (the light), layered lavender hills and grass."""
+    sky(bg, "night", moon=(150, 46))
+    LIGHT[:] = [150, 46, "mist"]
+    bg.poly([(0, FLOOR - 50), (50, FLOOR - 70), (100, FLOOR - 54), (150, FLOOR - 76), (GW, FLOOR - 60), (GW, FLOOR), (0, FLOOR)], "plum")
+    bg.poly([(0, FLOOR - 20), (60, FLOOR - 36), (120, FLOOR - 24), (GW, FLOOR - 40), (GW, FLOOR), (0, FLOOR)], "violet")
+    bg.line(60, FLOOR - 36, 120, FLOOR - 24, mix("violet", "mist", .3)); bg.line(120, FLOOR - 24, GW, FLOOR - 40, mix("violet", "mist", .3))
+    ground(bg, "plum", "violet")
+    r = random.Random(9)
+    for _ in range(28):  # grass tufts
+        x, y = r.randrange(GW), r.randrange(FLOOR, GH)
+        bg.line(x, y, x + r.choice((-1, 0, 1)), y - 1, mix("plum", "violet", .6))
+    beam(light, (140, 160, 50), (40, 110, FLOOR + 34), "mist", a=.08)
+
+
+# ------------------------------------------------------------------ props (each returns its own outlined Layer)
+def prop(draw, *a, cls="", outline=True, **k) -> Layer:
+    l = Layer(cls)
+    draw(l, *a, **k)
+    if outline:
+        l.outline("void")
+    return l
+
+
+def p_lamp(l, x, y=FLOOR + 10):
+    l.rect(x - 1, y - 40, 3, 40, "dkbrown"); l.poly([(x - 9, y - 40), (x + 10, y - 40), (x + 6, y - 50), (x - 5, y - 50)], "gold"); l.rect(x - 6, y, 13, 2, "dkbrown")
+
+
+def p_clock(l, x, y, h=0):
+    l.ellipse(x, y, 8, 8, "white"); l.line(x, y, x, y - 6, "void"); a = h * math.pi / 6; l.line(x, y, x + 4 * math.sin(a), y - 4 * math.cos(a), "void")
+
+
+def p_bowl(l, x, y):
+    l.poly([(x - 9, y), (x + 9, y), (x + 6, y + 6), (x - 6, y + 6)], "white"); l.rect(x - 8, y - 1, 16, 1, "gold"); l.line(x + 2, y - 8, x + 4, y, "brown")
+
+
+def p_cart(l, x, y=FLOOR + 14):
+    l.rect(x - 24, y - 30, 48, 22, "neon"); l.rect(x - 26, y - 33, 52, 4, "white"); l.rect(x + 4, y - 44, 16, 11, "silver")
+    l.ellipse(x - 14, y - 6, 5, 5, "void"); l.ellipse(x + 14, y - 6, 5, 5, "void")
+
+
+def p_vase(l, x, y, broken=False):
+    if broken:
+        l.poly([(x - 12, y), (x - 8, y - 6), (x - 5, y)], "sky"); l.poly([(x - 1, y), (x + 1, y - 8), (x + 4, y)], "sky"); l.poly([(x + 7, y), (x + 12, y - 4), (x + 13, y)], "sky")
+    else:
+        l.poly([(x - 4, y - 22), (x + 4, y - 22), (x + 3, y - 17), (x + 7, y - 10), (x + 5, y), (x - 5, y), (x - 7, y - 10), (x - 3, y - 17)], "sky"); l.rect(x - 6, y - 10, 12, 1, "white")
+
+
+def p_flower(l, x, y, c="hot"):
+    l.rect(x, y - 6, 1, 6, "green")
+    for dx, dy in ((0, -9), (-2, -7), (2, -7), (-1, -5), (1, -5)):
+        l.rect(x + dx - 1, y + dy - 1, 2, 2, c)
+    l.dot(x, y - 7, "gold")
+
+
+def p_coin(l, x, y):
+    l.ellipse(x, y, 4, 4, "gold"); l.rect(x - 1, y - 2, 2, 4, "amber")
+
+
+def p_leaf(l, x, y):
+    l.poly([(x, y - 4), (x + 3, y), (x, y + 4), (x - 3, y)], "amber"); l.line(x, y - 3, x, y + 3, "rust")
+
+
+def p_bun(l, x, y):
+    l.ellipse(x, y, 7, 4, "amber"); l.ellipse(x, y - 1, 3, 1, "gold")
+
+
+def p_umbrella(l, x, y, c="neon"):
+    l.rect(x, y - 30, 1, 30, "dkbrown"); l.ellipse(x, y - 30, 20, 9, c, top_only=True)
+
+
+def p_glass(l, x, y, full=True):
+    l.rect(x - 3, y - 9, 7, 9, "white"); l.rect(x - 2, y - 6, 5, 6, "neon" if full else "white")
+
+
+def p_melon(l, x, y, r=10):
+    l.ellipse(x, y, r + 2, r, "green")
+    for k in (-r // 2, 0, r // 2):
+        l.rect(x + k, y - r + 1, 1, 2 * r - 1, "lime")
+
+
+def p_slice(l, x, y):
+    l.poly([(x - 10, y), (x + 10, y), (x, y + 9)], "hot"); l.rect(x - 10, y - 1, 21, 2, "green"); l.dot(x - 3, y + 2, "void"); l.dot(x + 3, y + 3, "void")
+
+
+def p_sprout(l, x, y=FLOOR + 12):
+    l.poly([(x - 8, y - 10), (x + 8, y - 10), (x + 6, y), (x - 6, y)], "rust"); l.rect(x - 9, y - 12, 18, 2, "amber")
+    l.rect(x, y - 20, 1, 8, "green"); l.rect(x - 4, y - 21, 4, 2, "lime"); l.rect(x + 1, y - 23, 4, 2, "lime")
+
+
+def p_balloon(l, x, y, r=6, c="red"):
+    l.ellipse(x, y, r, r + 1, c); l.dot(x - r // 2, y - r // 2, "white"); l.line(x, y + r + 1, x, y + r + 10, "white")
+
+
+def p_heart(l, x, y, c="hot"):
+    for dx, dy in ((-2, -1), (-1, -2), (1, -2), (2, -1), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (0, -1), (-1, -1), (1, -1)):
+        l.dot(x + dx, y + dy, c)
+
+
+def p_bubble(l, x, y, w=36, h=26):
+    """Thought bubble (draw the thought inside it on another layer)."""
+    l.ellipse(x, y, w // 2, h // 2, "white"); l.ellipse(x - w // 2 + 2, y + h // 2 + 3, 2, 2, "white"); l.ellipse(x - w // 2 - 2, y + h // 2 + 7, 1, 1, "white")
+
+
+def p_anger(l, x, y):
+    for dx, dy in ((-3, -1), (-1, -3), (1, -3), (3, -1), (3, 1), (1, 3), (-1, 3), (-3, 1)):
+        l.dot(x + dx, y + dy, "red")
+
+
+def p_zz(l, x, y):
+    for k, (zx, zy, s) in enumerate(((x, y, 4), (x + 6, y - 8, 3))):
+        l.rect(zx, zy, s, 1, "white"); l.line(zx + s - 1, zy, zx, zy + s - 1, "white"); l.rect(zx, zy + s - 1, s, 1, "white")
+
+
+def p_spark(l, x, y, c="glow"):
+    for dx, dy in ((-10, -6), (9, -10), (-5, -14), (7, 3), (0, -18)):
+        l.dot(x + dx, y + dy, c); l.dot(x + dx - 1, y + dy, c); l.dot(x + dx + 1, y + dy, c); l.dot(x + dx, y + dy - 1, c); l.dot(x + dx, y + dy + 1, c)
+
+
+def p_notes(l, x, y):
+    l.rect(x, y, 2, 2, "white"); l.rect(x + 1, y - 6, 1, 6, "white"); l.rect(x + 2, y - 6, 3, 1, "white")
+
+
+def p_orb(l, x, y):
+    l.ellipse(x, y, 5, 5, "ice"); l.dot(x - 2, y - 2, "white")

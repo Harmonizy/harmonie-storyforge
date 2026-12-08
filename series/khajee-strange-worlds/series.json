@@ -15,7 +15,7 @@
       "อบอุ่น ตลก ไม่มีใครเจ็บ ไม่น่ากลัว"
     ],
     "tone": "ตลกอบอุ่น ชวนลุ้น แบบนิทานแฟนตาซีสั้น เหมาะกับทุกวัย",
-    "visual_style": "16-bit pixel art like an old console game (owner 2026-12-08): drawn for 180x320 and blown up 6x, a fixed 32-colour palette of dark blues and shadows cut by one accent colour (blood red; neon blue for robot stories), one light source per scene (lamp, window or glowing thing) casting hard-edged light shafts on wall and floor, flickering; side-on 2D game-room view with clear silhouettes; simple sprite moves and parallax layers. ขจี keeps every identity_lock colour and stays lit.",
+    "visual_style": "16-bit pixel art like an old console game (owner 2026-12-08): drawn for 180x320 and blown up 6x, a fixed 32-colour palette of dark blues and shadows cut by one accent colour (blood red; neon blue for robot stories), one light source per scene (lamp, window or glowing thing) casting hard-edged light shafts on wall and floor, flickering; side-on 2D game-room view with clear silhouettes; simple sprite moves and parallax layers. Drawn natively with tools/art/pixel.py; ขจี keeps every identity_lock colour and stays lit; Puifai is her own sprite.",
     "learnings": [
       "เปิดด้วยกฎแปลก ๆ ของโลกหรือปมสงสัยในประโยคแรก เล่าผ่านปากขจีเอง (คลิปเล่าเรื่องไทยที่มาแรงที่สุด 5 ธ.ค. ทำแบบนี้)",
       "วินาทีแรกต้องเป็นการกระทำที่น่าสงสัยหรือคำถาม ไม่ใช่การปูเรื่อง (คลิปฮิตที่ดึงคนได้ดีทำแบบนี้)",

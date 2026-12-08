@@ -146,15 +146,17 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
-- **Reuse the art kit, never redraw (owner, 2026-12-07):** `tools/art/kit.py` holds framing (`view`, auto-fit),
-  ขจี's ready-made animated moves (`KM("scared", x, y)`: explain, excited, cheer, wave, scared, shock, worry, think,
-  listen, sad, sorry, determined, laugh, walk, sneak, sleepy), sets (`hill`, `room`, `yard`, `street`) and props
-  (glow, clock, lamp, bed, orb, balloon, beam, thought bubble, chick, sparkles, shock lines, notes, falling...).
-  The cast (mom, dad, grandma, kid, uncle) is `P()` from `tools/art/cast.py`. An episode script only places
-  pieces (see `tools/art/khajee-mix.py`); add any new set, prop or move to the kit so the next clip can reuse it.
-  Motion classes live in `render/render.mjs`: besides the ones below, `fx-fall` (drops in), `fx-hop`, `fx-walk`,
-  `fx-climb`, `fx-spin`, `fx-popin`, `fx-approach` (grows toward camera) and `alta`/`altb` (two poses swapping).
-  Check the scenes as still previews first and render once.
+- **Pixel art only (owner, 2026-12-08: the old flat/chibi style is cancelled).** Draw every scene with
+  `tools/art/pixel.py` on the 180x320 grid (16-bit console look, dark blues + one accent, ONE light source with a
+  hard flickering shaft, side-on game view, outlined sprites). One-liners: `K(x, y, face, pose, face_b, pose_b, cls,
+  puifai_on)` for ขจี, `PF(x, y, pose)` for Puifai (her own sprite now: stand, flap, cheer, peck, sleep), `P(x, y, kind,
+  face, pose, talk=, ghost=)` for the cast (mom, grandma, dad, kid, uncle); sets `room`, `lane`, `shop` (+`counter`),
+  `market`, `hill` (each takes a bg and a light layer); props `prop(p_*, ...)` (lamp, clock, bowl, cart, vase, flower,
+  coin, leaf, bun, umbrella, glass, melon, slice, sprout, balloon, heart, bubble, anger, zz, spark, notes, orb);
+  close-ups with `scene(..., zoom=2|3, focus=(x, y))` (use zoom 2 for character beats, zoom 1 for establishing shots). Not limited by vector shapes (owner 2026-12-08: "make it prettier"): each layer is painted pixel by pixel and embedded as a crisp PNG, sprites get automatic light-side rims, shadow bands and soft contact shadows from the set's one light, and sets use translucent `beam`/`halo`/`pool` light, banded `vgrad` skies, `stars`, `bricks`, `planks`; `write_palettes()` rebuilds the render palette (up to 256 colours incl. the lit/shadow mixes). Feet stand at `FLOOR + 20`. Add any new sprite, set or prop to
+  pixel.py so the next clip reuses it. Motion: `cls` takes the fx-* classes from `render/render.mjs`; two-frame sprites
+  swap with alta/altb. Check still previews first and render once. The tools in `tools/art/kit.py`/`cast.py` are the
+  retired style: do not use them for new clips.
 - Save tokens: reuse backgrounds and character groups from earlier scenes and episodes, keep paths simple.
   Place ขจี with one line, `<use data-char="khajee" data-face="happy" data-pose="wave" transform="translate(X Y) scale(S)"/>`
   (feet at X,Y; about 880*S tall, so keep Y - 880*S above 280 (the title banner covers the top) and his

@@ -697,3 +697,15 @@ def test_manifest_carries_pixel_style(data):
     f.write_text(json.dumps(d), encoding="utf-8")
     m = sf.build_manifest("the-13th-door", 1)
     assert (m["pixel"], m["accent"]) == (6, "neon")
+
+
+def test_pixel_art_scene_is_valid_svg():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "art"))
+    import pixel as px
+    bg, light = px.Layer(), px.Layer("fx-flicker", .4)
+    px.room(bg, light)
+    svg = px.scene(bg, light, px.K(60, px.FLOOR + 20, "happy", "wave", puifai_on=True), px.PF(120, px.FLOOR + 20),
+                   px.P(150, px.FLOOR + 20, "mom", talk=True))
+    assert svg.startswith("<svg") and 'viewBox="0 0 1080 1920"' in svg
+    assert 'class="alta"' in svg and "fx-flicker" in svg and "<text" not in svg
