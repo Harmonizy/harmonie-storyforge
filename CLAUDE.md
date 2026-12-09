@@ -225,7 +225,9 @@ Every draft is reviewed before it can be approved. Review as a strict script edi
 not write it: re-read the bible and previous episode, then the draft. Reject anything that
 contradicts the bible or earlier events, repeats the previous episode, contains disallowed
 content, has unnatural Thai, or has choices that are not clearly different. When unsure, reject.
-If you can run a subagent, give the review to a fresh one so the writer does not grade itself.
+**One reviewer per episode (owner, 2026-12-09):** give the review to ONE fresh subagent (so the writer does not
+grade itself) and send every re-review of that episode back to the SAME reviewer (SendMessage), never a new one,
+so its notes stay consistent; it checks only whether its own earlier issues were fixed plus anything new the fix broke.
 
 Write the result into the episode:
 
@@ -236,8 +238,8 @@ Write the result into the episode:
 
 Scores are 1–10. Set `status: "approved"` only when `approved` is true and every score is at
 least 8 (`QUALITY_MIN_SCORE`, owner 2026-12-05; episodes released before passed at 7); `validate` enforces this. A failed draft is rewritten against
-the review's issues and reviewed again, as many times as it takes (owner: keep going until it passes, never
-stop); after two failed reviews of the same take, start a fresh take in the same run. Nobody reviews the channel by hand, so keep the gate strict.
+the review's issues and reviewed again, by the same reviewer; after three failed reviews, start a fresh take (new premise) with the same reviewer.
+At most 6 reviews per episode in a run; if it still fails, leave it `draft` for the next run. Nobody reviews the channel by hand, so keep the gate strict.
 
 ## Showrunner
 

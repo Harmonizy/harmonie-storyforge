@@ -12,7 +12,7 @@ that is not enough (at most 7 episodes a day). Before writing, read the series' 
    every free AI is down, write the draft yourself.
 2. Polish it as the head writer (CLAUDE.md "Writing an episode"): fix continuity with the bible
    and the previous episode, make the Thai natural to speak, sharpen the hook and the choices.
-3. Quality gate (CLAUDE.md), preferably by a fresh subagent. Approve or rewrite once.
+3. Quality gate (CLAUDE.md): ONE fresh reviewer subagent per episode; re-reviews go back to that same reviewer (SendMessage). Max 6 reviews per run.
 4. Draw the scene SVGs for approved episodes (CLAUDE.md "Drawing the scenes"); reuse character
    groups from earlier episodes.
 5. `python storyforge.py render SLUG N` — voice-over (one TTS request per clip, never a test or a
