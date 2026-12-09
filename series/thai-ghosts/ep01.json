@@ -102,5 +102,23 @@
     "issues": [],
     "reviewed_at": "2026-12-09T17:24:19+00:00"
   },
-  "drafted_by": "claude (fresh take: khamot)"
+  "drafted_by": "claude (fresh take: khamot)",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 8,
+      "staging": 7,
+      "color": 7,
+      "character": 7,
+      "motion": 8
+    },
+    "issues": [
+      "frame faces lower: heads clipped by the title banner (sc2, sc9)",
+      "less maroon floor stripes; ghost light the one brightest red",
+      "ghost light reads as a box: smaller halo, water surface + reflection",
+      "end lights closer and bigger",
+      "long narration lines (sc3) cover the art: split shots"
+    ],
+    "reviewed_at": "2026-12-09T17:40:37+00:00"
+  }
 }
