@@ -1,95 +1,106 @@
 {
   "number": 1,
-  "title": "ผีถ้วยแก้ว ชื่อที่ห้ามบอก",
-  "status": "draft",
+  "title": "ไฟท้ายกลางทุ่ง",
+  "status": "approved",
   "continues_from": null,
+  "standalone": true,
+  "question": "ถ้าเห็นไฟท้ายข้างหน้าตอนหลงทาง จะขับตามไหม คอมเมนต์บอกได้",
   "scenes": [
     {
-      "narration": "อย่าพูดชื่อลับต่อหน้าผีถ้วยแก้ว ต่อให้มันขอดีแค่ไหน",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up of a paper board with a ring of large Thai consonant shapes, an upturned glass, a red candle",
-      "duration_seconds": 3,
+      "narration": "ถ้าเห็นไฟท้ายรถ ลอยอยู่กลางทุ่งนาตอนตีสอง อย่าขับตามมันเด็ดขาด",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, wide shot, a single red tail light floating in the air with no vehicle, hovering above the dark paddy water, its red reflection rippling",
+      "duration_seconds": 4,
       "sfx": "sting",
       "camera": "in"
     },
     {
-      "narration": "ตีสาม ภูมิกับต้อมจุดเทียน เล่นผีถ้วยแก้ว เรียกแพรว แฟนภูมิที่ตายไปสามเดือน",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, wide side view: Phum, a young man with short black hair and a white T-shirt and Tom, a young man with a cap and a red shirt kneel at a low table with the board, incense, a girl's photo and one candle",
-      "duration_seconds": 5,
-      "sfx": "tick",
-      "camera": "out"
+      "narration": "ต้นเป็นไรเดอร์ส่งอาหาร งานสุดท้ายของคืนนี้ บ้านลูกค้าอยู่อีกฝั่งของทุ่ง",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, riding his scooter along the dirt road, headlight on, a lone lamp post behind",
+      "duration_seconds": 5
     },
     {
-      "narration": "แพรวเคยเรียกผมว่าตัวเล็ก ผมคิดถึงชื่อนั้นจัง",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt, smiling sadly at the photo, the candle flame leaning toward him",
-      "duration_seconds": 4,
-      "speaker": "ชาย"
-    },
-    {
-      "narration": "ส่วนชื่อลับของต้อม มีแค่แพรวกับต้อมที่รู้",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Tom, a young man with a cap and a red shirt, quiet, looking away",
-      "duration_seconds": 3
-    },
-    {
-      "narration": "แพรว ถ้าเธออยู่ตรงนี้ ตอบผมหน่อย",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt close-up, eyes wet, staring at the glass",
-      "duration_seconds": 3,
-      "speaker": "ชาย"
-    },
-    {
-      "narration": "แก้วเลื่อนช้าๆ สะกดว่า ฉันอยู่นี่ แล้วเปลวเทียนก็เอนเข้าหาต้อม",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up: the board glass slides letter to letter, the candle flame leaning toward Tom",
-      "duration_seconds": 4,
-      "sfx": "whoosh"
-    },
-    {
-      "narration": "ต้อมสงสัย ลองถามว่า ถ้าเป็นแพรวจริง เธอเรียกผมว่าอะไร",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Tom, a young man with a cap and a red shirt leaning to the board, suspicious, candle flame bending",
-      "duration_seconds": 4
-    },
-    {
-      "narration": "แก้วนิ่งไปนาน แล้วสะกดว่า ขอได้ยินจากปากเธอ",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up: the board glass crawls letter to letter, the flame bending low",
-      "duration_seconds": 4,
-      "sfx": "sting"
-    },
-    {
-      "narration": "บอกมันเถอะต้อม ผมอยากให้เธอรู้ว่าเราคิดถึง",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt, pleading in tears at Tom",
-      "duration_seconds": 4,
-      "speaker": "ชาย"
-    },
-    {
-      "narration": "เขากระซิบชื่อนั้น หมีต้อม",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Tom whispering to the glass, the flame flaring",
-      "duration_seconds": 3,
-      "sfx": "sting",
-      "camera": "in"
-    },
-    {
-      "narration": "แก้วหยุดที่คำว่า ขอบใจ แล้วเทียนก็ดับ",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, the glass stopped on a word, the candle blowing out, red embers",
-      "duration_seconds": 3,
-      "sfx": "sting",
-      "camera": "in"
-    },
-    {
-      "narration": "ไฟติดอีกครั้ง ต้อมหันมายิ้มกว้างเกินไป แล้วเรียกภูมิว่า ตัวเล็ก",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Tom smiling too wide, Tom's eyes pale with a red rim and a faint girl's outline over Tom; Phum in the foreground, unaware, wiping tears",
-      "duration_seconds": 5,
-      "sfx": "sting",
+      "narration": "ก่อนออกจากร้าน เพื่อนในกลุ่มไลน์เตือนว่า เดือนก่อนมีไรเดอร์หายไปแถวนั้น เจอแต่มอเตอร์ไซค์จอดอยู่ข้างคันนา ไฟท้ายยังกะพริบอยู่",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, close-up of Ton's phone glowing in his hand, a chat screen with message bubbles shown as shapes, no readable text",
+      "duration_seconds": 7,
       "camera": "still"
     },
     {
-      "narration": "ภูมินึกได้ ชื่อตัวเล็ก เขาพูดออกไปเองตอนเริ่มเล่น",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Phum's face frozen in horror, Tom's grinning face behind him with pale eyes and a red rim, the candle flaring",
+      "narration": "กลางทุ่ง มือถือแบตหมด แผนที่หายไป ไฟหน้ารถเริ่มกะพริบ มืดจนมองไม่เห็นทางกลับ",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, stopped on the road, the dead black phone in his hand, his headlight flickering",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "เฮ้ย มีรถข้างหน้า ตามมันไปให้ถึงถนนใหญ่ก่อนแล้วกัน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, looking ahead with relief, far ahead on the road a small red tail light",
       "duration_seconds": 4,
+      "speaker": "ชาย"
+    },
+    {
+      "narration": "ไฟท้ายดวงนั้นวิ่งไปช้า ๆ กะพริบเป็นจังหวะ เหมือนรอให้เขาตามทัน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, riding after the red light, the gap between them the same",
+      "duration_seconds": 4,
+      "camera": "right"
+    },
+    {
+      "narration": "แต่ยิ่งเร่ง มันยิ่งห่าง ถนนลูกรังกลายเป็นคันนา แล้วกลายเป็นโคลน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, riding off the road onto a narrow paddy dike, mud spraying, the red light far over the water",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "ล้อมอเตอร์ไซค์จมโคลน ต้นลงเดินตามต่อ ไฟดวงนั้นหยุดอยู่ห่างแค่ไม่กี่ก้าว",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, standing knee-deep in muddy water beside his stuck scooter, the red light hovering a few steps ahead",
+      "duration_seconds": 5
+    },
+    {
+      "narration": "ใกล้ขนาดนี้ เขาถึงเห็นว่า ไม่มีรถ ไม่มีคนขี่ มีแค่ไฟท้ายสีแดง ลอยอยู่เหนือน้ำ",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, close-up, a single red tail light floating in the air with no vehicle, glowing over black water, Ton's frightened face lit red from below",
+      "duration_seconds": 6,
       "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ใคร ใครอยู่ตรงนั้น",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, Ton, a young delivery rider in a dark green rider jacket, black helmet and a square delivery box on his scooter, frozen in the water, reaching a shaking hand toward the light",
+      "duration_seconds": 2,
+      "speaker": "ชาย"
+    },
+    {
+      "narration": "ไฟดวงนั้นกะพริบหนึ่งที ไฟหน้ารถของต้นก็ดับตาม แล้วทั้งทุ่งก็เงียบ ไม่มีเสียงต้นอีกเลย",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, the field in total darkness, only faint ripples on the water where Ton stood",
+      "duration_seconds": 6,
+      "camera": "still"
+    },
+    {
+      "narration": "คนแก่แถวนั้นเรียกมันว่าโขมด ผีไฟที่ล่อคนหลงทางลงหนอง",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, dawn mist over the field, Ton's empty scooter parked by the paddy dike, its tail light dark",
+      "duration_seconds": 5,
       "camera": "out"
+    },
+    {
+      "narration": "แล้วมันจะกลายเป็นไฟของคนล่าสุดที่มันพาไป",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, close-up of Ton's empty scooter by the paddy dike at dawn, its tail light giving one faint red blink",
+      "duration_seconds": 4,
+      "camera": "in"
+    },
+    {
+      "narration": "ตั้งแต่คืนนั้น กลางทุ่งมีไฟท้ายลอยอยู่สองดวง ดวงแรกของไรเดอร์เมื่อเดือนก่อน ดวงที่สองของต้น กะพริบพร้อมกัน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, near-black indigo rice fields at night under a dark sky, a raised dirt road, pitch-black corners, wide shot at night, two red tail lights floating side by side above the paddy water",
+      "duration_seconds": 8,
+      "sfx": "sting",
+      "camera": "in"
     }
   ],
   "character_deaths": [],
-  "quality": null,
-  "drafted_by": "claude (rewrite of gemini draft)",
-  "standalone": true,
-  "question": "ถ้ามีเสียงเรียกชื่อลับของคุณตอนตีสาม จะขานรับไหม คอมเมนต์บอกได้"
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-09T17:24:19+00:00"
+  },
+  "drafted_by": "claude (fresh take: khamot)"
 }
