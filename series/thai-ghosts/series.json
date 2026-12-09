@@ -1,0 +1,39 @@
+{
+  "slug": "thai-ghosts",
+  "title": "ผีไทยเล่าใหม่",
+  "genre": "HORROR",
+  "status": "active",
+  "logline": "คลิปสยองจบในตัว หยิบผีไทยทีละตน (ผีถ้วยแก้ว กระสือ ปอบ แม่ย่านาง โขมด เปรต) มาเล่าใหม่เป็นเรื่องสั้นของคนธรรมดายุคนี้ ที่จบด้วยการหักมุม",
+  "format": "standalone",
+  "bible": {
+    "rules": [
+      "ทุกคลิปจบในตัว ใช้ผีไทยหนึ่งตนต่อคลิป ตัวละครใหม่ทุกคลิป เป็นผู้ใหญ่หรือวัยรุ่นตอนปลายในไทยยุคปัจจุบัน",
+      "ผู้บรรยายเสียงต่ำเล่าแบบบุรุษที่สาม หรือให้ตัวละครเล่าเองเป็นบุรุษที่หนึ่ง",
+      "เปิดด้วยฮุกใน 2 วินาที ไม่ปูยาว จบด้วยหักมุมหนึ่งประโยค แล้วอาจทิ้งคำถามให้คอมเมนต์",
+      "ความตายและความรุนแรงเล่าได้แบบละคร ไม่บรรยายเลือดหรือบาดแผลละเอียด ไม่มีฉากเพศ ไม่อิงคนหรือคดีจริง",
+      "เคารพความเชื่อ: ผีตามตำนานพื้นบ้าน ไม่ล้อพระหรือศาสนา"
+    ],
+    "tone": "หลอน เงียบ กดดัน แบบเรื่องเล่าตอนดึก ภาษาพูดธรรมชาติ ประโยคสั้น",
+    "visual_style": "16-bit pixel art in the noir house look: near-black indigo sets, ONE red light source with slatted beams, pitch-black corners, side-on game view, outlined sprites, ghosts pale with a red rim; faces and the key prop always lit and above the caption",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ผู้บรรยาย",
+      "personality": "calm, low, slow storyteller",
+      "appearance": "not shown",
+      "alive": true
+    }
+  ],
+  "voice": "Charon",
+  "voices": {
+    "หญิง": "Kore",
+    "ชาย": "Puck"
+  },
+  "tts_order": [
+    "gemini"
+  ],
+  "vachana_voice": "th_m_1",
+  "pixel": 6,
+  "accent": "red"
+}
