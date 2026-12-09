@@ -1,70 +1,87 @@
 {
   "number": 1,
-  "title": "ผีถ้วยแก้ว นิ้วที่ไม่มีชีพจร",
+  "title": "ผีถ้วยแก้ว ชื่อที่ห้ามบอก",
   "status": "draft",
   "continues_from": null,
   "scenes": [
     {
-      "narration": "บนแก้วมีสามนิ้ว และนิ้วหนึ่ง ไม่มีชีพจร",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, top-down close-up of a paper board of hand-drawn letter marks, an upturned glass, three fingertips on it, one grey",
-      "duration_seconds": 4,
+      "narration": "อย่าพูดชื่อลับต่อหน้าผีถ้วยแก้ว ต่อให้มันขอดีแค่ไหน",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up of a paper board with a ring of large Thai consonant shapes, an upturned glass, a red candle",
+      "duration_seconds": 3,
       "sfx": "sting",
       "camera": "in"
     },
     {
-      "narration": "ตีสาม หอพักเก่า ฝน เต้ แล้วก็แบงค์ เล่นผีถ้วยแก้วกันใต้เทียนเล่มเดียว",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, wide side view: Fon, a young woman with a black bob and a slate hoodie, Tae, a young man with short black hair and a white T-shirt and Bank, a young man with a cap and a red shirt kneel round a low table with the paper board and one candle",
-      "duration_seconds": 4,
+      "narration": "ตีสาม ภูมิกับต้อมจุดเทียน เล่นผีถ้วยแก้ว เรียกแพรว แฟนภูมิที่ตายไปสามเดือน",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, wide side view: Phum, a young man with short black hair and a white T-shirt and Tom, a young man with a cap and a red shirt kneel at a low table with the board, incense, a girl's photo and one candle",
+      "duration_seconds": 5,
       "sfx": "tick",
       "camera": "out"
     },
     {
-      "narration": "มีใครอยู่แถวนี้ไหม มาคุยกันหน่อย",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, Fon, a young woman with a black bob and a slate hoodie smirking at the candle",
+      "narration": "แพรวเคยเรียกผมว่าตัวเล็ก ผมคิดถึงชื่อนั้นจัง",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt, smiling sadly at the photo, the candle flame leaning toward him",
       "duration_seconds": 4,
-      "speaker": "หญิง"
+      "speaker": "ชาย"
     },
     {
-      "narration": "แก้วเลื่อนเอง ไปหยุดที่คำว่า ฉันอยู่ตรงนี้",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, top-down close-up: the glass slides to a word on the board",
+      "narration": "ส่วนชื่อลับของต้อม มีแค่แพรวกับต้อมที่รู้",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Tom, a young man with a cap and a red shirt, quiet, looking away",
+      "duration_seconds": 3
+    },
+    {
+      "narration": "แพรว ถ้าเธออยู่ตรงนี้ ตอบผมหน่อย",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt close-up, eyes wet, staring at the glass",
+      "duration_seconds": 3,
+      "speaker": "ชาย"
+    },
+    {
+      "narration": "แก้วเลื่อนช้าๆ สะกดว่า ฉันอยู่นี่ แล้วเปลวเทียนก็เอนเข้าหาต้อม",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up: the board glass slides letter to letter, the candle flame leaning toward Tom",
       "duration_seconds": 4,
       "sfx": "whoosh"
     },
     {
-      "narration": "ฝนนับนิ้วบนแก้ว หนึ่ง สอง สาม นิ้วหนึ่ง ซีดเทา",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, top-down close-up: three fingertips on the glass, one pale grey",
-      "duration_seconds": 4,
-      "sfx": "tick",
-      "camera": "in"
+      "narration": "ต้อมสงสัย ลองถามว่า ถ้าเป็นแพรวจริง เธอเรียกผมว่าอะไร",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Tom, a young man with a cap and a red shirt leaning to the board, suspicious, candle flame bending",
+      "duration_seconds": 4
     },
     {
-      "narration": "นิ้วใครน่ะ เย็นเฉียบเลย",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, Fon, a young woman with a black bob and a slate hoodie close-up, uneasy, candle flame bending",
-      "duration_seconds": 4,
-      "speaker": "หญิง"
-    },
-    {
-      "narration": "เต้กับแบงค์ไม่ตอบ ทั้งคู่จ้องฝน หน้าซีด",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, Tae, a young man with short black hair and a white T-shirt and Bank, a young man with a cap and a red shirt stare at Fon in horror",
+      "narration": "แก้วนิ่งไปนาน แล้วสะกดว่า ขอได้ยินจากปากเธอ",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, table-level close-up: the board glass crawls letter to letter, the flame bending low",
       "duration_seconds": 4,
       "sfx": "sting"
     },
     {
-      "narration": "แก้วเลื่อนอีกครั้ง สะกดชื่อช้า ๆ ฝน",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, top-down: the glass moving letter to letter, the grey finger still on it",
+      "narration": "บอกมันเถอะต้อม ผมอยากให้เธอรู้ว่าเราคิดถึง",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, Phum, a young man with short black hair and a white T-shirt, pleading in tears at Tom",
       "duration_seconds": 4,
-      "sfx": "whoosh"
+      "speaker": "ชาย"
     },
     {
-      "narration": "ฝนก้มมองมือตัวเอง นิ้วสีเทานั้น คือนิ้วของเธอ",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, Fon, a young woman with a black bob and a slate hoodie looks at her own hand, it is grey and translucent, she is a pale ghost",
-      "duration_seconds": 4,
+      "narration": "เขากระซิบชื่อนั้น หมีต้อม",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Tom whispering to the glass, the flame flaring",
+      "duration_seconds": 3,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "แก้วหยุดที่คำว่า ขอบใจ แล้วเทียนก็ดับ",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, the glass stopped on a word, the candle blowing out, red embers",
+      "duration_seconds": 3,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ไฟติดอีกครั้ง ต้อมหันมายิ้มกว้างเกินไป แล้วเรียกภูมิว่า ตัวเล็ก",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Tom smiling too wide, Tom's eyes pale with a red rim and a faint girl's outline over Tom; Phum in the foreground, unaware, wiping tears",
+      "duration_seconds": 5,
       "sfx": "sting",
       "camera": "still"
     },
     {
-      "narration": "เต้กระซิบว่า เราเล่นกันสองคน เพื่อเรียกฝนกลับมาต่างหาก",
-      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old dorm, one red candle as the only light with slatted beams, pitch-black corners, wide: only Tae, a young man with short black hair and a white T-shirt and Bank, a young man with a cap and a red shirt at the table; Fon's place shows a pale ghost girl fading, the candle low",
+      "narration": "ภูมินึกได้ ชื่อตัวเล็ก เขาพูดออกไปเองตอนเริ่มเล่น",
+      "visual_prompt": "16-bit pixel art noir, near-black indigo room in an old rented flat, one red candle as the only light with slatted beams, pitch-black corners, close-up: Phum's face frozen in horror, Tom's grinning face behind him with pale eyes and a red rim, the candle flaring",
       "duration_seconds": 4,
       "sfx": "sting",
       "camera": "out"
@@ -74,5 +91,5 @@
   "quality": null,
   "drafted_by": "claude (rewrite of gemini draft)",
   "standalone": true,
-  "question": "ฝนตายยังไง เดาในคอมเมนต์"
+  "question": "ถ้ามีเสียงเรียกชื่อลับของคุณตอนตีสาม จะขานรับไหม คอมเมนต์บอกได้"
 }

@@ -4,14 +4,7 @@ StoryForge runs a YouTube Shorts channel ("น้องขจีน้อย") o
 in many genres. Viewers vote for choice A, B or C in the comments; the next episode follows the
 winning choice.
 
-**The lead is ขจี (Khajee)** (`characters/khajee.json`, SVG group in `characters/khajee.svg`): every new
-series stars him, in any genre: horror, thriller, crime, dark folklore, action, mystery, comedy, fantasy,
-what-if, slice of life. He is gentle, cheerful, curious, playful and innocent, which makes a strong
-contrast in dark stories. **Audience (owner, 2026-12-07): not a kids' channel** (`made_for_kids: false`);
-violence, fear and dark themes are allowed within YouTube's rules (see Content rules below).
-Art style, proportions and setting may change per series, but his colours and identity never do
-(the `identity_lock` in the JSON); use the JSON's `appearance` wording verbatim in visual prompts and
-start his art from the SVG group. Study hits for formats and craft (`research/2026-12-04-hits-vidiq.md`),
+**Direction (owner, 2026-12-08): mature stories, no Khajee.** Khajee's series are paused (`khajee-friendly-spirits` finishes with EP3, then pause it); write no new Khajee episodes. New series are original adult horror, thriller and dark folklore with their own casts (first: `thai-ghosts`, standalone Thai ghost retellings). Violence and death are allowed as dramatized fiction; no sexual content (YouTube removes it and can strike the channel) and no graphic gore, which age-restricts a Short and kills its reach. Adult relationships (jealousy, affairs, obsession) are fine as plot, never shown sexually. `made_for_kids: false`. Study hits for formats and craft (`research/2026-12-04-hits-vidiq.md`),
 never copy a concept, title or character.
 
 ## How the work is split (keep Claude Pro usage low)

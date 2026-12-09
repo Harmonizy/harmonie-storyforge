@@ -1,7 +1,7 @@
 {
   "number": 3,
   "title": "นางไม้หวงกิ่งมะม่วง",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "ตั้งชื่อลูกนกสามตัวว่าอะไรดี?",
@@ -119,5 +119,7 @@
       "scenes 4-7 repeat similar framing"
     ],
     "reviewed_at": "2026-12-08T11:23:08+00:00"
-  }
+  },
+  "youtube_video_id": "H5Hlab-HFcA",
+  "published_at": "2026-12-09T17:00:00+07:00"
 }
