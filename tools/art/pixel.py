@@ -473,6 +473,7 @@ OUTFITS = {  # hair, hair style, top, bottom, skin, height (cells)
     "dad":     ("void",    "short", "amber",  "slate", "tan",  74),
     "kid":     ("brown",   "short", "amber",  "neon",  "skin", 54),
     "uncle":   ("dkbrown", "cap",   "white",  "sky",   "tan",  72),
+    "rider":   ("void",    "helmet", "dkgreen", "slate", "tan", 74),
 }
 ARMS = {"down": [((-1, -0.62), (-1.1, -0.42)), ((1, -0.62), (1.1, -0.42))],
         "wave": [((-1, -0.62), (-1.1, -0.42)), ((1, -0.63), (1.5, -0.86))],
@@ -528,6 +529,9 @@ def person(l: Layer, x, y, kind="mom", face="happy", pose="down", talk=False, bl
         l.rect(x - 7, hy, 6, 4, "void"); l.rect(x + 2, hy, 6, 4, "void"); l.rect(x - 6, hy + 1, 4, 2, "mist"); l.rect(x + 3, hy + 1, 4, 2, "mist")  # glasses
     elif style == "cap":
         l.ellipse(x, hy - 4, r + 1, r - 2, "white", top_only=True); l.rect(x, hy - 5, r + 6, 2, "white"); l.rect(x - r, hy - 4, 2 * r, 1, "sky")
+    elif style == "helmet":  # open-face helmet with a visor strip
+        l.ellipse(x, hy - 2, r + 3, r + 1, "void", top_only=True); l.rect(x - r - 3, hy - 2, 4, r, "void"); l.rect(x + r, hy - 2, 4, r, "void")
+        l.rect(x - r, hy - r, 2 * r, 2, "steel"); l.dot(x + r - 2, hy - r + 3, "silver")
     else:  # short
         l.ellipse(x, hy - 3, r + 1, r - 1, hair, top_only=True); l.rect(x - r - 1, hy - 3, 2, 5, hair); l.rect(x + r, hy - 3, 2, 5, hair)
     ey = hy + 1
@@ -1134,3 +1138,64 @@ def corners(l: Layer):
     for k in range(40):
         w = max(0, 40 - k)
         l.rect(0, k, w, 1, NOIR["shadow"], .55); l.rect(GW - w, k, w, 1, NOIR["shadow"], .55)
+
+
+# ------------------------------------------------------------------ rice-field night (thai-ghosts ep01, โขมด)
+def paddy(bg: Layer, light: Layer, road=True, dawn=False):
+    """Flat rice fields at night: low tree line, a raised dirt road on the left, flooded paddies with rice rows and
+    reflections. dawn=True: grey-blue mist instead of night."""
+    vgrad(bg, 0, FLOOR - 20, ("plum", "dusk", "slate", "mist") if dawn else ("void", "night", "navy"))
+    if not dawn:
+        stars(bg)
+    bg.poly([(0, FLOOR - 30), (30, FLOOR - 40), (55, FLOOR - 34), (90, FLOOR - 44), (130, FLOOR - 33), (GW, FLOOR - 42), (GW, FLOOR - 18), (0, FLOOR - 18)],
+            mix("navy", "void", .4))  # far tree line
+    vgrad_box(bg, 0, FLOOR - 18, GW, GH - FLOOR + 18, ("night", "navy", "slate") if not dawn else ("slate", "dusk", "slate"))  # water
+    r = random.Random(11)
+    for row in range(FLOOR - 14, GH, 7):  # rice rows, sparser far away
+        for x in range(r.randrange(4), GW, 5 if row > FLOOR else 7):
+            bg.line(x, row, x + r.choice((-1, 0, 1)), row - 3, mix("dkgreen", "void", .3)); bg.dot(x, row - 3, "green")
+    for y in range(FLOOR - 10, GH, 9):  # ripples
+        bg.rect(r.randrange(GW), y, r.randrange(4, 12), 1, mix("slate", "mist", .3))
+    if road:  # raised dirt road / dike crossing the field
+        bg.poly([(0, FLOOR + 6), (GW, FLOOR - 4), (GW, FLOOR + 4), (0, FLOOR + 22)], "rust")
+        bg.line(0, FLOOR + 6, GW, FLOOR - 4, mix("rust", "tan", .4))
+        bg.poly([(0, FLOOR + 22), (GW, FLOOR + 4), (GW, FLOOR + 6), (0, FLOOR + 25)], "dkbrown")
+    LIGHT[:] = [40, 60, "hot"]
+
+
+def p_scooter(l, x, y=FLOOR + 20, facing=1, head=True, tail=True, box=True, sunk=0):
+    """Delivery scooter seen side-on, wheels on y (sunk lifts the mud line to hide the wheels)."""
+    f = facing
+    for wx in (x - 14 * f, x + 14 * f):
+        l.ellipse(wx, y - 5, 5, 5, "void"); l.ellipse(wx, y - 5, 2, 2, "steel")
+    l.poly([(x - 18 * f, y - 9), (x + 8 * f, y - 9), (x + 12 * f, y - 16), (x - 16 * f, y - 16)], "slate")  # body
+    l.rect(min(x - 16 * f, x - 2 * f), y - 19, 14, 3, "void")  # seat
+    l.line(x + 11 * f, y - 16, x + 15 * f, y - 30, "steel"); l.rect(x + 12 * f - 3, y - 31, 7, 2, "void")  # stem + bars
+    if head:
+        l.rect(x + 16 * f - (2 if f > 0 else 0), y - 26, 3, 3, "glow")
+    if tail:
+        l.rect(x - 19 * f - (1 if f > 0 else 1), y - 15, 2, 2, "hot")
+    if box:
+        bx = x - 20 * f if f > 0 else x + 6
+        l.rect(bx, y - 33, 14, 13, "hot"); l.rect(bx, y - 33, 14, 2, mix("hot", "white", .3)); l.rect(bx + 3, y - 28, 8, 3, "white")
+    if sunk:
+        l.rect(x - 24, y - sunk, 48, sunk, mix("navy", "rust", .25), .85); l.rect(x - 24, y - sunk, 48, 1, mix("slate", "mist", .4))
+
+
+def p_taillight(l, x, y, s=1):
+    """The ghost light: a lone red tail-light lens with a glowing core (draw on a nolight/pulse layer)."""
+    halo(l, x, y, 12 * s, "hot", a=.24)
+    l.rect(x - 3 * s - 1, y - 2 * s - 1, 6 * s + 2, 4 * s + 2, "void")
+    l.rect(x - 3 * s, y - 2 * s, 6 * s, 4 * s, "red"); l.rect(x - 2 * s, y - 1 * s, 4 * s, 2 * s, "hot")
+    l.rect(x - s, y - s, max(1, s), max(1, s), "glow"); l.dot(x - 1, y - 1, "white")
+    for k in range(1, 4):  # reflection on the water below
+        l.rect(x - 2 * s + k % 2, y + 8 * s + k * 3, 4 * s - 1, 1, mix("hot", "navy", .3 + k * .15))
+
+
+def p_phone(l, x, y, on=True):
+    """Phone in a hand: chat bubbles as plain shapes (no text) or a dead black screen."""
+    l.rect(x - 7, y - 12, 14, 24, "void"); l.rect(x - 6, y - 11, 12, 22, "ice" if on else "night")
+    if on:
+        for i, (bx, w, c) in enumerate(((-5, 8, "white"), (-1, 6, "lime"), (-5, 9, "white"), (-2, 7, "lime"))):
+            l.rect(x + bx, y - 9 + i * 5, w, 3, c)
+    l.rect(x - 9, y + 6, 4, 6, "tan"); l.rect(x + 6, y + 4, 4, 7, "tan")
