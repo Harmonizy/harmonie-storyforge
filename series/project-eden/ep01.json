@@ -95,7 +95,7 @@
     "comments": 1,
     "shares": 0,
     "subscribers_gained": 1,
-    "synced_at": "2026-12-09T08:08:05+00:00"
+    "synced_at": "2026-12-10T08:07:58+00:00"
   },
   "analysis": {
     "model": "gemini-3.5-flash",
@@ -216,6 +216,6 @@
         0.167
       ]
     ],
-    "fetched_at": "2026-12-06T08:07:57+00:00"
+    "fetched_at": "2026-12-10T08:08:03+00:00"
   }
 }

@@ -92,5 +92,15 @@
     "reviewed_at": "2026-12-07T17:24:57+00:00"
   },
   "youtube_video_id": "J89duNxDOIc",
-  "published_at": "2026-12-08T18:00:00+07:00"
+  "published_at": "2026-12-08T18:00:00+07:00",
+  "stats": {
+    "views": 1,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 57.1,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-10T08:07:58+00:00"
+  }
 }
