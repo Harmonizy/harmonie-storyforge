@@ -78,7 +78,9 @@ const FX_CSS = `
 .fx-popin{transform-box:fill-box;transform-origin:50% 100%;animation:fxpopin .5s cubic-bezier(.3,1.6,.6,1) both}
 @keyframes fxpopin{from{transform:scale(0)}to{transform:scale(1)}}
 .fx-approach{transform-box:fill-box;transform-origin:50% 50%;animation:fxapproach 4s ease-in both}
-@keyframes fxapproach{from{transform:scale(.35)}to{transform:scale(1)}}`;
+@keyframes fxapproach{from{transform:scale(.35)}to{transform:scale(1)}}
+.fx-scare{transform-box:fill-box;transform-origin:50% 50%;animation:fxscare .45s cubic-bezier(.2,1.8,.4,1) both,fxshake .12s steps(2) .45s 6}
+@keyframes fxscare{0%{transform:scale(.4);opacity:0}15%{opacity:1}100%{transform:scale(1.08)}}`;
 const ANIM_FPS = 15;
 
 // Camera moves per scene (manifest "camera", else cycled), as zoompan expressions of p = 0..1.

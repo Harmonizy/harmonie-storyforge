@@ -172,7 +172,7 @@ def art_problems(slug: str, number: int) -> list[str]:
 
 
 CAMERA_MOVES = ("in", "out", "up", "down", "left", "right", "still")
-SFX = ("pop", "whoosh", "tick", "boing", "sting", "chime")  # synthesised in audio.py  # render/render.mjs MOVES
+SFX = ("pop", "whoosh", "tick", "boing", "sting", "chime", "scare")  # synthesised in audio.py  # render/render.mjs MOVES
 
 
 def validate_episode(ep: dict, expected_number: int | None = None) -> list[str]:

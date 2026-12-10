@@ -492,6 +492,8 @@ def synth_music(genre: str, seconds: float, sr: int = SAMPLE_RATE):
     """A quiet original score as a float32 stereo numpy array: pads plus a soft arpeggio."""
     import numpy as np
 
+    if genre == "HORROR":
+        return synth_horror(seconds, sr)
     chords, step, arp, pad = STYLES.get(genre, STYLES["MYSTERY"])
     n = int(seconds * sr)
     out = np.zeros(n, dtype=np.float32)
@@ -516,6 +518,29 @@ def synth_music(genre: str, seconds: float, sr: int = SAMPLE_RATE):
                 out[s0:s1] += (0.045 * note).astype(np.float32)
     # a little stereo width: right channel delayed 12 ms
     d = int(0.012 * sr)
+    right = np.concatenate([np.zeros(d, dtype=np.float32), out[:-d]])
+    return np.stack([out, right], axis=1)
+
+
+def synth_horror(seconds: float, sr: int = SAMPLE_RATE):
+    """Horror bed (owner 2026-12-10: music must fit the story and stay under the voice): a low beating drone,
+    slow swells, filtered wind and a distant dissonant bell every few seconds; no melody to fight the words."""
+    import numpy as np
+
+    n = int(seconds * sr)
+    t = np.arange(n, dtype=np.float32) / sr
+    swell = 0.6 + 0.4 * np.sin(2 * np.pi * t / 11.0) ** 2
+    drone = (np.sin(2 * np.pi * 73.4 * t) + 0.7 * np.sin(2 * np.pi * 73.9 * t) + 0.4 * np.sin(2 * np.pi * 110.0 * t)
+             + 0.25 * np.sin(2 * np.pi * 155.6 * t))  # D2 beating + A2 + a flat-fifth colour
+    rng = np.random.default_rng(13)
+    wind = np.convolve(rng.standard_normal(n), np.ones(400) / 400, mode="same") * (0.5 + 0.5 * np.sin(2 * np.pi * t / 7.3))
+    out = (0.05 * drone * swell + 0.6 * wind).astype(np.float32)
+    for k, s0 in enumerate(np.arange(4.0, seconds - 2, 7.5)):
+        a = int(s0 * sr); b = min(n, a + int(3.5 * sr))
+        tt = np.arange(b - a, dtype=np.float32) / sr
+        f = (587.3, 622.3)[k % 2]  # D5 / D#5, a minor second apart: unease
+        out[a:b] += (0.03 * np.exp(-1.6 * tt) * (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 2.76 * tt))).astype(np.float32)
+    d = int(0.018 * sr)
     right = np.concatenate([np.zeros(d, dtype=np.float32), out[:-d]])
     return np.stack([out, right], axis=1)
 
@@ -562,10 +587,20 @@ def synth_sfx(name: str, sr: int = SAMPLE_RATE):
         tt = t(1.4)
         tone = sum(np.sin(2 * np.pi * f * tt) for f in (55, 82.4, 116.5, 233))
         return (tone / 3 + 0.4 * rng.standard_normal(len(tt)) * np.exp(-12 * tt)) * np.exp(-2.5 * tt)
+    if name == "scare":  # jumpscare hit: a noise slam plus a dissonant screech that bends upward
+        tt = t(1.1)
+        slam = rng.standard_normal(len(tt)) * np.exp(-9 * tt)
+        f = 880 + 500 * tt
+        screech = sum(np.sin(2 * np.pi * np.cumsum(f * k) / sr) for k in (1, 1.06, 1.5)) * np.exp(-3 * tt)
+        low = np.sin(2 * np.pi * 41 * tt) * np.exp(-4 * tt)
+        return slam * 1.2 + screech * .5 + low
     if name == "chime":
         tt = t(1.6)
         return sum(a * np.sin(2 * np.pi * f * tt) for f, a in ((1320, 1), (1980, .5), (2640, .3))) * np.exp(-3 * tt)
     raise AudioError(f"unknown sfx: {name}")
+
+
+SFX_GAIN = {"scare": 2.4}  # a jumpscare must jump out; the final limiter keeps it from clipping
 
 
 def make_sfx_track(scenes: list[dict], durations: list[float], seconds: float, out: Path) -> Path | None:
@@ -577,6 +612,7 @@ def make_sfx_track(scenes: list[dict], durations: list[float], seconds: float, o
         if sc.get("sfx"):
             fx = synth_sfx(sc["sfx"]).astype(np.float32)
             fx /= float(np.abs(fx).max()) or 1.0
+            fx *= SFX_GAIN.get(sc["sfx"], 1.0)
             s0 = int((start + 0.05) * SAMPLE_RATE)
             n = max(0, min(len(fx), len(track) - s0))
             track[s0:s0 + n] += fx[:n]
@@ -624,16 +660,16 @@ def build_soundtrack(scenes: list[dict], durations: list[float], end_seconds: fl
     if not delays:
         if sfx:
             _ff(["-i", str(music), "-i", str(sfx), "-filter_complex",
-                 "[0]volume=0.9[m];[1]volume=0.35[f];[m][f]amix=inputs=2:normalize=0[out]", "-map", "[out]", str(out)])
+                 "[0]volume=0.5[m];[1]volume=0.35[f];[m][f]amix=inputs=2:normalize=0[out]", "-map", "[out]", str(out)])
         else:
-            _ff(["-i", str(music), "-af", "volume=0.9", str(out)])
+            _ff(["-i", str(music), "-af", "volume=0.5", str(out)])
         return out
     parts = [f"[{i + 1}]aresample={SAMPLE_RATE},adelay={int(t * 1000)}:all=1[v{i}]" for i, t in enumerate(delays)]
     labels = "".join(f"[v{i}]" for i in range(len(delays)))
     graph = ";".join(parts) + (
         f";{labels}amix=inputs={len(delays)}:normalize=0,apad=whole_dur={total:.2f},"
         "loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[voice][key]"
-        ";[0]volume=0.55[bed];[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[ducked]"
+        ";[0]volume=0.22[bed];[bed][key]sidechaincompress=threshold=0.015:ratio=14:attack=10:release=500[ducked]"
         + (f";[{len(delays) + 1}]volume=0.35[fx];[ducked][voice][fx]amix=inputs=3:normalize=0,alimiter=limit=0.95[out]"
            if sfx else ";[ducked][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95[out]")
     )

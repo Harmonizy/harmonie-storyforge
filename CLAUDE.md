@@ -99,7 +99,7 @@ story studio:
 - **Who speaks:** a scene that is another character's line gets `"speaker": "แม่"` (name box on the caption,
   that character's voice from the series' `"voices": {"แม่": "Kore"}`, and ขจี's mouth stays still); leave
   it out when ขจี speaks (his mouth moves; `"talk": false` keeps it still when the line is only his thoughts). At most two different voices per episode. A scene may add one
-  `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea).
+  `"sfx"`: `pop`, `whoosh`, `tick` (ticking clock), `boing` (comic), `sting` (shock), `chime` (magic/idea), `scare` (jumpscare only).
 - **Content rules = YouTube's Community Guidelines** (violent or graphic content policy,
   support.google.com/youtube/answer/2802008): dramatized violence is fine when it is clearly fiction
   (animation helps); avoid graphic gore, torture or dismemberment shown in detail, and titles meant to shock,
@@ -139,7 +139,7 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
-- **Realistic pixel art (owner, 2026-12-10: "pixelart realistic").** New clips use `tools/art/real.py` on the same grid: real adult proportions (~7.5 heads tall, no chibi), ordered-dither gradients (`dgrad`), textured materials, `r_sky`, `r_moon`, `r_treeline`, `r_water` (with the moon's reflection), `r_reeds`, `r_boat`, `r_woman_ghost`, `r_rider`; the noir look and one red light stay. Sample: `research/2026-12-10-realistic-pixel-sample.png`. Add new realistic sprites/sets to real.py. Everything below about pixel.py still applies (grid, zoom, layers, motion classes, noir).
+- **Realistic pixel art (owner, 2026-12-10: "pixelart realistic").** New clips use `tools/art/real.py` on the same grid: real adult proportions (~7.5 heads tall, no chibi), ordered-dither gradients (`dgrad`), textured materials, `r_sky`, `r_moon`, `r_treeline`, `r_water` (with the moon's reflection), `r_reeds`, `r_boat`, `r_woman_ghost`, `r_rider`; the noir look and one red light stay. Sample: `research/2026-12-10-realistic-pixel-sample.png`. Add new realistic sprites/sets to real.py. **Close-ups must stay realistic (owner 2026-12-10):** never zoom a small sprite for a face shot (it turns into big blocks); draw the close-up natively large at zoom 1 with `r_portrait(l, cx, cy, kind, expr)` (kinds `woman_ghost`, `man`, `woman`; expr `calm`, `sad`, `fear`, `scream`; sample `research/2026-12-10-realistic-closeups.png`). **Jumpscares, rarely (owner 2026-12-10):** about one clip in three may have ONE jumpscare, never in scene 1 and never two clips in a row: a short 1-2 s scene with `"sfx": "scare"`, `"camera": "still"`, little or no narration, and the face from `r_scare()` on a layer with class `fx-scare nolight` (lunges in, then shakes); scary, never gory. Everything below about pixel.py still applies (grid, zoom, layers, motion classes, noir).
 - **Pixel art only (owner, 2026-12-08: the old flat/chibi style is cancelled).** Draw every scene with
   `tools/art/pixel.py` on the 180x320 grid (16-bit console look, dark blues + one accent, ONE light source with a
   hard flickering shaft, side-on game view, outlined sprites). One-liners: `K(x, y, face, pose, face_b, pose_b, cls,
@@ -158,6 +158,8 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   face above y 1150); `render` swaps in the group from `characters/khajee.svg`. Faces: `default`, `happy`,
   `surprised`, `sad`, `worried`, `determined`; poses: `down`, `cheer`, `wave`, `point`, `think`, `wai`, `sit` (on the floor: put Y 130 lower). Match the
   face to the line: an expression change between scenes is what makes him feel alive. Build an episode's scenes with a small Python script of shared pieces.
+
+**Music (owner 2026-12-10):** the score must fit the story and stay quiet under the voice: the bed plays at 0.22 and ducks hard (ratio 14) whenever someone speaks; HORROR uses `synth_horror` (low drone, swells, wind, a distant dissonant bell, no melody). Never raise the music to compete with narration.
 
 `render` turns the art plus the Thai narration into a vertical MP4: captions, a slow zoom, an
 end card listing the choices, a Thai voice-over and a quiet original score per genre that ducks

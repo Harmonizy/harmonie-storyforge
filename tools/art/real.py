@@ -196,3 +196,111 @@ def r_rider(l, x, y, face="worried"):
         l.rect(lx, hy + 30, 3, y - hy - 33, "slate"); l.rect(lx, hy + 30, 1, y - hy - 33, "steel")
         l.rect(lx - 1, y - 3, 5, 3, "void")
     l.line(x + 5, hy + 10, x + 8, hy + 24, "dkgreen"); l.rect(x + 7, hy + 24, 2, 2, "tan")
+
+
+# ------------------------------------------------------------------ realistic close-ups (owner 2026-12-10)
+# Zooming a small sprite only makes big blocks. A close-up is drawn natively large at zoom 1, so the face keeps
+# real detail: shaded skin planes, eyes with lids and catch-lights, nose and lip shadow, hair strands.
+SKINS = {"woman_ghost": ("white", "silver", "ash", "dusk"), "man": ("skin", "tan", "rust", "dkbrown"),
+         "woman": ("skin", "blush", "tan", "rust")}
+
+
+def _shade(nx, ny, light=(.6, -.5)):
+    return nx * light[0] + ny * light[1]  # >0 lit side
+
+
+def _ramp(l, x, y, v, cols):
+    """Put a colour from a dark->light ramp at value v (0..1), dithering between neighbouring steps."""
+    v = max(0.0, min(.999, v)) * (len(cols) - 1)
+    k = int(v)
+    l.dot(x, y, cols[min(k + 1, len(cols) - 1)] if dith(x, y, v - k) else cols[k])
+
+
+def r_portrait(l, cx, cy, kind="man", expr="calm", rim="hot", hair="void", r=30):
+    """Head-and-shoulders close-up drawn natively large (head radius r; 30 fills the upper frame). Rounded,
+    dithered skin shading lit by a red rim from the upper right, a cool fill from the left; almond eyes with lids
+    and catch-lights, nose and lip shadow, a real hair cap and, for women, long side curtains of hair.
+    expr: calm, sad, fear, scream."""
+    hi, mid, lo, deep = SKINS[kind]
+    ramp = [deep, lo, mid, hi]
+    ry = int(r * 1.3)
+    neck_y = cy + ry - 4
+    cloth = ["void", "night", "ash", "silver"] if kind == "woman_ghost" else ["void", "moss", "dkgreen", "green"] if kind == "man" else ["void", "plum", "violet", "lavender"]
+    for yy in range(neck_y + 6, GH):
+        d = yy - neck_y - 6
+        w = int(r * .55 + min(d, 22) * 2.2 + max(0, d - 22) * .15)
+        for xx in range(-w, w + 1):
+            v = .35 + .45 * (xx / w) - .2 * (abs(xx) / w) ** 4
+            _ramp(l, cx + xx, yy, v, cloth)
+    for yy in range(neck_y - 6, neck_y + 10):
+        for xx in range(-r // 3, r // 3 + 1):
+            _ramp(l, cx + xx, yy, .25 + .3 * xx / r, ramp)
+    if kind != "man":  # hair behind the head and shoulders
+        for yy in range(cy - ry - 2, cy + ry + 34):
+            w = int(r * 1.12 + max(0, yy - cy) * .1)
+            for xx in range(-w, w + 1):
+                strand = (xx * 3 + yy // 3) % 7 == 0
+                l.dot(cx + xx, yy, mix(hair, rim, .25) if strand and xx > 0 else hair)
+    for yy in range(-ry, ry + 1):  # face
+        for xx in range(-r, r + 1):
+            nx, ny = xx / r, yy / ry
+            jaw = 1 - max(0, ny - .3) * .6
+            d2 = (nx / jaw) ** 2 + ny ** 2
+            if d2 > 1:
+                continue
+            v = .5 + .32 * nx - .18 * ny + .25 * (1 - d2)
+            if d2 > .82 and nx > .25:
+                l.dot(cx + xx, cy + yy, mix(hi, rim, .55))
+                continue
+            _ramp(l, cx + xx, cy + yy, v, ramp)
+    ey = cy - ry // 8
+    open_ = {"calm": 2, "sad": 2, "fear": 4, "scream": 5}[expr]
+    w = r // 3
+    for side in (-1, 1):
+        ex = cx + side * (r // 2 - 1)
+        l.line(ex - w // 2 - 1, ey - open_ - 3 - (expr == "sad") * side, ex + w // 2 + 1, ey - open_ - 3 + (expr == "sad") * side, deep)
+        if kind == "woman_ghost":
+            l.ellipse(ex, ey, w // 2 + 1, open_ + 2, "void"); l.dot(ex + 1, ey - 1, "hot"); l.dot(ex + 2, ey - 1, "hot")
+            continue
+        for xx in range(-w // 2, w // 2 + 1):  # almond eye
+            hh = round(open_ * (1 - (2 * xx / w) ** 2) ** .5)
+            for yy in range(-hh, hh + 1):
+                l.dot(ex + xx, ey + yy, "white" if abs(xx) > 1 or abs(yy) > 1 else "white")
+        l.ellipse(ex + side, ey, max(1, w // 4), max(1, open_), "dkbrown"); l.rect(ex + side - 1, ey - 1, 2, 2, "void")
+        l.dot(ex + side - 1, ey - 1, "white")
+        l.line(ex - w // 2, ey - open_ - 1, ex + w // 2, ey - open_ - 1, "void")
+        l.line(ex - w // 2 + 1, ey + open_ + 1, ex + w // 2 - 1, ey + open_ + 1, lo)
+    ny0 = ey + 3
+    for k in range(r // 3):
+        l.dot(cx - 2, ny0 + k, lo)
+    l.rect(cx - 4, ny0 + r // 3, 8, 2, lo); l.rect(cx + 1, ny0 + r // 3 - 1, 2, 1, hi)
+    my = cy + ry // 2
+    if expr in ("fear", "scream"):
+        hh = 3 if expr == "fear" else 8
+        l.ellipse(cx, my + hh // 2, r // 6 + (expr == "scream") * 3, hh // 2 + 1, "void")
+        l.rect(cx - r // 7, my - 1, 2 * (r // 7), 1, "dkred" if kind != "woman_ghost" else "ash")
+    else:
+        l.rect(cx - r // 5, my, 2 * (r // 5) + 1, 1, "dkred" if kind != "woman_ghost" else "ash")
+        l.rect(cx - r // 6, my + 1, r // 3, 2, mix(lo, "blush", .3))
+    for xx in range(-r - 2, r + 3):  # hair cap over the top of the head
+        edge = (1 - (xx / (r + 2)) ** 2)
+        if edge <= 0:
+            continue
+        top = cy - int(ry * edge ** .5) - 3
+        bottom = cy - int(ry * (.42 if kind == "man" else .5)) + int(4 * abs(xx) / r) + (xx * 7 % 5)
+        for yy in range(top, bottom):
+            strand = (xx * 2 + yy) % 6 == 0
+            l.dot(cx + xx, yy, mix(hair, rim, .3) if strand and xx > 0 else hair)
+    if kind == "woman_ghost":
+        for k, sx in enumerate((-r // 3, r // 5)):
+            for yy in range(cy - ry // 2, cy + ry // 2 + k * 5):
+                l.dot(cx + sx + (yy // 7) % 2, yy, "void")
+
+
+def r_scare(l, cx=90, cy=118, r=46):
+    """Jumpscare face: the ghost lunging into the lens, filling the frame (use with cls 'fx-scare' and sfx 'scare')."""
+    r_portrait(l, cx, cy, "woman_ghost", "scream", rim="hot", r=r)
+    for yy in range(cy - 10, cy + 14):  # dark tear streaks under the sockets
+        for side in (-1, 1):
+            if dith(cx + side * r // 2, yy, .7):
+                l.dot(cx + side * r // 2, yy, "night")
