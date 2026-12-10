@@ -798,8 +798,9 @@ def upload_info(slug: str, number: int, at: datetime | None = None) -> dict:
         title = title[:89] + "…"
     description = (
         f"{series['logline']}\n\n"
-        + (f"{ep['question']}\nคอมเมนต์บอกขจีหน่อยนะ\n\n" if ep.get("question") else "") +
-        "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts #ขจี #เรื่องสั้น"
+        + (f"{ep['question']}\n\n" if ep.get("question") else "") +
+        "เรื่องและภาพในคลิปนี้สร้างด้วย AI\n#Shorts "
+        + ("#ขจี " if slug.startswith("khajee") else "#เรื่องผี " if series.get("genre") == "HORROR" else "") + "#เรื่องสั้น"
     ) if ep.get("standalone") else (
         f"{series['logline']}\n\nคุณจะเลือกทางไหน?\n{choices}\n\n"
         f"คอมเมนต์ A, B หรือ C ภายใน {VOTING_WINDOW_HOURS} ชั่วโมง — ทางที่ได้โหวตมากที่สุดคือตอนต่อไป\n\n"
