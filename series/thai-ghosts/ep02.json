@@ -100,5 +100,23 @@
     "issues": [],
     "reviewed_at": "2026-12-10T08:10:22+00:00"
   },
-  "drafted_by": "claude (free-AI draft blocked: ep01 waiting to upload)"
+  "drafted_by": "claude (free-AI draft blocked: ep01 waiting to upload)",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 7,
+      "staging": 7,
+      "color": 8,
+      "character": 7,
+      "motion": 7
+    },
+    "issues": [
+      "moon disc too big, covers the spirit (sc9, sc12)",
+      "sc8 needs visible wake and travel",
+      "spirit face flat, show slumped pose when sitting",
+      "show the throw/splash, not only the floating ribbon",
+      "dawn sky gradient + ripples; sink the boat lower in sc10"
+    ],
+    "reviewed_at": "2026-12-10T08:21:36+00:00"
+  }
 }
