@@ -139,6 +139,7 @@ Each approved episode needs one illustration per scene: `series/<slug>/art/epNN/
   `fx-blink` (eyes), `fx-breathe` (a body) or `fx-shake` (rare, for a shock). Each scene also gets a camera
   move, cycled automatically; set `"camera"` in the scene (`in`, `out`, `up`, `down`, `left`, `right`,
   `still`) when the moment needs a specific one, e.g. `up` to reveal something tall.
+- **Realistic pixel art (owner, 2026-12-10: "pixelart realistic").** New clips use `tools/art/real.py` on the same grid: real adult proportions (~7.5 heads tall, no chibi), ordered-dither gradients (`dgrad`), textured materials, `r_sky`, `r_moon`, `r_treeline`, `r_water` (with the moon's reflection), `r_reeds`, `r_boat`, `r_woman_ghost`, `r_rider`; the noir look and one red light stay. Sample: `research/2026-12-10-realistic-pixel-sample.png`. Add new realistic sprites/sets to real.py. Everything below about pixel.py still applies (grid, zoom, layers, motion classes, noir).
 - **Pixel art only (owner, 2026-12-08: the old flat/chibi style is cancelled).** Draw every scene with
   `tools/art/pixel.py` on the 180x320 grid (16-bit console look, dark blues + one accent, ONE light source with a
   hard flickering shaft, side-on game view, outlined sprites). One-liners: `K(x, y, face, pose, face_b, pose_b, cls,

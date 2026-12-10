@@ -15,7 +15,7 @@
       "ไม่ต้องมีคนเป็นตัวเล่าหรือตัวเดินเรื่องบนจอ (เจ้าของช่อง 2026-12-10): เล่าผ่านภาพสถานที่ สิ่งของ มุมมองบุคคลที่หนึ่ง (POV) หรือให้ผี/สิ่งของเล่าเองก็ได้ ใส่คนเฉพาะตอนที่เรื่องต้องการ"
     ],
     "tone": "หลอน เงียบ กดดัน แบบเรื่องเล่าตอนดึก ภาษาพูดธรรมชาติ ประโยคสั้น",
-    "visual_style": "16-bit pixel art in the noir house look: near-black indigo sets, ONE red light source with slatted beams, pitch-black corners, side-on game view, outlined sprites, ghosts pale with a red rim; faces and the key prop always lit and above the caption",
+    "visual_style": "REALISTIC 16-bit pixel art (owner 2026-12-10) in the noir house look: tools/art/real.py — real adult proportions (~7.5 heads), ordered-dither skies and water, textured wood/foliage/reeds, a big low red moon or one red lamp as the only light with its reflection, pitch-black corners; no chibi or cartoon shapes; ghosts pale and slender; faces and the key prop above the caption. Sample: research/2026-12-10-realistic-pixel-sample.png",
     "learnings": []
   },
   "characters": [
