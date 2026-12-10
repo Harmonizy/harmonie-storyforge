@@ -1,7 +1,7 @@
 {
   "number": 1,
   "title": "ไฟท้ายกลางทุ่ง",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "ถ้าเห็นไฟท้ายข้างหน้าตอนหลงทาง จะขับตามไหม คอมเมนต์บอกได้",
@@ -120,5 +120,7 @@
       "long narration lines (sc3) cover the art: split shots"
     ],
     "reviewed_at": "2026-12-09T17:40:37+00:00"
-  }
+  },
+  "youtube_video_id": "hsuLhjWN_6s",
+  "published_at": "2026-12-10T20:00:00+07:00"
 }

@@ -1,7 +1,7 @@
 {
   "number": 2,
   "title": "เรือที่ไม่เคยจม",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "บ้านคุณมีของที่ต้องไหว้ทุกปีไหม เคยลืมแล้วเกิดอะไรขึ้นบ้าง",
@@ -118,5 +118,7 @@
       "dawn sky gradient + ripples; sink the boat lower in sc10"
     ],
     "reviewed_at": "2026-12-10T08:21:36+00:00"
-  }
+  },
+  "youtube_video_id": "A1DWszoXdSQ",
+  "published_at": "2026-12-10T21:30:00+07:00"
 }
