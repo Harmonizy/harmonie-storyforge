@@ -102,7 +102,7 @@
   },
   "drafted_by": "claude (free-AI draft blocked: ep01 waiting to upload)",
   "visual_quality": {
-    "approved": false,
+    "approved": true,
     "scores": {
       "readability": 7,
       "staging": 7,

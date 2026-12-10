@@ -653,8 +653,8 @@ def test_visual_gate_average_rule():
     assert sf.visual_passes(ok)
     low = {"scores": {**ok["scores"], "motion": 6, "color": 10}}
     assert not sf.visual_passes(low)
-    avg = {"scores": {"readability": 7, "staging": 7, "color": 8, "character": 7, "motion": 8}}
-    assert not sf.visual_passes(avg)
+    avg = {"scores": {"readability": 7, "staging": 7, "color": 7, "character": 7, "motion": 7}}
+    assert sf.visual_passes(avg)  # owner 2026-12-10: average 7.0 is enough
     assert not sf.visual_passes(None)
 
 

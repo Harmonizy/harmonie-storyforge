@@ -140,8 +140,8 @@ def quality_passes(review: dict | None, minimum: int | None = None, keys: list[s
         return False
 
 
-VISUAL_MIN_AVG = float(os.environ.get("VISUAL_MIN_AVG", "7.5"))   # owner 2026-12-07: one reviewer,
-VISUAL_MIN_SCORE = int(os.environ.get("VISUAL_MIN_SCORE", "7"))     # average 7.5+, no score below 7
+VISUAL_MIN_AVG = float(os.environ.get("VISUAL_MIN_AVG", "7.0"))   # owner 2026-12-10: average 7.0 (was 7.5),
+VISUAL_MIN_SCORE = int(os.environ.get("VISUAL_MIN_SCORE", "7"))     # no score below 7; one reviewer
 
 
 def visual_passes(review: dict | None) -> bool:

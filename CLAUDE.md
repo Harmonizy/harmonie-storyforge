@@ -198,8 +198,8 @@ varied shots, characters grounded), `color` (rich, story-fitting palette, he pop
 properly, not stick figures) and `motion` (something moves in every scene, camera varies). Save it as
 `"visual_quality": {"approved": true, "scores": {...}, "issues": [], "reviewed_at": "..."}`. **Rule (owner, 2026-12-07,
 after 16 rounds where reviewers contradicted each other):** `frames` first runs a script check (every scene drawn,
-something animated); then ONE fresh reviewer; `upload` passes it when the average of the five scores is at least 7.5
-and none is below 7 (`VISUAL_MIN_AVG`, `VISUAL_MIN_SCORE`). A failed review: fix the issues once, re-render (voice
+something animated); then ONE fresh reviewer; `upload` passes it when the average of the five scores is at least 7.0
+(owner 2026-12-10, was 7.5) and none is below 7 (`VISUAL_MIN_AVG`, `VISUAL_MIN_SCORE`). A failed review: fix the issues once, re-render (voice
 clips are reused) and review once more. The reviewer's other issues go into the next episodes' art, not more rounds;
 real viewer retention (`insights`) is the final judge of what art works.
 
@@ -346,7 +346,7 @@ The channel owner asked for a fully automatic daily upload. For one approved epi
 release slot (oldest approved first):
 
 1. MP4s live in `media/`, which is not in git: a fresh session has none, and `upload` re-renders from the committed art and
-   voice clips (no TTS quota). `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.5+, none below 7).
+   voice clips (no TTS quota). `python storyforge.py render SLUG N` (once, after checking still previews), then the visual gate (`frames`, one fresh reviewer, average 7.0+, none below 7).
 2. `python storyforge.py upload SLUG N` — **with `YT_CLIENT_ID`, `YT_CLIENT_SECRET` and `YT_REFRESH_TOKEN` set it uploads
    straight to the YouTube Data API (`youtube_api.py`, owner 2026-12-07: free quota of about 6 uploads a day;
    Windsor's plan allows 1)**, scheduled with `publishAt`, `selfDeclaredMadeForKids: false`. Without them it
