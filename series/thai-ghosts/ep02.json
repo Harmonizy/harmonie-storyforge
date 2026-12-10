@@ -1,0 +1,104 @@
+{
+  "number": 2,
+  "title": "เรือที่ไม่เคยจม",
+  "status": "approved",
+  "continues_from": null,
+  "standalone": true,
+  "question": "บ้านคุณมีของที่ต้องไหว้ทุกปีไหม เคยลืมแล้วเกิดอะไรขึ้นบ้าง",
+  "scenes": [
+    {
+      "narration": "เรือลำนี้รั่วมาสามสิบปีแล้ว แต่ไม่เคยจม จนกระทั่งเมื่อคืน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, an old wooden long-tail ferry boat with a curved bow, moored at the pier, a thin trickle of water seeping through a crack in the hull",
+      "duration_seconds": 4,
+      "speaker": "แม่ย่านาง",
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ฉันคือแม่ย่านาง ผีที่อยู่หัวเรือลำนี้",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, close-up of the bow, a three-colour ribbon (red, yellow, green) tied on the bow, a soft pale glow around it",
+      "duration_seconds": 4,
+      "speaker": "แม่ย่านาง"
+    },
+    {
+      "narration": "ลุงเจ้าของคนเก่า ผูกผ้าสามสีให้ฉันทุกปี มีมาลัยสดไหว้ทุกเช้า เขาไม่เคยลืม",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, close-up of the bow, a three-colour ribbon (red, yellow, green) tied on the bow, a fresh jasmine garland hanging on it",
+      "duration_seconds": 6,
+      "speaker": "แม่ย่านาง"
+    },
+    {
+      "narration": "ปีที่แล้ว ลุงเสียชีวิต ลูกชายก็ขายเรือให้คนแปลกหน้า",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, rain falling on the empty pier, an old wooden long-tail ferry boat with a curved bow, alone, an old oil lantern on the pier post",
+      "duration_seconds": 5,
+      "speaker": "แม่ย่านาง",
+      "camera": "left"
+    },
+    {
+      "narration": "เจ้าของใหม่ไม่เชื่ออะไรทั้งนั้น เขาแกะผ้าสามสีของฉันออก แล้วโยนทิ้งลงแม่น้ำ",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, the three-colour ribbon floating away on the dark water, a paint bucket on the pier",
+      "duration_seconds": 6,
+      "speaker": "แม่ย่านาง"
+    },
+    {
+      "narration": "เขาบ่นว่าเรือเก่า น้ำซึมเข้าท้องเรือทุกคืน แต่เรือก็ไม่เคยจม",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, inside the hull, dark water pooling between the ribs, an old engine at the stern",
+      "duration_seconds": 5,
+      "speaker": "แม่ย่านาง"
+    },
+    {
+      "narration": "ผ้าหายไปแล้ว แต่ฉันยังแอบวักน้ำออกให้เขาอีกหลายคืน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, pale glowing ghost hands scooping water out of the hull, splashes over the side",
+      "duration_seconds": 6,
+      "speaker": "แม่ย่านาง",
+      "camera": "in"
+    },
+    {
+      "narration": "คืนนั้น เขาขับเรือออกไปคนเดียว ลองเครื่องกลางแม่น้ำ",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, an old wooden long-tail ferry boat with a curved bow, far out in the middle of the river, an oil lantern on the stern, exhaust smoke",
+      "duration_seconds": 5,
+      "speaker": "แม่ย่านาง",
+      "camera": "right"
+    },
+    {
+      "narration": "ส่วนฉัน นั่งอยู่บนตลิ่ง ไม่มีผ้า ไม่มีใครไหว้ แรงของฉันหมดแล้ว",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, a pale glow sitting on the muddy riverbank among reeds, the small boat lantern far away on the river",
+      "duration_seconds": 5,
+      "speaker": "แม่ย่านาง"
+    },
+    {
+      "narration": "น้ำค่อย ๆ ซึมเข้ามา ฉันไม่ได้อยากให้เขาตาย แต่คืนนั้น ไม่มีใครวักออก",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, an old wooden long-tail ferry boat with a curved bow, sitting low in the water, the lantern tilting, water lapping over the side",
+      "duration_seconds": 6,
+      "speaker": "แม่ย่านาง",
+      "sfx": "tick"
+    },
+    {
+      "narration": "เช้านี้ ชาวบ้านเจอแค่ตะเกียงดวงเดียว ลอยอยู่กลางน้ำ",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, grey dawn, flat calm river, a lone oil lantern floating, no boat",
+      "duration_seconds": 5,
+      "speaker": "แม่ย่านาง",
+      "camera": "out"
+    },
+    {
+      "narration": "เรือลำนี้ไม่เคยแข็งแรงเลย ที่มันลอยได้มาตลอด เพราะมีคนไหว้ฉัน",
+      "visual_prompt": "16-bit pixel art noir, side-on view, a wide dark river at night under a near-black indigo sky, a wooden pier, pitch-black corners, one red light source, the three-colour ribbon caught on a branch at the riverbank, glowing faintly",
+      "duration_seconds": 6,
+      "speaker": "แม่ย่านาง",
+      "sfx": "sting",
+      "camera": "in"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-10T08:10:22+00:00"
+  },
+  "drafted_by": "claude (free-AI draft blocked: ep01 waiting to upload)"
+}

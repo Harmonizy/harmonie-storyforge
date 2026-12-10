@@ -1199,3 +1199,110 @@ def p_phone(l, x, y, on=True):
         for i, (bx, w, c) in enumerate(((-5, 8, "white"), (-1, 6, "lime"), (-5, 9, "white"), (-2, 7, "lime"))):
             l.rect(x + bx, y - 9 + i * 5, w, 3, c)
     l.rect(x - 9, y + 6, 4, 6, "tan"); l.rect(x + 6, y + 4, 4, 7, "tan")
+
+
+# ------------------------------------------------------------------ river at night (thai-ghosts ep02, แม่ย่านาง)
+def river(bg: Layer, light: Layer, pier=True, bank=False, rain=False, dawn=False):
+    """Wide dark river: far bank tree line, black water with ripples, an optional wooden pier on the left, an
+    optional muddy bank with reeds on the right, optional rain streaks."""
+    vgrad(bg, 0, FLOOR - 30, ("plum", "rust", "amber", "blush") if dawn else ("void", "night", "navy"))
+    if not dawn:
+        stars(bg)
+    bg.poly([(0, FLOOR - 40), (40, FLOOR - 50), (80, FLOOR - 42), (120, FLOOR - 54), (GW, FLOOR - 44), (GW, FLOOR - 30), (0, FLOOR - 30)],
+            mix("navy", "void", .45))
+    vgrad_box(bg, 0, FLOOR - 30, GW, GH - FLOOR + 30, ("rust", "plum", "dusk") if dawn else ("night", "navy", "night"))
+    r = random.Random(21)
+    for y in range(FLOOR - 26, GH, 5):
+        for _ in range(3):
+            bg.rect(r.randrange(GW), y, r.randrange(5, 16), 1, mix("slate", "mist", .25))
+    if pier:
+        bg.rect(0, FLOOR - 6, 58, 4, "brown"); bg.rect(0, FLOOR - 6, 58, 1, "tan")
+        for px in (4, 26, 50):
+            bg.rect(px, FLOOR - 6, 3, 40, "dkbrown")
+    if bank:
+        bg.poly([(110, GH), (126, FLOOR + 4), (GW, FLOOR - 6), (GW, GH)], mix("rust", "void", .35))
+        for k in range(130, GW, 4):
+            bg.line(k, FLOOR - 2 - (k % 7), k + 1, FLOOR - 20 - (k * 7) % 11, "dkgreen")
+    if rain:
+        for _ in range(70):
+            x, y = r.randrange(GW), r.randrange(GH)
+            bg.line(x, y, x - 1, y + 4, mix("slate", "mist", .5))
+    LIGHT[:] = [40, 50, "hot"]
+
+
+def p_boat(l, x, y=FLOOR + 6, ribbon=True, garland=False, low=0, lantern=False, crack=False):
+    """Old long-tail boat side-on, bow (curved up) to the right, waterline at y; low sinks it."""
+    y += low
+    l.poly([(x - 30, y - 16), (x + 22, y - 16), (x + 36, y - 36), (x + 34, y - 12), (x + 22, y), (x - 26, y)], "brown")
+    l.rect(x - 30, y - 17, 54, 3, "tan"); l.line(x + 22, y - 16, x + 36, y - 36, "tan"); l.line(x + 23, y - 16, x + 37, y - 36, "tan")
+    l.rect(x - 28, y - 8, 52, 1, "dkbrown")
+    for k in range(x - 24, x + 20, 7):
+        l.rect(k, y - 13, 1, 12, "dkbrown")
+    l.rect(x - 38, y - 26, 10, 11, "steel"); l.rect(x - 37, y - 25, 8, 2, "silver")
+    l.line(x - 34, y - 15, x - 46, y + 6, "silver")  # engine + long tail shaft
+    if crack:
+        l.line(x - 6, y - 10, x - 2, y - 3, "void"); l.line(x - 2, y - 3, x + 1, y - 1, "void")
+    if ribbon:
+        for i, c in enumerate(("red", "gold", "green")):
+            l.line(x + 33, y - 32 + i, x + 40, y - 26 + i * 3, c); l.line(x + 33, y - 32 + i, x + 38, y - 22 + i * 4, c)
+    if garland:
+        for k in range(6):
+            l.dot(x + 32 + k % 2, y - 30 + k * 2, "white")
+    if lantern:
+        l.rect(x - 26, y - 28, 5, 8, "dkbrown"); l.rect(x - 25, y - 27, 3, 6, "glow")
+    if low:
+        l.rect(x - 50, y - 3, 92, 4, mix("navy", "slate", .5), .85)
+
+
+def p_ribbon(l, x, y, s=1):
+    """The three-colour cloth: a knot with two folded tails (floating or hanging from a branch)."""
+    l.rect(x - s, y - s, 3 * s, 3 * s, "red")
+    for i, c in enumerate(("red", "gold", "green")):
+        for k in range(8):
+            off = (1 if (k // 2) % 2 else 0) * s
+            l.rect(x - 4 * s + i * s - off, y + 2 * s + k * s, s, s, c)
+            l.rect(x + 3 * s + i * s + off, y + 2 * s + k * s, s, s, c)
+
+
+def p_lantern(l, x, y, s=1):
+    l.rect(x - 2 * s, y - 7 * s, 5 * s, 1 * s, "void"); l.rect(x - 3 * s, y - 6 * s, 7 * s, 9 * s, "dkbrown")
+    l.rect(x - 2 * s, y - 5 * s, 5 * s, 7 * s, "glow"); l.rect(x - s, y - 3 * s, 2 * s, 3 * s, "white")
+
+
+def p_spirit(l, x, y, sit=False):
+    """แม่ย่านาง: a pale woman's ghost with long black hair and a body that tapers into mist (y = head centre)."""
+    halo(l, x, y + 8, 16, "mist", a=.18)
+    l.ellipse(x, y, 5, 6, "white")                                    # face
+    l.ellipse(x, y - 3, 7, 5, "void", top_only=True)                  # hair top
+    l.rect(x - 7, y - 3, 3, 22 if not sit else 16, "void"); l.rect(x + 5, y - 3, 3, 22 if not sit else 16, "void")
+    l.dot(x - 2, y, "night"); l.dot(x + 2, y, "night"); l.dot(x, y + 3, mix("hot", "white", .4))
+    bot = y + (26 if not sit else 16)
+    l.poly([(x - 6, y + 6), (x + 6, y + 6), (x + 3, bot), (x - 1, bot + 6), (x - 4, bot)], "silver")  # dress tapering to a wisp
+    l.rect(x - 5, y + 7, 10, 2, "red"); l.rect(x - 5, y + 9, 10, 1, "gold"); l.rect(x - 5, y + 10, 10, 1, "green")  # her ribbon as a sash
+    if sit:
+        l.rect(x - 10, bot - 2, 20, 3, "silver")
+
+
+def p_hands(l, x, y):
+    """Two pale ghost hands cupping water, with splashes."""
+    for dx in (-5, 5):
+        l.ellipse(x + dx, y, 4, 3, "white", a=.75)
+    for k, (sx, sy) in enumerate(((-10, -8), (0, -12), (10, -8))):
+        l.dot(x + sx, y + sy, "ice"); l.dot(x + sx + 1, y + sy + 2, "ice")
+
+
+def p_branch(l, x, y):
+    l.line(x, y, x + 30, y - 6, "dkbrown"); l.line(x + 12, y - 2, x + 18, y - 10, "dkbrown"); l.line(x, y + 1, x + 30, y - 5, "brown")
+
+
+def p_bilge(l, x, y, h=4):
+    """Water inside the hull of p_boat(x, y) plus a jet through the crack."""
+    l.rect(x - 26, y - 14 + (6 - h), 48, h, "sky", a=.7); l.rect(x - 26, y - 14 + (6 - h), 48, 1, "ice")
+    for k in range(4):
+        l.dot(x - 4 - k, y - 6 - k * 2, "ice")
+
+
+def p_wake(l, x, y):
+    for k in range(5):
+        l.rect(x - 10 - k * 8, y + 1 + k % 2, 6, 1, "mist")
+        l.rect(x - 14 - k * 9, y + 4, 4, 1, mix("mist", "navy", .4))

@@ -29,7 +29,8 @@
   "voice": "Charon",
   "voices": {
     "หญิง": "Kore",
-    "ชาย": "Puck"
+    "ชาย": "Puck",
+    "แม่ย่านาง": "Kore"
   },
   "tts_order": [
     "gemini"
