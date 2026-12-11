@@ -125,14 +125,14 @@
   "youtube_video_id": "B3jOhzIJg1c",
   "published_at": "2026-12-07T21:30:00+07:00",
   "stats": {
-    "views": 1145,
-    "minutes_watched": 544.0,
-    "average_view_percentage": 66.7,
+    "views": 1216,
+    "minutes_watched": 585.0,
+    "average_view_percentage": 67.1,
     "likes": 10,
     "comments": 0,
     "shares": 0,
     "subscribers_gained": 0,
-    "synced_at": "2026-12-10T08:07:58+00:00"
+    "synced_at": "2026-12-11T08:08:41+00:00"
   },
   "retention": {
     "hold_3s": 1.086,

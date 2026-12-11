@@ -1,0 +1,111 @@
+{
+  "number": 3,
+  "title": "กล้องในห้องยาย",
+  "status": "approved",
+  "continues_from": null,
+  "standalone": true,
+  "question": "ถ้าเป็นคุณ คืนนี้จะนอนห้องเดิมไหม",
+  "scenes": [
+    {
+      "narration": "ห้องยายมีกล้องวงจรปิด เพราะฉันคิดว่า ยายเป็นกระสือ",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, high-angle CCTV view of Grandma, a frail old Thai woman with thin silver hair in a bun and a white blouse, asleep on a wooden bed, a small red recording dot glowing",
+      "duration_seconds": 4,
+      "speaker": "ฝน",
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "ของสดในตู้เย็นหายทุกคืน ทั้งที่บ้านนี้มีกันแค่สองคน",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, an old fridge standing open, its cold light on an empty plate",
+      "duration_seconds": 4,
+      "speaker": "ฝน",
+      "camera": "up"
+    },
+    {
+      "narration": "ยายเดินแทบไม่ได้ แต่ทุกเย็น ยายจะเอากิ่งไม้มีหนาม มาวางใต้เตียงฉัน บอกว่ากันของไม่ดี",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, thorny branches laid in a line under a young woman's bed, a mosquito net above",
+      "duration_seconds": 6,
+      "speaker": "ฝน",
+      "camera": "down"
+    },
+    {
+      "narration": "ฉันนึกว่ายายเลอะเลือน เลยแอบเอาไปทิ้งในป่ากล้วยหลังบ้าน",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, the thorny branches dumped among banana trees behind the house, a red moon",
+      "duration_seconds": 5,
+      "speaker": "ฝน",
+      "camera": "left"
+    },
+    {
+      "narration": "คืนนั้นฉันหลับเร็วผิดปกติ ตื่นมาตอนเช้า หิวน้ำจนคอแห้ง",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, grey dawn through a window, an empty glass of water on a bedside table",
+      "duration_seconds": 5,
+      "speaker": "ฝน",
+      "camera": "right"
+    },
+    {
+      "narration": "ฉันเปิดกล้องย้อนหลังดู ตีสอง ยายยังนอนนิ่ง",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, close view of a phone showing the CCTV picture of Grandma asleep",
+      "duration_seconds": 4,
+      "speaker": "ฝน",
+      "camera": "still"
+    },
+    {
+      "narration": "ตีสองครึ่ง ยายลืมตา จ้องไปที่ประตูห้อง",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, realistic close-up of Grandma's face, eyes wide open, lit red from the side",
+      "duration_seconds": 4,
+      "speaker": "ฝน",
+      "camera": "in"
+    },
+    {
+      "narration": "ยายพึมพำอะไรบางอย่าง ไม่ใช่บทสวด แต่เป็นชื่อฉัน",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, realistic close-up of Grandma's face, sad, lips moving",
+      "duration_seconds": 5,
+      "speaker": "ฝน",
+      "camera": "in"
+    },
+    {
+      "narration": "กล้องตัวที่สองหน้าห้องฉัน จับภาพแสงสีแดง ลอดออกมาจากใต้ประตู ตอนที่ฉันนอนอยู่ข้างใน",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, a dark hallway, a closed bedroom door with a red glow spilling from the gap under it",
+      "duration_seconds": 6,
+      "speaker": "ฝน",
+      "sfx": "tick",
+      "camera": "up"
+    },
+    {
+      "narration": "หันมา",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, jumpscare: a pale woman's floating face with hollow black eyes and an open mouth lunging at the lens",
+      "duration_seconds": 2,
+      "speaker": "ฝน",
+      "sfx": "scare",
+      "camera": "still"
+    },
+    {
+      "narration": "กิ่งหนามพวกนั้น ยายไม่ได้วางกันผีเข้ามา ยายวางกันไม่ให้ฉันออกไป",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, the empty space under the young woman's bed, a single thorn left on the floor",
+      "duration_seconds": 6,
+      "speaker": "ฝน",
+      "camera": "in"
+    },
+    {
+      "narration": "คืนนี้ ยายวางกิ่งใหม่ไว้แล้ว ส่วนฉัน หิวอีกแล้ว",
+      "visual_prompt": "realistic 16-bit pixel art noir, near-black indigo old Thai wooden house at night, one red light, new thorny branches under the bed, the bed sheet moving, a faint red glow under the mosquito net",
+      "duration_seconds": 5,
+      "speaker": "ฝน",
+      "sfx": "sting",
+      "camera": "in"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-11T08:10:53+00:00"
+  },
+  "drafted_by": "gemini/gemini-3.5-flash (premise), rewritten by claude"
+}

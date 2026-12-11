@@ -88,14 +88,14 @@
     "winner": null
   },
   "stats": {
-    "views": 37,
+    "views": 38,
     "minutes_watched": 2.0,
-    "average_view_percentage": 21.0,
+    "average_view_percentage": 20.4,
     "likes": 2,
     "comments": 1,
     "shares": 0,
     "subscribers_gained": 1,
-    "synced_at": "2026-12-10T08:07:58+00:00"
+    "synced_at": "2026-12-11T08:08:41+00:00"
   },
   "analysis": {
     "model": "gemini-3.5-flash",

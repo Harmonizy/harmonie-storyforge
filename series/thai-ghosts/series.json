@@ -31,7 +31,8 @@
   "voices": {
     "หญิง": "Kore",
     "ชาย": "Puck",
-    "แม่ย่านาง": "Kore"
+    "แม่ย่านาง": "Kore",
+    "ฝน": "Kore"
   },
   "tts_order": [
     "gemini"

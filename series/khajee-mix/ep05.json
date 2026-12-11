@@ -93,5 +93,15 @@
     "reviewed_at": "2026-12-08T08:23:52+00:00"
   },
   "youtube_video_id": "A8-CJ5lrwTc",
-  "published_at": "2026-12-08T19:00:00+07:00"
+  "published_at": "2026-12-08T19:00:00+07:00",
+  "stats": {
+    "views": 0,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-11T08:08:41+00:00"
+  }
 }

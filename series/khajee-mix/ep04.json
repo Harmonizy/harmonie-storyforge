@@ -85,5 +85,15 @@
     "reviewed_at": "2026-12-08T08:27:39+00:00"
   },
   "youtube_video_id": "UifoBGj_hyg",
-  "published_at": "2026-12-08T21:30:00+07:00"
+  "published_at": "2026-12-08T21:30:00+07:00",
+  "stats": {
+    "views": 1,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 0.0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-11T08:08:41+00:00"
+  }
 }
