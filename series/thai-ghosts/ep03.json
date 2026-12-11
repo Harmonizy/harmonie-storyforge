@@ -1,7 +1,7 @@
 {
   "number": 3,
   "title": "กล้องในห้องยาย",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "ถ้าเป็นคุณ คืนนี้จะนอนห้องเดิมไหม",
@@ -107,5 +107,25 @@
     "issues": [],
     "reviewed_at": "2026-12-11T08:10:53+00:00"
   },
-  "drafted_by": "gemini/gemini-3.5-flash (premise), rewritten by claude"
+  "drafted_by": "gemini/gemini-3.5-flash (premise), rewritten by claude",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 7,
+      "staging": 7,
+      "color": 7,
+      "character": 7,
+      "motion": 7
+    },
+    "issues": [
+      "Bed and thorns sit low near the caption; raise key props to 45-55% height",
+      "Thorns in scene 11 too small to read as 'keeping me in'",
+      "Grandma portrait shoulders flat, mouth animation small",
+      "Scene 5 'thirsty' prop unclear",
+      "Red hunger glow floats as a disc; give it a shape or shaft"
+    ],
+    "reviewed_at": "2026-12-11T08:30:02+00:00"
+  },
+  "youtube_video_id": "uobUCDUw2Vw",
+  "published_at": "2026-12-11T17:00:00+07:00"
 }
