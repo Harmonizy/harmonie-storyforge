@@ -1,27 +1,27 @@
 {
   "number": 4,
   "title": "ชื่อที่หายไปจากรายชื่อ",
-  "status": "draft",
+  "status": "approved",
   "continues_from": null,
   "standalone": true,
-  "question": "คุณเคยกรวดน้ำให้ใคร ที่ไม่มีใครจำชื่อได้ไหม",
+  "question": "ถ้าเป็นคุณ จะถามแม่ต่อไหม ว่าพ่อหายไปไหนจริง ๆ",
   "scenes": [
     {
-      "narration": "คืนสารทเดือนสิบ ถ้าได้ยินเสียงหวีดแหลม ๆ จากหลังโบสถ์ อย่าขานรับเด็ดขาด",
-      "visual_prompt": "night, deep indigo shadows, one red light, the back of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, candles flickering on the ground, empty path, mist",
+      "narration": "คืนสารทเดือนสิบ ถ้าเสียงหวีดหลังโบสถ์เงียบลงกะทันหัน แปลว่ามันกำลังรอชื่อใครสักคน",
+      "visual_prompt": "night, deep indigo shadows, one red light, the back of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, a few red candles on the ground, empty path, mist",
       "duration_seconds": 5,
       "camera": "in",
       "sfx": "whoosh"
     },
     {
       "narration": "หลวงตาบอกว่า คืนนี้ ญาติที่ตายไปแล้ว จะกลับมาฟังชื่อตัวเอง",
-      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an old monk's hands holding a long handwritten paper list of names beside a small brass water pouring vessel, candle light",
+      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an old monk's hands holding a long handwritten paper list of names beside a small brass water pouring vessel, lit by a single red candle",
       "duration_seconds": 7,
       "camera": "down"
     },
     {
       "narration": "ปีนี้ ผมได้หน้าที่อ่านรายชื่อผู้ล่วงลับ สามร้อยกว่าชื่อ",
-      "visual_prompt": "night, deep indigo shadows, one red light, first person view of hands holding a long paper list of Thai names under a hanging bulb, rows of temple offerings and lotus flowers blurred behind",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of hands holding a long paper list of Thai names under a single dim red bulb, rows of temple offerings and lotus flowers blurred behind",
       "duration_seconds": 5,
       "camera": "left",
       "sfx": "tick"
@@ -31,18 +31,20 @@
       "visual_prompt": "night, deep indigo shadows, one red light, an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette standing behind the white wall of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, only its head and long neck above the wall, huge blood-red full moon",
       "duration_seconds": 6,
       "camera": "up",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "sd_prompt": "night, deep indigo shadows, horror creature design, a gaunt bald grey emaciated creature four meters tall with an extremely long thin neck peeking over a white wall, only its head and long neck above the wall, blood-red full moon behind it, low angle"
     },
     {
       "narration": "ยังขาดอีกชื่อหนึ่ง",
       "visual_prompt": "night, deep indigo shadows, one red light, close-up of an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette, its face half hidden in darkness above the temple wall, hollow eyes, the tiny mouth",
       "duration_seconds": 3,
       "camera": "still",
-      "speaker": "เปรต"
+      "speaker": "เปรต",
+      "sd_prompt": "night horror, silhouette of a bald gaunt ghost head in profile against a dim blue night sky above a temple wall, hollow eye, extremely long thin neck, mist, pale dry grey skin"
     },
     {
       "narration": "ผมไล่ดูรายชื่ออีกรอบ ทุกชื่อที่ญาติเขียนมา ผมอ่านครบแล้ว",
-      "visual_prompt": "night, deep indigo shadows, one red light, extreme close-up of a finger running down a handwritten list of names on old paper, a candle flame",
+      "visual_prompt": "night, deep indigo shadows, one red light, extreme close-up of a finger running down a handwritten list of names on old paper, a single red candle flame",
       "duration_seconds": 5,
       "camera": "down"
     },
@@ -52,7 +54,8 @@
       "duration_seconds": 5,
       "camera": "in",
       "speaker": "เปรต",
-      "sfx": "sting"
+      "sfx": "sting",
+      "sd_prompt": "night horror, a very long thin pale grey arm with bony fingers reaching down over a white temple wall toward the camera, dry grey skin, full moon in a dark blue sky, mist"
     },
     {
       "narration": "พ่อหายไปตั้งแต่ผมห้าขวบ ในสูติบัตร ช่องชื่อพ่อว่างเปล่า แม่บอกแค่ว่า พ่อทิ้งเราไป",
@@ -69,19 +72,29 @@
     },
     {
       "narration": "ผมโทรหาแม่ ถามว่าพ่อชื่ออะไร",
-      "visual_prompt": "night, deep indigo shadows, one red light, first person view of a trembling hand holding a glowing phone, calling 'Mom', beside a paper list of names, candle light, the tall shadow falling over the paper",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of a trembling hand holding a phone whose screen shows an outgoing-call screen with a woman's profile photo, a paper list of names below, the tall shadow falling over it",
       "duration_seconds": 4,
       "camera": "in"
     },
     {
       "narration": "แม่เงียบไปนาน แล้วถามกลับมาว่า เขาไปหาลูกแล้วเหรอ",
-      "visual_prompt": "a phone lying on a temple floor with an ongoing call on the screen, candle light, the shadow of a very tall thin figure falling across it",
+      "visual_prompt": "night, deep indigo shadows, one red light, a phone lying face-up on a temple floor, call still connected, the shadow of a very tall thin figure falling across it",
       "duration_seconds": 6,
       "camera": "in",
       "sfx": "sting"
     }
   ],
   "character_deaths": [],
-  "quality": null,
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-12T08:13:30+00:00"
+  },
   "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude"
 }
