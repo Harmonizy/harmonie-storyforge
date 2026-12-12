@@ -17,7 +17,9 @@
     ],
     "tone": "หลอน เงียบ กดดัน แบบเรื่องเล่าตอนดึก ภาษาพูดธรรมชาติ ประโยคสั้น",
     "visual_style": "Realistic AI stills (owner 2026-12-12: the hand-coded realistic pixel art looked bad): each scene is a cinematic horror still made by a free local model (tools/art/sdgen.py, SDXL-Turbo), pixelated in render (pixel 6, accent photo). Noir: near-black indigo night with ONE red light source (a red lamp or a blood-red moon). Places, objects and POV shots first; ghosts tall, thin, half in shadow; scary, never gory.",
-    "learnings": []
+    "learnings": [
+      "ภาพ AI: ผีหนึ่งตัวต้องใช้คำบรรยายรูปร่างเดียวกันทุกฉาก (ห้ามสลับเงาขายาว/โครงกระดูก/หัวกะโหลก) ฟ้าต้องเป็นกลางคืน ระวังวัตถุซ้ำ (โทรศัพท์สองเครื่อง) และคำว่า red ใกล้ตัวผีทำให้ออกมาเหมือนเลือด"
+    ]
   },
   "characters": [
     {

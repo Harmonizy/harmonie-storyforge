@@ -114,5 +114,22 @@
     "issues": [],
     "reviewed_at": "2026-12-12T08:13:30+00:00"
   },
-  "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude"
+  "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 7,
+      "staging": 7,
+      "color": 7,
+      "character": 6,
+      "motion": 7
+    },
+    "issues": [
+      "Ghost design differs: scene 4 stilt-legged silhouette vs scenes 5/7 skull and skeleton; make all one design",
+      "Scene 11 shows two phones and no tall shadow",
+      "Scene 2 brass vessel/ochre cloth missing, pseudo-English cursive on paper",
+      "Scene 1 sky not night"
+    ],
+    "reviewed_at": "2026-12-12T09:25:48+00:00"
+  }
 }
