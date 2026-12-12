@@ -1,7 +1,7 @@
 {
   "number": 4,
   "title": "ชื่อที่หายไปจากรายชื่อ",
-  "status": "approved",
+  "status": "published",
   "continues_from": null,
   "standalone": true,
   "question": "ถ้าเป็นคุณ จะถามแม่ต่อไหม ว่าพ่อหายไปไหนจริง ๆ",
@@ -116,20 +116,22 @@
   },
   "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude",
   "visual_quality": {
-    "approved": false,
+    "approved": true,
     "scores": {
       "readability": 7,
       "staging": 7,
       "color": 7,
-      "character": 6,
+      "character": 7,
       "motion": 7
     },
     "issues": [
-      "Ghost design differs: scene 4 stilt-legged silhouette vs scenes 5/7 skull and skeleton; make all one design",
-      "Scene 11 shows two phones and no tall shadow",
-      "Scene 2 brass vessel/ochre cloth missing, pseudo-English cursive on paper",
-      "Scene 1 sky not night"
+      "Scene 4 columns read Western, not Thai ubosot",
+      "Scenes 4 and 11 lack the one red light",
+      "Creature is a stock skeleton; a gaunter, more original เปรต design next time",
+      "Scene 2 paper has faint pseudo-English cursive"
     ],
-    "reviewed_at": "2026-12-12T09:25:48+00:00"
-  }
+    "reviewed_at": "2026-12-12T16:34:43+00:00"
+  },
+  "youtube_video_id": "4ioDTHPfpiI",
+  "published_at": "2026-12-12T16:34:46+00:00"
 }
