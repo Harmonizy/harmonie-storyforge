@@ -1,0 +1,57 @@
+{
+  "slug": "thai-ghosts",
+  "title": "ผีไทยเล่าใหม่",
+  "genre": "HORROR",
+  "status": "active",
+  "logline": "คลิปสยองจบในตัว หยิบผีไทยทีละตน (ผีถ้วยแก้ว กระสือ ปอบ แม่ย่านาง โขมด เปรต) มาเล่าใหม่เป็นเรื่องสั้นของคนธรรมดายุคนี้ ที่จบด้วยการหักมุม",
+  "format": "standalone",
+  "bible": {
+    "rules": [
+      "ทุกคลิปจบในตัว ใช้ผีไทยหนึ่งตนต่อคลิป ตัวละครใหม่ทุกคลิป เป็นผู้ใหญ่หรือวัยรุ่นตอนปลายในไทยยุคปัจจุบัน",
+      "ผู้บรรยายเสียงต่ำเล่าแบบบุรุษที่สาม หรือให้ตัวละครเล่าเองเป็นบุรุษที่หนึ่ง",
+      "เปิดด้วยฮุกใน 2 วินาที ไม่ปูยาว จบด้วยหักมุมหนึ่งประโยค แล้วอาจทิ้งคำถามให้คอมเมนต์",
+      "ความตายและความรุนแรงเล่าได้แบบละคร ไม่บรรยายเลือดหรือบาดแผลละเอียด ไม่มีฉากเพศ ไม่อิงคนหรือคดีจริง",
+      "เคารพความเชื่อ: ผีตามตำนานพื้นบ้าน ไม่ล้อพระหรือศาสนา",
+      "ไม่ต้องมีคนเป็นตัวเล่าหรือตัวเดินเรื่องบนจอ (เจ้าของช่อง 2026-12-10): เล่าผ่านภาพสถานที่ สิ่งของ มุมมองบุคคลที่หนึ่ง (POV) หรือให้ผี/สิ่งของเล่าเองก็ได้ ใส่คนเฉพาะตอนที่เรื่องต้องการ",
+      "jumpscare ได้นาน ๆ ครั้ง (เจ้าของช่อง 2026-12-10): ประมาณ 1 ใน 3 คลิป ไม่เกินคลิปละครั้ง ไม่อยู่ฉากแรก และไม่ติดกันสองคลิป ฉากสั้น 1-2 วินาที sfx scare หน้าผีพุ่งเข้าหาจอ น่ากลัวแต่ไม่สยดสยอง"
+    ],
+    "tone": "หลอน เงียบ กดดัน แบบเรื่องเล่าตอนดึก ภาษาพูดธรรมชาติ ประโยคสั้น",
+    "visual_style": "Realistic AI stills (owner 2026-12-12: the hand-coded realistic pixel art looked bad): each scene is a cinematic horror still made by a free local model (tools/art/sdgen.py, SDXL-Turbo), pixelated in render (pixel 6, accent photo). Noir: near-black indigo night with ONE red light source (a red lamp or a blood-red moon). Places, objects and POV shots first; ghosts tall, thin, half in shadow; scary, never gory.",
+    "learnings": [
+      "ภาพ AI: ผีหนึ่งตัวต้องใช้คำบรรยายรูปร่างเดียวกันทุกฉาก (ห้ามสลับเงาขายาว/โครงกระดูก/หัวกะโหลก) ฟ้าต้องเป็นกลางคืน ระวังวัตถุซ้ำ (โทรศัพท์สองเครื่อง) และคำว่า red ใกล้ตัวผีทำให้ออกมาเหมือนเลือด"
+    ]
+  },
+  "characters": [
+    {
+      "name": "ผู้บรรยาย",
+      "personality": "optional voice: a low storyteller, the ghost itself, or an object; may be absent",
+      "appearance": "not shown",
+      "alive": true
+    }
+  ],
+  "voice": "Charon",
+  "voices": {
+    "หญิง": "Kore",
+    "ชาย": "Puck",
+    "แม่ย่านาง": "Kore",
+    "ฝน": "Kore",
+    "เปรต": "Enceladus"
+  },
+  "tts_order": [
+    "gemini"
+  ],
+  "vachana_voice": "th_m_1",
+  "pixel": 6,
+  "accent": "photo",
+  "compilations": [
+    {
+      "episodes": [
+        1,
+        2,
+        3
+      ],
+      "video_id": "lc54I4UvmZg",
+      "published_at": "2026-12-12T21:00:00+07:00"
+    }
+  ]
+}

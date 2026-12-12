@@ -1,0 +1,215 @@
+{
+  "number": 1,
+  "title": "ออเดอร์ตีสองสิบสองนาที",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ตีสองสิบสองนาที ออเดอร์ใหม่เด้งขึ้น ปักหมุดกลางป่าช้าร้าง ค่าส่งห้าร้อยบาท",
+      "visual_prompt": "a phone screen glowing in the dark with a delivery order pinned in the middle of an abandoned cemetery",
+      "duration_seconds": 9.7
+    },
+    {
+      "narration": "ผมชื่อแบงค์ ไรเดอร์กะดึก ห้าร้อยบาทคือค่ายาแม่ทั้งอาทิตย์",
+      "visual_prompt": "Thai man, mid 20s, green delivery jacket, black full-face helmet with the visor up, square delivery box on his back, sitting on his motorbike under a flickering street lamp, looking at the phone",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "ในแอปมีข้อความสั้น ๆ จากลูกค้า ห้ามหันหลังกลับไปมอง ไม่ว่าจะได้ยินอะไร",
+      "visual_prompt": "close-up of a chat bubble on the phone screen in a dark rainy street",
+      "duration_seconds": 9.3
+    },
+    {
+      "narration": "ถนนเข้าป่าช้ามืดสนิท เสียงลมหายใจเย็น ๆ ดังอยู่ข้างหลังคอผมตลอดทาง",
+      "visual_prompt": "Thai man, mid 20s, green delivery jacket, black full-face helmet with the visor up, square delivery box on his back, riding into a dark cemetery road, headlight beam cutting the mist",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "ผมวางกล่องอาหารไว้หน้าศาลาเก่า ไม่มีใครมารับ มีแค่ข้อความว่า ขอบคุณที่มาส่ง",
+      "visual_prompt": "a food bag placed on the steps of an old cemetery pavilion, mist, green neon reflection",
+      "duration_seconds": 9.8
+    },
+    {
+      "narration": "ตอนขี่ออกมา ผมเหลือบมองกระจกข้าง เงาของผมสั้นลง หัวของมันหายไปแล้ว",
+      "visual_prompt": "a motorbike side mirror reflecting Thai man, mid 20s, green delivery jacket, square delivery box on his back, but with no head above the collar, magenta and green neon",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "แล้วออเดอร์ใหม่ก็เด้งขึ้นมา จากที่เดิม ค่าส่งหนึ่งพันบาท",
+      "visual_prompt": "the phone screen lighting up again with the same cemetery pin and a higher fee",
+      "duration_seconds": 7.7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "รับออเดอร์ใหม่"
+    },
+    {
+      "label": "B",
+      "text": "ปิดแอปแล้วขี่กลับบ้าน"
+    },
+    {
+      "label": "C",
+      "text": "หันไปมองข้างหลัง"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 9,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (1 round)",
+    "issues": []
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude",
+  "youtube_video_id": "yclQn7qOVmM",
+  "published_at": "2026-12-04T17:00:00+07:00",
+  "voting_closes_at": "2026-12-05T17:00:00+07:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 91,
+    "minutes_watched": 9.0,
+    "average_view_percentage": 52.8,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.133,
+    "hold_half": 0.4,
+    "hold_end": 0.267,
+    "relative": 0.44,
+    "biggest_drops": [
+      {
+        "second": 2.7,
+        "lost": 0.133,
+        "scene": 1
+      },
+      {
+        "second": 6.0,
+        "lost": 0.133,
+        "scene": 1
+      },
+      {
+        "second": 10.7,
+        "lost": 0.133,
+        "scene": 2
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.267
+      ],
+      [
+        0.06,
+        1.133
+      ],
+      [
+        0.11,
+        0.933
+      ],
+      [
+        0.16,
+        0.733
+      ],
+      [
+        0.21,
+        0.733
+      ],
+      [
+        0.26,
+        0.6
+      ],
+      [
+        0.31,
+        0.533
+      ],
+      [
+        0.36,
+        0.533
+      ],
+      [
+        0.41,
+        0.533
+      ],
+      [
+        0.46,
+        0.467
+      ],
+      [
+        0.51,
+        0.4
+      ],
+      [
+        0.56,
+        0.333
+      ],
+      [
+        0.61,
+        0.333
+      ],
+      [
+        0.66,
+        0.333
+      ],
+      [
+        0.71,
+        0.333
+      ],
+      [
+        0.76,
+        0.333
+      ],
+      [
+        0.81,
+        0.333
+      ],
+      [
+        0.86,
+        0.333
+      ],
+      [
+        0.91,
+        0.267
+      ],
+      [
+        0.96,
+        0.267
+      ]
+    ],
+    "fetched_at": "2026-12-12T08:09:06+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "** ความยาวคลิป Shorts แบบ Interactive ต้องสั้น กระชับ ใส่ Visual Shock ในจุดพีค และกระตุ้นให้ตอบคำถามภายใน 5 วินาทีสุดท้ายโดยไม่ต้องแช่ภาพนิ่งนาน",
+    "analyzed_at": "2026-12-07T08:10:02+00:00",
+    "stats_at_analysis": {
+      "views": 90,
+      "minutes_watched": 9.0,
+      "average_view_percentage": 53.3,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "synced_at": "2026-12-07T08:08:41+00:00"
+    }
+  }
+}

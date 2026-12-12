@@ -1,0 +1,30 @@
+{
+  "name": "ขจี",
+  "name_en": "Khajee",
+  "role": "the channel's lead: main character of every new series, in any genre",
+  "personality": "gentle, cheerful, curious, playful, innocent, imaginative, friendly",
+  "appearance": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)",
+  "palette": {
+    "forest_green": "#597C36",
+    "butter_yellow": "#FFE5A0",
+    "ribbon_red": "#C74635",
+    "hair_highlight": "#FFF3CC",
+    "hair_shadow": "#DDB66B",
+    "eye": "#78943D",
+    "eye_highlight": "#C4D66B",
+    "eye_rim": "#354824",
+    "skin": "#FFE4C9",
+    "cheek": "#F3ACA0",
+    "shorts": "#3C5428",
+    "trim": "#F4CF73",
+    "ivory": "#FFF4DC",
+    "brown": "#705038",
+    "chick": "#F9D978",
+    "beak": "#E9A14B",
+    "clover": "#86A64E",
+    "daisy": "#FFF9E9"
+  },
+  "color_balance": "60% forest green, 30% butter yellow, 10% ribbon red",
+  "identity_lock": "Art style, proportions, pose, clothing details, lighting and setting may vary per series; the base colours above, the butter-blonde hair with ahoge, olive-green eyes, the green-yellow-red outfit, red ribbon and clover must stay recognisable. Puifai the chick is his companion with her own sprite (owner 2026-12-08): she can ride on his beret or be anywhere in the scene. Lighting may tint colours but never replaces them.",
+  "svg": "characters/khajee.svg (group id khajee; copy it into scene art)"
+}

@@ -1,0 +1,71 @@
+{
+  "slug": "khajee-strange-worlds",
+  "title": "ขจีกับโลกแปลก",
+  "genre": "FANTASY",
+  "status": "paused",
+  "logline": "ทุกตอนขจีตื่นมาในโลกที่มีกฎแปลก ๆ หนึ่งข้อ เขาต้องใช้ความฉลาดและความน่ารักทำเรื่องสำคัญหนึ่งเรื่องให้สำเร็จภายใต้กฎนั้น",
+  "format": "standalone",
+  "bible": {
+    "rules": [
+      "ทุกตอนจบในตัว (standalone) กฎแปลกของโลกบอกในประโยคแรก แต่ละตอนเป็นกฎใหม่",
+      "ขจีเล่าเองเป็นบุรุษที่หนึ่ง (ผม) เสียงเล่าคือความคิดของเขา ไม่นับเป็นการพูดในเรื่อง",
+      "กฎต้องมีสิ่งที่เห็นได้บนจอ (เช่น ลูกแก้วนับคำลอยเหนือหัว) ให้คนดูนับตามได้",
+      "ปุยฝ้ายพูดไม่ได้ ร้องจิ๊บและชี้ด้วยปีก",
+      "จบด้วยขจีถามคนดูหนึ่งคำถามให้คอมเมนต์ ไม่มีโหวต",
+      "อบอุ่น ตลก ไม่มีใครเจ็บ ไม่น่ากลัว"
+    ],
+    "tone": "ตลกอบอุ่น ชวนลุ้น แบบนิทานแฟนตาซีสั้น เหมาะกับทุกวัย",
+    "visual_style": "16-bit pixel art like an old console game (owner 2026-12-08): drawn for 180x320 and blown up 6x, a fixed 32-colour palette of dark blues and shadows cut by one accent colour (blood red; neon blue for robot stories), one light source per scene (lamp, window or glowing thing) casting hard-edged light shafts on wall and floor, flickering; side-on 2D game-room view with clear silhouettes; simple sprite moves and parallax layers. Drawn natively with tools/art/pixel.py; ขจี keeps every identity_lock colour and stays lit; Puifai is her own sprite.",
+    "learnings": [
+      "เปิดด้วยกฎแปลก ๆ ของโลกหรือปมสงสัยในประโยคแรก เล่าผ่านปากขจีเอง (คลิปเล่าเรื่องไทยที่มาแรงที่สุด 5 ธ.ค. ทำแบบนี้)",
+      "วินาทีแรกต้องเป็นการกระทำที่น่าสงสัยหรือคำถาม ไม่ใช่การปูเรื่อง (คลิปฮิตที่ดึงคนได้ดีทำแบบนี้)",
+      "ถามคำถามที่ผู้ชมต้องเลือกตั้งแต่ต้นเรื่อง แล้วพาไปถึงจุดเลือกให้เร็ว (project-eden ep01: ดูเฉลี่ยแค่ 24%)",
+      "ไม่มีช่วงเงียบหรือช่วงยืดเยื้อ ทุกฉากต้องเดินเรื่อง",
+      "เสียงพากย์และเอฟเฟกต์ต้องกระตุ้นให้คอมเมนต์ใน 3 วินาทีสุดท้าย คำถามท้ายคลิปต้องตอบง่ายในคำเดียว (the-worst-npc ep01 analysis)"
+    ]
+  },
+  "characters": [
+    {
+      "name": "ขจี",
+      "personality": "gentle, cheerful, curious, playful, innocent, imaginative, friendly",
+      "appearance": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)",
+      "alive": true
+    },
+    {
+      "name": "ปุยฝ้าย",
+      "personality": "ลูกเจี๊ยบตัวจิ๋ว ขี้สงสัย กล้าหาญเกินตัว ร้องจิ๊บเวลาเจออะไรแปลก",
+      "appearance": "Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret",
+      "alive": true
+    },
+    {
+      "name": "แม่",
+      "personality": "แม่ของขจี ร่าเริง ขี้เล่น",
+      "appearance": "Mom, a cheerful young Thai woman with a dark brown bun, a sky-blue blouse (#7FC6E8) and a navy apron, kind round face",
+      "alive": true
+    },
+    {
+      "name": "ยาย",
+      "personality": "ยายของขจี ใจดี หัวเราะง่าย รักปุยฝ้าย",
+      "appearance": "Grandma, a small kind Thai grandmother with short silver-white hair, round glasses, a soft lavender blouse (#C9B6E4) and a cream pha sin skirt, warm smile",
+      "alive": true
+    },
+    {
+      "name": "ลุง",
+      "personality": "ลุงขายลูกโป่งใจดี หัวเราะเสียงดัง รักยายข้างบ้าน",
+      "appearance": "Uncle, a cheerful Thai balloon seller with a white cap, white shirt and pink apron",
+      "alive": true
+    }
+  ],
+  "voice": "Puck",
+  "voices": {
+    "ยาย": "Kore",
+    "ลุง": "Charon"
+  },
+  "tts_order": [
+    "gemini"
+  ],
+  "vachana_voice": "th_m_1",
+  "decisions": [],
+  "pixel": 6,
+  "accent": "red"
+}

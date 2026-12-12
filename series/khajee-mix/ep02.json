@@ -1,0 +1,106 @@
+{
+  "number": 2,
+  "title": "ทำไมห้ามตัดเล็บตอนกลางคืน",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "scenes": [
+    {
+      "narration": "ทำไมห้ามตัดเล็บตอนกลางคืน คืนนี้ผมจะพิสูจน์เอง!",
+      "visual_prompt": "bedroom at night with a lamp, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) holding nail clippers, determined",
+      "duration_seconds": 4,
+      "sfx": "pop",
+      "camera": "in"
+    },
+    {
+      "narration": "ห้ามตัดเล็บตอนกลางคืนนะลูก เดี๋ยวผีมาหาน้า",
+      "visual_prompt": "Khajee's mom pointing, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) listening",
+      "duration_seconds": 4,
+      "speaker": "แม่",
+      "camera": "out"
+    },
+    {
+      "narration": "ผมเลยทดลองตัดแค่เล็บเดียว ปุยฝ้ายมุดเข้าใต้หมวกทันที",
+      "visual_prompt": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) cutting one nail, the chick hiding under his beret",
+      "duration_seconds": 6,
+      "sfx": "tick",
+      "camera": "in"
+    },
+    {
+      "narration": "สี่ทุ่ม ผีไม่มา เที่ยงคืน ผีก็ไม่มา",
+      "visual_prompt": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) sitting on the bed in the dark, a wall clock, sleepy",
+      "duration_seconds": 5,
+      "sfx": "tick",
+      "camera": "out"
+    },
+    {
+      "narration": "จนตีหนึ่ง มีเสียงกุกกักที่หน้าต่าง!",
+      "visual_prompt": "dark window with a shadow, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) shocked",
+      "duration_seconds": 4,
+      "sfx": "sting",
+      "camera": "still"
+    },
+    {
+      "narration": "ที่แท้ก็แม่ถือไฟฉายมาดูว่าทำไมผมยังไม่นอน",
+      "visual_prompt": "mom with a flashlight beam, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) sheepish",
+      "duration_seconds": 5,
+      "camera": "out"
+    },
+    {
+      "narration": "สมัยก่อนไม่มีไฟฟ้า ตัดเล็บตอนมืดๆ ก็พลาดโดนนิ้วง่าย เลยเล่าเรื่องผีให้เด็กกลัวไว้ก่อนจ้ะ",
+      "visual_prompt": "mom explaining warmly, an old oil lamp in a thought bubble, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) listening",
+      "duration_seconds": 8,
+      "speaker": "แม่",
+      "camera": "in"
+    },
+    {
+      "narration": "สรุปผีที่น่ากลัวที่สุดคืนนี้ คือแม่ที่จับได้ว่าผมยังไม่นอนครับ",
+      "visual_prompt": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) in bed laughing, mom smiling with the flashlight",
+      "duration_seconds": 5,
+      "sfx": "boing",
+      "camera": "out"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 9,
+      "hook": 9,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-07T12:49:56+00:00"
+  },
+  "drafted_by": "claude",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "Scene 1: bigger clippers",
+      "Scene 4: clearer clock time change",
+      "Scene 5: bigger window silhouette",
+      "Scene 6: beam from Mom's hand"
+    ],
+    "reviewed_at": "2026-12-07T12:53:48+00:00"
+  },
+  "youtube_video_id": "9bZRdzka0sk",
+  "published_at": "2026-12-08T17:00:00+07:00",
+  "stats": {
+    "views": 1,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 96.5,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "number": 1,
+  "title": "NPC ขาดทุนสามแสนขวด",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "ผมขายยามาแล้วสามแสนขวด และขาดทุนทุกขวด",
+      "visual_prompt": "small green goblin, round glasses, potion apron, smiling stiffly behind a counter piled with red potions, a tiny sad coin pile",
+      "duration_seconds": 5.3
+    },
+    {
+      "narration": "ผู้เล่นคนนี้ซื้อยาเก้าสิบเก้าขวด ในใจผมกรีดร้อง แต่ปากพูดได้แค่ ยินดีต้อนรับครับท่าน",
+      "visual_prompt": "a hero buying a mountain of potions while small green goblin, round glasses, potion apron keeps a frozen smile, one eye twitching",
+      "duration_seconds": 9.9
+    },
+    {
+      "narration": "ผมชื่อกรุ๊ก ก็อบลินเจ้าของร้านขายยา เป็นเอ็นพีซี พูดได้แค่ประโยคที่ตั้งไว้ ตราบใดที่ยังมีผู้เล่นอยู่",
+      "visual_prompt": "small green goblin, round glasses, potion apron, under a floating counter showing 300,000",
+      "duration_seconds": 11.5
+    },
+    {
+      "narration": "พอผู้เล่นออกจากร้านไป ผมถึงจะพูดเรื่องอื่นได้ และเรื่องแรกที่ผมพูดเสมอคือ ขาดทุนอีกแล้ว",
+      "visual_prompt": "the hero leaving through the shop door, small green goblin, round glasses, potion apron, slumping onto the counter",
+      "duration_seconds": 10.2
+    },
+    {
+      "narration": "ขาดทุนขวดละสองเหรียญ รวมแล้วหกแสนเหรียญ ผมไม่รู้ว่าเงินไปไหน แต่ผมสงสัยระบบ",
+      "visual_prompt": "small green goblin, round glasses, potion apron, glaring at a glowing game menu window showing a red number",
+      "duration_seconds": 9.0
+    },
+    {
+      "narration": "คืนนี้ผมเจอบั๊กในเกม เป็นเส้นแสงบาง ๆ ใต้ชั้นวางขวดยา",
+      "visual_prompt": "a thin glowing line of code under a potion shelf, small green goblin, round glasses, potion apron, kneeling with a candle",
+      "duration_seconds": 6.8
+    },
+    {
+      "narration": "ถ้าผมเอื้อมมือเข้าไป ผมอาจโกงระบบได้ทั้งหมด… หรือโดนลบทิ้งทั้งตัว",
+      "visual_prompt": "small green goblin, round glasses, potion apron, reaching a trembling hand toward the glowing line of code",
+      "duration_seconds": 8.0
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "แก้ราคายาเป็นพันเหรียญ"
+    },
+    {
+      "label": "B",
+      "text": "เสกตัวเองเป็นผู้เล่น"
+    },
+    {
+      "label": "C",
+      "text": "แจ้งบั๊กให้ระบบรู้"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 7,
+      "hook": 7,
+      "thai_quality": 7
+    },
+    "reviewed_at": "2026-12-03T15:51:26+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; rewritten with the reviewer's fixes",
+      "round 2 approved; polish applied"
+    ]
+  },
+  "drafted_by": "gemini/gemini-flash-lite-latest",
+  "polished_by": "claude",
+  "youtube_video_id": "FhLSwqJd1Zc",
+  "published_at": "2026-12-03T15:55:44+00:00",
+  "voting_closes_at": "2026-12-05T15:55:44+00:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 317,
+    "minutes_watched": 65.0,
+    "average_view_percentage": 48.0,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.14,
+    "hold_half": 0.43,
+    "hold_end": 0.21,
+    "relative": 0.58,
+    "biggest_drops": [
+      {
+        "second": 5.3,
+        "lost": 0.158,
+        "scene": 1
+      },
+      {
+        "second": 7.2,
+        "lost": 0.079,
+        "scene": 2
+      },
+      {
+        "second": 5.9,
+        "lost": 0.061,
+        "scene": 2
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.167
+      ],
+      [
+        0.06,
+        1.123
+      ],
+      [
+        0.11,
+        0.772
+      ],
+      [
+        0.16,
+        0.702
+      ],
+      [
+        0.21,
+        0.649
+      ],
+      [
+        0.26,
+        0.623
+      ],
+      [
+        0.31,
+        0.561
+      ],
+      [
+        0.36,
+        0.509
+      ],
+      [
+        0.41,
+        0.474
+      ],
+      [
+        0.46,
+        0.447
+      ],
+      [
+        0.51,
+        0.43
+      ],
+      [
+        0.56,
+        0.421
+      ],
+      [
+        0.61,
+        0.404
+      ],
+      [
+        0.66,
+        0.404
+      ],
+      [
+        0.71,
+        0.395
+      ],
+      [
+        0.76,
+        0.368
+      ],
+      [
+        0.81,
+        0.36
+      ],
+      [
+        0.86,
+        0.351
+      ],
+      [
+        0.91,
+        0.325
+      ],
+      [
+        0.96,
+        0.281
+      ]
+    ],
+    "fetched_at": "2026-12-11T08:08:56+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "** การทำคลิปเล่าเรื่องแบบโหวต (Interactive Short) การทำให้คนดูจนจบยังไม่พอ แต่ต้องมีเสียงพากย์และซาวด์เอฟเฟกต์กระตุ้นใน 3 วินาทีสุดท้าย เพื่อเปลี่ยนคนดูให้กลายเป็นคนพิมพ์คอมเมนต์ให้ได้",
+    "analyzed_at": "2026-12-06T08:08:29+00:00",
+    "stats_at_analysis": {
+      "views": 145,
+      "minutes_watched": 32.0,
+      "average_view_percentage": 59.9,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "synced_at": "2026-12-06T08:07:52+00:00"
+    }
+  }
+}

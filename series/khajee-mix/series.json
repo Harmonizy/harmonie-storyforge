@@ -1,0 +1,58 @@
+{
+  "slug": "khajee-mix",
+  "title": "ขจีชวนดู",
+  "genre": "COMEDY",
+  "status": "paused",
+  "logline": "คลิปสั้นจบในตัวหลายแบบตามกระแส ขจีพาไปไขข่าวดัง ความเชื่อ และเรื่องสงสัยใกล้ตัว แบบตลกและอบอุ่น",
+  "format": "standalone",
+  "bible": {
+    "rules": [
+      "ทุกคลิปจบในตัว เปลี่ยนรูปแบบไปตามเทรนด์ (POV, ขจีสงสัย, ตลกผี, what-if, ตัวเลขใกล้ตัว)",
+      "ขจีเล่าเองเป็นบุรุษที่หนึ่ง (ผม) ตัวละครอื่นพูดได้",
+      "เปิดด้วยฮุกใน 2 วินาที จบด้วยการหักมุมที่อบอุ่นหรือขำ ไม่หลอนจริง"
+    ],
+    "tone": "สนุก อบอุ่น หักมุมขำ เหมาะทุกวัย",
+    "visual_style": "16-bit pixel art like an old console game (owner 2026-12-08): drawn for 180x320 and blown up 6x, a fixed 32-colour palette of dark blues and shadows cut by one accent colour (blood red; neon blue for robot stories), one light source per scene (lamp, window or glowing thing) casting hard-edged light shafts on wall and floor, flickering; side-on 2D game-room view with clear silhouettes; simple sprite moves and parallax layers. Drawn natively with tools/art/pixel.py; ขจี keeps every identity_lock colour and stays lit; Puifai is her own sprite.",
+    "learnings": []
+  },
+  "characters": [
+    {
+      "name": "ขจี",
+      "personality": "gentle, cheerful, curious, playful, innocent, imaginative, friendly",
+      "appearance": "Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)",
+      "alive": true
+    },
+    {
+      "name": "แม่",
+      "personality": "warm, teasing",
+      "appearance": "Khajee's mom, chibi, dark bob hair, pink top, blue skirt",
+      "alive": true
+    },
+    {
+      "name": "น้องข้างบ้าน",
+      "personality": "small, shy",
+      "appearance": "neighbour kid, chibi, short brown hair, orange shirt, blue shorts",
+      "alive": true
+    },
+    {
+      "name": "พ่อ",
+      "personality": "ใจดี ขี้เล่น แอบตะกละ ชอบอ้างว่ากำลังลดน้ำหนัก",
+      "appearance": "Dad, a tall cheerful Thai man with short black hair, an orange T-shirt and navy shorts, kind smile",
+      "alive": true
+    }
+  ],
+  "voice": "Puck",
+  "voices": {
+    "แม่": "Kore",
+    "น้องข้างบ้าน": "Leda",
+    "ยาย": "Kore",
+    "พ่อ": "Charon"
+  },
+  "tts_order": [
+    "gemini"
+  ],
+  "vachana_voice": "th_m_1",
+  "decisions": [],
+  "pixel": 6,
+  "accent": "red"
+}

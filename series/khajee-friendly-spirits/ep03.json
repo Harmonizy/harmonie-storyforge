@@ -1,0 +1,241 @@
+{
+  "number": 3,
+  "title": "นางไม้หวงกิ่งมะม่วง",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "question": "ตั้งชื่อลูกนกสามตัวว่าอะไรดี?",
+  "scenes": [
+    {
+      "narration": "วันนี้พ่อจะตัดกิ่งมะม่วง แต่ต้นมะม่วงไม่ยอม! มะม่วงหล่นตุ้บ ๆ ล้อมบันไดพ่อไปหมด",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile on the ground beside a ladder, green mangoes thudding down all around the ladder foot, none hitting him, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) surprised",
+      "duration_seconds": 6,
+      "sfx": "boing",
+      "camera": "in"
+    },
+    {
+      "narration": "ผมเอามาลัยมะลิไปไหว้ต้นมะม่วง นางไม้ตัวจิ๋วก็โผล่ออกมาจากโพรง ทำหน้ามุ่ยใส่",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) making a wai with a jasmine garland, Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree peeking out of the trunk hollow, pouting",
+      "duration_seconds": 6,
+      "sfx": "chime",
+      "camera": "out"
+    },
+    {
+      "narration": "ห้ามตัดนะ ไม่บอกหรอกว่าทำไม",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, close on Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree with arms crossed, glancing up at the long branch",
+      "duration_seconds": 4,
+      "speaker": "นางไม้",
+      "camera": "in"
+    },
+    {
+      "narration": "แล้วผมก็ได้ยินเสียงจิ๊บ ๆ แผ่ว ๆ จากบนกิ่ง ทั้งที่ปุยฝ้ายนั่งอยู่บนหมวกผมนี่นา",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) looking up at the leafy branch with a hand at his ear, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret on his beret also looking up",
+      "duration_seconds": 6,
+      "sfx": "pop",
+      "camera": "out"
+    },
+    {
+      "narration": "พ่อบอกว่ากิ่งนี้ทับหลังคา แต่ถ้าผมหาเหตุผลดี ๆ ได้ พ่อจะไม่ตัด",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile kneeling to Khajee's height, smiling, saw resting on his shoulder",
+      "duration_seconds": 4,
+      "camera": "in"
+    },
+    {
+      "narration": "ผมบอกพ่อว่ามีนางไม้อยู่ตรงนี้ พ่อหันซ้ายหันขวา มองไม่เห็นใครเลย หัวเราะลั่น",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree waving right in front of Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile's face, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile looking around laughing, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) pointing at her",
+      "duration_seconds": 6,
+      "sfx": "boing",
+      "camera": "out"
+    },
+    {
+      "narration": "ผมเลยผูกผ้าสามสีรอบต้นไม้ พ่อชมว่าสวย แต่กิ่งก็ยังหนักจนหลังคาแอ่นอยู่ดี",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) finishing the knot, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile pointing worried at the sagging roof",
+      "duration_seconds": 6,
+      "sfx": "whoosh",
+      "camera": "in"
+    },
+    {
+      "narration": "ปุยฝ้ายโดดลงจากหมวก กระโดดตามบันไดขึ้นไปบนกิ่ง แล้วร้องจิ๊บตอบเสียงนั้น",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret hopping up the ladder rungs onto the branch chirping, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); four-leaf clover pin (#86A64E) (the chick is NOT on him in this shot) watching",
+      "duration_seconds": 6,
+      "sfx": "pop",
+      "camera": "still"
+    },
+    {
+      "narration": "พ่อแหวกใบไม้ดู ในนั้นมีรังนกกับลูกนกตัวจิ๋วสามตัว อ้าปากรอแม่อยู่",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, close on a nest in the branch with three tiny baby birds with open beaks, Puifai, a tiny fluffy yellow baby chick (#F9D978) with a soft orange beak (#E9A14B) and round black eyes, usually riding on Khajee's beret beside it, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile's surprised face",
+      "duration_seconds": 6,
+      "sfx": "chime",
+      "camera": "up"
+    },
+    {
+      "narration": "ลูกนกยังบินไม่ได้ ฉันเลยต้องเฝ้าไว้ไง",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree floating by the nest, smiling shyly",
+      "duration_seconds": 4,
+      "speaker": "นางไม้",
+      "camera": "in"
+    },
+    {
+      "narration": "พ่อเลยเอาไม้มาค้ำกิ่งไว้ รอให้ลูกนกบินได้ก่อนค่อยตัด แล้วมะม่วงสุกลูกโตก็หล่นลงมือผมพอดี",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, a wooden pole propping the branch, Dad, a tall cheerful Thai man with short black hair, a coral polo shirt (#F28C6B) and navy shorts, kind smile smiling, a ripe yellow mango dropping into Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E)'s hands, Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree winking",
+      "duration_seconds": 7,
+      "sfx": "chime",
+      "camera": "out"
+    },
+    {
+      "narration": "ถ้าเป็นคุณ จะตั้งชื่อลูกนกสามตัวนี้ว่าอะไรดีครับ",
+      "visual_prompt": "sunny Thai wooden house front yard in soft morning light, sky blue, a big old mango tree with a hollow in its trunk and one long heavy branch over the roof, three-colour cloth tied around the trunk, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) holding the ripe mango looking at the viewer, Nang Mai, a tiny translucent tree spirit the size of a doll, soft peach-pink glowing skin, long dark hair with a white jasmine flower, a lavender Thai sabai dress (#B7A6E8) with a gold sash, kind almond eyes, floats beside the mango tree waving by the nest",
+      "duration_seconds": 5,
+      "camera": "in"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 9,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [
+      "minor: roof reason added to scene 5; show Puifai back on the beret in scene 11 art"
+    ],
+    "reviewed_at": "2026-12-06T16:20:00+07:00"
+  },
+  "drafted_by": "claude",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 7,
+      "motion": 8
+    },
+    "issues": [
+      "spirit floats small with no ground contact; add a shadow or sparkle next time",
+      "Khajee body poses stiff in scenes 2 and 7",
+      "scenes 4-7 repeat similar framing"
+    ],
+    "reviewed_at": "2026-12-08T11:23:08+00:00"
+  },
+  "youtube_video_id": "H5Hlab-HFcA",
+  "published_at": "2026-12-09T17:00:00+07:00",
+  "stats": {
+    "views": 456,
+    "minutes_watched": 70.0,
+    "average_view_percentage": 36.6,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.074,
+    "hold_half": 0.281,
+    "hold_end": 0.066,
+    "relative": 0.48,
+    "biggest_drops": [
+      {
+        "second": 9.9,
+        "lost": 0.083,
+        "scene": 2
+      },
+      {
+        "second": 8.2,
+        "lost": 0.074,
+        "scene": 2
+      },
+      {
+        "second": 6.6,
+        "lost": 0.066,
+        "scene": 1
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.099
+      ],
+      [
+        0.06,
+        1.05
+      ],
+      [
+        0.11,
+        0.785
+      ],
+      [
+        0.16,
+        0.57
+      ],
+      [
+        0.21,
+        0.488
+      ],
+      [
+        0.26,
+        0.38
+      ],
+      [
+        0.31,
+        0.372
+      ],
+      [
+        0.36,
+        0.355
+      ],
+      [
+        0.41,
+        0.314
+      ],
+      [
+        0.46,
+        0.297
+      ],
+      [
+        0.51,
+        0.265
+      ],
+      [
+        0.56,
+        0.265
+      ],
+      [
+        0.61,
+        0.256
+      ],
+      [
+        0.66,
+        0.265
+      ],
+      [
+        0.71,
+        0.231
+      ],
+      [
+        0.76,
+        0.231
+      ],
+      [
+        0.81,
+        0.231
+      ],
+      [
+        0.86,
+        0.215
+      ],
+      [
+        0.91,
+        0.174
+      ],
+      [
+        0.96,
+        0.116
+      ]
+    ],
+    "fetched_at": "2026-12-12T08:09:10+00:00"
+  }
+}

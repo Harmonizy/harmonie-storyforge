@@ -1,0 +1,108 @@
+{
+  "number": 2,
+  "title": "โลกที่โกรธแล้วลูกโป่งขึ้นหัว",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "question": "เวลาโกรธ อะไรทำให้คุณหายเร็วที่สุด",
+  "character_deaths": [],
+  "drafted_by": "claude (take 2)",
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-07T17:10:58+00:00"
+  },
+  "scenes": [
+    {
+      "narration": "ผมตื่นมาในโลกที่ใครโกรธ ลูกโป่งบนหัวจะพอง ถ้าแตกเมื่อไหร่ น้ำสาดทั้งซอย!",
+      "visual_prompt": "a cozy Thai village lane in daylight, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), surprised, a small red balloon floating above his head",
+      "duration_seconds": 6,
+      "sfx": "pop",
+      "camera": "in"
+    },
+    {
+      "narration": "ลุงก๋วยเตี๋ยวหน้าซอยกำลังโกรธจัด ลูกโป่งใหญ่เท่าโอ่งแล้ว!",
+      "visual_prompt": "village lane, a noodle cart, the noodle uncle in a white shirt, pink apron and cap with a huge red balloon above his head, frowning, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) shocked",
+      "duration_seconds": 5,
+      "sfx": "sting",
+      "camera": "up"
+    },
+    {
+      "narration": "ซุปสูตรใหม่ทั้งหม้อ ไม่มีใครกินเลยสักชาม!",
+      "visual_prompt": "noodle cart, the noodle uncle in a white shirt, pink apron and cap pointing at a steaming pot, angry",
+      "duration_seconds": 4,
+      "speaker": "ลุง"
+    },
+    {
+      "narration": "ผมรีบเล่ามุกให้ลุงหายโกรธ ลุงไม่ขำ ลูกโป่งสั่นดุ๊กดิ๊ก น้ำหยดใส่หัวผมแล้ว!",
+      "visual_prompt": "village lane, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), telling a joke, the uncle's huge balloon shaking, water drops falling on Khajee",
+      "duration_seconds": 6,
+      "sfx": "boing"
+    },
+    {
+      "narration": "งั้นเปลี่ยนแผน ผมนั่งลง ขอหนึ่งชาม แล้วซดจนเกลี้ยง",
+      "visual_prompt": "noodle cart, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), eating a big bowl of noodles happily",
+      "duration_seconds": 5,
+      "sfx": "pop"
+    },
+    {
+      "narration": "อร่อยที่สุดในซอยเลยครับ ขออีกชาม!",
+      "visual_prompt": "noodle cart, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), cheering with an empty bowl, the uncle's balloon shrinking",
+      "duration_seconds": 3
+    },
+    {
+      "narration": "ลูกโป่งลุงค่อย ๆ แฟบ จนเหลือเป็นหัวใจดวงจิ๋ว",
+      "visual_prompt": "village lane, the noodle uncle in a white shirt, pink apron and cap laughing, a tiny pink heart balloon above his head, sparkles",
+      "duration_seconds": 5,
+      "sfx": "chime",
+      "camera": "out"
+    },
+    {
+      "narration": "แต่ลูกโป่งผมพองแทน เพราะลุงบอกว่า ชามที่สองไม่ฟรีนะหลาน!",
+      "visual_prompt": "village lane, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), pouting, a red balloon growing above his head, the uncle holding out his hand",
+      "duration_seconds": 6,
+      "sfx": "boing"
+    },
+    {
+      "narration": "แล้วคุณล่ะครับ เวลาโกรธ อะไรทำให้หายเร็วที่สุด",
+      "visual_prompt": "village lane, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), smiling at the viewer, pointing",
+      "duration_seconds": 4,
+      "camera": "in"
+    }
+  ],
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 1 hold is long with a tiny balloon",
+      "scene 2 balloon touches the title banner",
+      "scene 5 sitting pose has no stool",
+      "scene 7 heart is small"
+    ],
+    "reviewed_at": "2026-12-07T17:20:43+00:00"
+  },
+  "youtube_video_id": "Vh78eQ-wWec",
+  "published_at": "2026-12-08T16:00:00+07:00",
+  "stats": {
+    "views": 6,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 14.7,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  }
+}

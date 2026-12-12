@@ -1,0 +1,217 @@
+{
+  "number": 1,
+  "title": "ถนนที่ไม่เคยเสร็จ",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "หมวกนิรภัยสีเหลืองใบหนึ่ง วางอยู่กลางถนน แต่เจ้าของมันหายไปแล้ว",
+      "visual_prompt": "a single yellow hard hat lying in the middle of an unfinished night road, sodium orange work lights, dust haze",
+      "duration_seconds": 7.8
+    },
+    {
+      "narration": "ผมชื่อภูมิ วิศวกรคุมงานคนที่เจ็ด ของถนนที่สร้างมายี่สิบปีแล้วยังไม่เสร็จ",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, standing with blueprints beside an unfinished road at night",
+      "duration_seconds": 9.6
+    },
+    {
+      "narration": "คนงานเก่าเล่าว่า ทุกครั้งที่ถนนใกล้เสร็จ จะมีคนงานหายไปหนึ่งคน ผมหัวเราะ ผมเชื่อแต่ตัวเลข",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, laughing beside a group of simple faceless workers who look worried",
+      "duration_seconds": 11.5
+    },
+    {
+      "narration": "คืนนี้ถนนเหลืออีกแค่สามร้อยเมตร แล้วรถขุดก็กระแทกเข้ากับอะไรบางอย่างใต้ดิน",
+      "visual_prompt": "an excavator bucket striking something hard under the asphalt, sparks and dust, night",
+      "duration_seconds": 9.9
+    },
+    {
+      "narration": "มันไม่ใช่หิน แต่เป็นเสาไม้โบราณ มีผ้าสามสีพันไว้ เหมือนเพิ่งมีคนผูก",
+      "visual_prompt": "close-up of an old wooden post half buried in the road, wrapped in faded three-colour cloth",
+      "duration_seconds": 9.1
+    },
+    {
+      "narration": "ผมนับคนงานอีกครั้ง เมื่อกี้มีสิบสองคน ตอนนี้เหลือสิบเอ็ด",
+      "visual_prompt": "Thai man, early 30s, short hair, white hard hat, orange safety vest over a blue shirt, counting simple faceless workers under work lights, one empty spot in the line where the missing worker's yellow hard hat lies",
+      "duration_seconds": 7.9
+    },
+    {
+      "narration": "และในหมวกใบนั้น มีกระดาษเก่าพับไว้ เป็นสัญญาเมื่อยี่สิบปีก่อน คนที่ลงชื่อไว้ คือผม",
+      "visual_prompt": "close-up of a folded yellowed contract inside the missing worker's yellow hard hat, a signature, orange light",
+      "duration_seconds": 9.7
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ขุดเสาต้นนั้นทิ้ง"
+    },
+    {
+      "label": "B",
+      "text": "ถามคนงานเก่าเรื่องเสา"
+    },
+    {
+      "label": "C",
+      "text": "สั่งหยุดงานคืนนี้"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; fixed with the reviewer's rewrites"
+    ]
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude",
+  "youtube_video_id": "tM1zNvFrdoI",
+  "published_at": "2026-12-04T20:00:00+07:00",
+  "voting_closes_at": "2026-12-05T20:00:00+07:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 345,
+    "minutes_watched": 40.0,
+    "average_view_percentage": 33.0,
+    "likes": 7,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 1,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.089,
+    "hold_half": 0.244,
+    "hold_end": 0.111,
+    "relative": 0.46,
+    "biggest_drops": [
+      {
+        "second": 7.8,
+        "lost": 0.1,
+        "scene": 1
+      },
+      {
+        "second": 5.6,
+        "lost": 0.089,
+        "scene": 1
+      },
+      {
+        "second": 10.6,
+        "lost": 0.089,
+        "scene": 2
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.1
+      ],
+      [
+        0.06,
+        1.067
+      ],
+      [
+        0.11,
+        0.711
+      ],
+      [
+        0.16,
+        0.489
+      ],
+      [
+        0.21,
+        0.389
+      ],
+      [
+        0.26,
+        0.322
+      ],
+      [
+        0.31,
+        0.311
+      ],
+      [
+        0.36,
+        0.289
+      ],
+      [
+        0.41,
+        0.267
+      ],
+      [
+        0.46,
+        0.256
+      ],
+      [
+        0.51,
+        0.233
+      ],
+      [
+        0.56,
+        0.233
+      ],
+      [
+        0.61,
+        0.233
+      ],
+      [
+        0.66,
+        0.211
+      ],
+      [
+        0.71,
+        0.189
+      ],
+      [
+        0.76,
+        0.189
+      ],
+      [
+        0.81,
+        0.178
+      ],
+      [
+        0.86,
+        0.167
+      ],
+      [
+        0.91,
+        0.167
+      ],
+      [
+        0.96,
+        0.144
+      ]
+    ],
+    "fetched_at": "2026-12-12T08:09:16+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "** คลิปสยองขวัญแบบโต้ตอบจะล้มเหลวทันทีถ้าเล่าเรื่องช้า—ต้องใส่ความตื่นเต้นและงานภาพที่มีไดนามิกตั้งแต่ 3 วินาทีแรก เพื่อพากลุ่มเป้าหมายไปให้ถึงจุดเลือกตัวเลือกท้ายคลิป",
+    "analyzed_at": "2026-12-07T08:10:32+00:00",
+    "stats_at_analysis": {
+      "views": 343,
+      "minutes_watched": 40.0,
+      "average_view_percentage": 33.2,
+      "likes": 7,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 1,
+      "synced_at": "2026-12-07T08:08:41+00:00"
+    }
+  }
+}
