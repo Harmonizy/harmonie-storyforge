@@ -101,7 +101,11 @@ const GRADE = "noise=alls=4:allf=t,vignette=angle=PI/7,eq=brightness=0.03:satura
 // (block 6), snaps to a fixed 32-colour palette (dark blues + one accent: render/palette-<accent>.png) with no
 // dithering, then grows back with nearest-neighbour so every block stays sharp. Captions stay crisp on top.
 const PALETTE_DIR = new URL(".", import.meta.url).pathname;
-const pixelChain = (p) => `scale=${Math.round(W / p)}:${Math.round(H / p)}:flags=area[px];[px][2]paletteuse=dither=none,format=rgb24,scale=${W}:${H}:flags=neighbor+full_chroma_int`;
+const pixelChain = (p, accent) => accent === "photo"
+  // "photo" (owner 2026-12-12: realistic pixel art from AI stills, tools/art/sdgen.py): pixelate only; the still was
+  // already reduced to its own colours, a fixed 32-colour palette would wreck skin and light.
+  ? `scale=${Math.round(W / p)}:${Math.round(H / p)}:flags=area,format=rgb24,scale=${W}:${H}:flags=neighbor+full_chroma_int`
+  : `scale=${Math.round(W / p)}:${Math.round(H / p)}:flags=area[px];[px][2]paletteuse=dither=none,format=rgb24,scale=${W}:${H}:flags=neighbor+full_chroma_int`;
 
 function artPage(svg) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}svg{width:${W}px;height:${H}px;display:block}${FX_CSS}</style></head><body>${svg}</body></html>`;
@@ -236,9 +240,9 @@ async function main() {
         : ["-i", join(work, `art${i}.png`)];
       const pre = animated.has(i) ? `fps=${FPS},` : "";
       const d = animated.has(i) ? 1 : frames;
-      const pal = m.pixel > 0 ? ["-i", join(PALETTE_DIR, `palette-${m.accent || "red"}.png`)] : [];
+      const pal = m.pixel > 0 && m.accent !== "photo" ? ["-i", join(PALETTE_DIR, `palette-${m.accent || "red"}.png`)] : [];
       ff([...input, "-loop", "1", "-i", join(work, `cap${i}.png`), ...pal, "-filter_complex",
-        `[0]${pre}zoompan=z='${z}':x='${x}':y='${y}':d=${d}:s=${W}x${H}:fps=${FPS},${m.pixel > 0 ? pixelChain(m.pixel) : GRADE},` +
+        `[0]${pre}zoompan=z='${z}':x='${x}':y='${y}':d=${d}:s=${W}x${H}:fps=${FPS},${m.pixel > 0 ? pixelChain(m.pixel, m.accent) : GRADE},` +
         `${i === 0 ? "fade=in:st=0:d=0.3," : ""}null[a];[a][1]overlay=0:0:shortest=1,format=yuv420p[v]`,
         "-map", "[v]", "-t", secs.toFixed(2), "-r", String(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", clip]);
       clips.push(clip);

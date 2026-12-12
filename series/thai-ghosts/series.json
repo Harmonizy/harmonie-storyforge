@@ -16,7 +16,7 @@
       "jumpscare ได้นาน ๆ ครั้ง (เจ้าของช่อง 2026-12-10): ประมาณ 1 ใน 3 คลิป ไม่เกินคลิปละครั้ง ไม่อยู่ฉากแรก และไม่ติดกันสองคลิป ฉากสั้น 1-2 วินาที sfx scare หน้าผีพุ่งเข้าหาจอ น่ากลัวแต่ไม่สยดสยอง"
     ],
     "tone": "หลอน เงียบ กดดัน แบบเรื่องเล่าตอนดึก ภาษาพูดธรรมชาติ ประโยคสั้น",
-    "visual_style": "REALISTIC 16-bit pixel art (owner 2026-12-10) in the noir house look: tools/art/real.py — real adult proportions (~7.5 heads), ordered-dither skies and water, textured wood/foliage/reeds, a big low red moon or one red lamp as the only light with its reflection, pitch-black corners; no chibi or cartoon shapes; ghosts pale and slender; faces and the key prop above the caption. Sample: research/2026-12-10-realistic-pixel-sample.png; close-ups are native realistic portraits (r_portrait), never a zoomed small sprite",
+    "visual_style": "Realistic AI stills (owner 2026-12-12: the hand-coded realistic pixel art looked bad): each scene is a cinematic horror still made by a free local model (tools/art/sdgen.py, SDXL-Turbo), pixelated in render (pixel 6, accent photo). Noir: near-black indigo night with ONE red light source (a red lamp or a blood-red moon). Places, objects and POV shots first; ghosts tall, thin, half in shadow; scary, never gory.",
     "learnings": []
   },
   "characters": [
@@ -32,12 +32,13 @@
     "หญิง": "Kore",
     "ชาย": "Puck",
     "แม่ย่านาง": "Kore",
-    "ฝน": "Kore"
+    "ฝน": "Kore",
+    "เปรต": "Enceladus"
   },
   "tts_order": [
     "gemini"
   ],
   "vachana_voice": "th_m_1",
   "pixel": 6,
-  "accent": "red"
+  "accent": "photo"
 }

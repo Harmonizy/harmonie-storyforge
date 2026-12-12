@@ -1,0 +1,87 @@
+{
+  "number": 4,
+  "title": "ชื่อที่หายไปจากรายชื่อ",
+  "status": "draft",
+  "continues_from": null,
+  "standalone": true,
+  "question": "คุณเคยกรวดน้ำให้ใคร ที่ไม่มีใครจำชื่อได้ไหม",
+  "scenes": [
+    {
+      "narration": "คืนสารทเดือนสิบ ถ้าได้ยินเสียงหวีดแหลม ๆ จากหลังโบสถ์ อย่าขานรับเด็ดขาด",
+      "visual_prompt": "night, deep indigo shadows, one red light, the back of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, candles flickering on the ground, empty path, mist",
+      "duration_seconds": 5,
+      "camera": "in",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "หลวงตาบอกว่า คืนนี้ ญาติที่ตายไปแล้ว จะกลับมาฟังชื่อตัวเอง",
+      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an old monk's hands holding a long handwritten paper list of names beside a small brass water pouring vessel, candle light",
+      "duration_seconds": 7,
+      "camera": "down"
+    },
+    {
+      "narration": "ปีนี้ ผมได้หน้าที่อ่านรายชื่อผู้ล่วงลับ สามร้อยกว่าชื่อ",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of hands holding a long paper list of Thai names under a hanging bulb, rows of temple offerings and lotus flowers blurred behind",
+      "duration_seconds": 5,
+      "camera": "left",
+      "sfx": "tick"
+    },
+    {
+      "narration": "พออ่านจบ เสียงหวีดก็เงียบ เหลือเงาเดียว ยืนสูงเลยกำแพงโบสถ์",
+      "visual_prompt": "night, deep indigo shadows, one red light, an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette standing behind the white wall of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, only its head and long neck above the wall, huge blood-red full moon",
+      "duration_seconds": 6,
+      "camera": "up",
+      "sfx": "whoosh"
+    },
+    {
+      "narration": "ยังขาดอีกชื่อหนึ่ง",
+      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette, its face half hidden in darkness above the temple wall, hollow eyes, the tiny mouth",
+      "duration_seconds": 3,
+      "camera": "still",
+      "speaker": "เปรต"
+    },
+    {
+      "narration": "ผมไล่ดูรายชื่ออีกรอบ ทุกชื่อที่ญาติเขียนมา ผมอ่านครบแล้ว",
+      "visual_prompt": "night, deep indigo shadows, one red light, extreme close-up of a finger running down a handwritten list of names on old paper, a candle flame",
+      "duration_seconds": 5,
+      "camera": "down"
+    },
+    {
+      "narration": "ชื่อพ่อไง ลูกไม่เคยเขียนให้พ่อเลยสักปี",
+      "visual_prompt": "night, deep indigo shadows, one red light, an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette leaning over the temple wall toward the viewer, its long thin arm reaching down, red moonlight",
+      "duration_seconds": 5,
+      "camera": "in",
+      "speaker": "เปรต",
+      "sfx": "sting"
+    },
+    {
+      "narration": "พ่อหายไปตั้งแต่ผมห้าขวบ ในสูติบัตร ช่องชื่อพ่อว่างเปล่า แม่บอกแค่ว่า พ่อทิ้งเราไป",
+      "visual_prompt": "night, deep indigo shadows, one red light, an old faded family photo on a wooden wall of a Thai house, the father's face torn away from the photo, dim red lamp",
+      "duration_seconds": 7,
+      "camera": "right"
+    },
+    {
+      "narration": "เรียกชื่อพ่อหน่อยลูก แค่ครั้งเดียว",
+      "visual_prompt": "night, deep indigo shadows, one red light, a giant thin grey hand with long fingers resting gently on the top of the temple wall, a small rice offering on the wall, mist",
+      "duration_seconds": 4,
+      "camera": "still",
+      "speaker": "เปรต"
+    },
+    {
+      "narration": "ผมโทรหาแม่ ถามว่าพ่อชื่ออะไร",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of a trembling hand holding a glowing phone, calling 'Mom', beside a paper list of names, candle light, the tall shadow falling over the paper",
+      "duration_seconds": 4,
+      "camera": "in"
+    },
+    {
+      "narration": "แม่เงียบไปนาน แล้วถามกลับมาว่า เขาไปหาลูกแล้วเหรอ",
+      "visual_prompt": "a phone lying on a temple floor with an ongoing call on the screen, candle light, the shadow of a very tall thin figure falling across it",
+      "duration_seconds": 6,
+      "camera": "in",
+      "sfx": "sting"
+    }
+  ],
+  "character_deaths": [],
+  "quality": null,
+  "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude"
+}
