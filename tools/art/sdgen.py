@@ -53,13 +53,13 @@ def still_to_svg(img, fx=("fog", "flicker"), glow=None) -> str:
     if glow:
         parts.append(f'<circle class="fx-pulse" cx="{glow[0]}" cy="{glow[1]}" r="260" fill="url(#rg)"/>')
     if "fog" in fx:
-        parts.append('<g class="fx-drift" filter="url(#fb)" fill="#c8d0ff" opacity=".13">'
+        parts.append('<g class="fx-drift" filter="url(#fb)" fill="#c8d0ff" opacity=".22">'
                      '<ellipse cx="300" cy="1020" rx="420" ry="70"/><ellipse cx="820" cy="900" rx="380" ry="60"/>'
                      '<ellipse cx="540" cy="1120" rx="520" ry="80"/></g>')
     if "flicker" in fx:
         # fx-flicker animates opacity up to 1, so the dimming strength sits on the parent group (bug 2026-12-12: a
         # bare rect went fully black most of the time)
-        parts.append('<g opacity=".2"><rect class="fx-flicker" width="1080" height="1920" fill="#000"/></g>')
+        parts.append('<g opacity=".32"><rect class="fx-flicker" width="1080" height="1920" fill="#000"/></g>')
     parts.append("</svg>")
     return "".join(parts)
 

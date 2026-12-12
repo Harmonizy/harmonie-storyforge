@@ -11,13 +11,23 @@
       "visual_prompt": "night, deep indigo shadows, one red light, the back of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, a few red candles on the ground, empty path, mist",
       "duration_seconds": 5,
       "camera": "in",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "sd_prompt": "night, dark sky, silhouette of a Thai temple ordination hall with a curved tiered roof and chofa finials, white wall, a few red candles on the ground, mist, horror",
+      "fx_glow": [
+        700,
+        700
+      ]
     },
     {
       "narration": "หลวงตาบอกว่า คืนนี้ ญาติที่ตายไปแล้ว จะกลับมาฟังชื่อตัวเอง",
       "visual_prompt": "night, deep indigo shadows, one red light, close-up of an old monk's hands holding a long handwritten paper list of names beside a small brass water pouring vessel, lit by a single red candle",
       "duration_seconds": 7,
-      "camera": "down"
+      "camera": "down",
+      "sd_prompt": "night, a stack of handwritten paper lists and a small brass water vessel on a low wooden table beside a single red candle, ochre saffron cloth, temple, horror, dark",
+      "fx_glow": [
+        700,
+        700
+      ]
     },
     {
       "narration": "ปีนี้ ผมได้หน้าที่อ่านรายชื่อผู้ล่วงลับ สามร้อยกว่าชื่อ",
@@ -40,13 +50,18 @@
       "duration_seconds": 3,
       "camera": "still",
       "speaker": "เปรต",
-      "sd_prompt": "night horror, silhouette of a bald gaunt ghost head in profile against a dim blue night sky above a temple wall, hollow eye, extremely long thin neck, mist, pale dry grey skin"
+      "sd_prompt": "night horror, close-up of the skull-like face and long thin neck of a gaunt grey skeletal creature looking down from above, sunken dark eyes, full moon, dark sky, mist"
     },
     {
       "narration": "ผมไล่ดูรายชื่ออีกรอบ ทุกชื่อที่ญาติเขียนมา ผมอ่านครบแล้ว",
       "visual_prompt": "night, deep indigo shadows, one red light, extreme close-up of a finger running down a handwritten list of names on old paper, a single red candle flame",
       "duration_seconds": 5,
-      "camera": "down"
+      "camera": "down",
+      "sd_prompt": "night, extreme close-up of a human fingertip touching a column of handwritten lines on old paper, a single red candle, shallow depth of field, horror",
+      "fx_glow": [
+        700,
+        700
+      ]
     },
     {
       "narration": "ชื่อพ่อไง ลูกไม่เคยเขียนให้พ่อเลยสักปี",
@@ -55,13 +70,14 @@
       "camera": "in",
       "speaker": "เปรต",
       "sfx": "sting",
-      "sd_prompt": "night horror, a very long thin pale grey arm with bony fingers reaching down over a white temple wall toward the camera, dry grey skin, full moon in a dark blue sky, mist"
+      "sd_prompt": "night horror, a gaunt bald grey emaciated creature four meters tall with an extremely long thin neck leaning down over a white wall toward the camera, long thin arms hanging, grey dry skin, huge full moon behind"
     },
     {
       "narration": "พ่อหายไปตั้งแต่ผมห้าขวบ ในสูติบัตร ช่องชื่อพ่อว่างเปล่า แม่บอกแค่ว่า พ่อทิ้งเราไป",
-      "visual_prompt": "night, deep indigo shadows, one red light, an old faded family photo on a wooden wall of a Thai house, the father's face torn away from the photo, dim red lamp",
+      "visual_prompt": "night, deep indigo shadows, one red light, an empty old picture frame on the wooden wall of a Thai house, the father's photo gone, dim red lamp",
       "duration_seconds": 7,
-      "camera": "right"
+      "camera": "right",
+      "sd_prompt": "night, an empty old wooden picture frame hanging on a wooden wall of a Thai house, no photo inside, only a pale rectangle of dust, a dim red lamp beside it, horror, lonely"
     },
     {
       "narration": "เรียกชื่อพ่อหน่อยลูก แค่ครั้งเดียว",
@@ -74,14 +90,16 @@
       "narration": "ผมโทรหาแม่ ถามว่าพ่อชื่ออะไร",
       "visual_prompt": "night, deep indigo shadows, one red light, first person view of a trembling hand holding a phone whose screen shows an outgoing-call screen with a woman's profile photo, a paper list of names below, the tall shadow falling over it",
       "duration_seconds": 4,
-      "camera": "in"
+      "camera": "in",
+      "sd_prompt": "night horror, first person view of a trembling hand holding a phone to the ear, dark temple yard, red candle light, a tall thin shadow on the wall"
     },
     {
       "narration": "แม่เงียบไปนาน แล้วถามกลับมาว่า เขาไปหาลูกแล้วเหรอ",
       "visual_prompt": "night, deep indigo shadows, one red light, a phone lying face-up on a temple floor, call still connected, the shadow of a very tall thin figure falling across it",
       "duration_seconds": 6,
       "camera": "in",
-      "sfx": "sting"
+      "sfx": "sting",
+      "sd_prompt": "night horror, a phone lying on a stone floor with its screen glowing, a long thin shadow of a very tall figure stretching across the floor, low angle, red light"
     }
   ],
   "character_deaths": [],
