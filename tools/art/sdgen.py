@@ -38,7 +38,10 @@ def load_pipe():
 
 def still_to_svg(img, fx=("fog", "flicker"), glow=None) -> str:
     from PIL import Image
-    small = img.convert("RGB").resize((360, 640), Image.LANCZOS).quantize(96, dither=Image.Dither.NONE).convert("RGB")
+    from PIL import ImageOps
+    img = ImageOps.autocontrast(img.convert("RGB"), cutoff=1)
+    img = img.point(lambda v: round(255 * (v / 255) ** 0.8))  # lift the darks: noir, but readable at phone size
+    small = img.resize((360, 640), Image.LANCZOS).quantize(96, dither=Image.Dither.NONE).convert("RGB")
     buf = io.BytesIO(); small.save(buf, "PNG", optimize=True)
     b64 = base64.b64encode(buf.getvalue()).decode()
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">',
@@ -54,7 +57,9 @@ def still_to_svg(img, fx=("fog", "flicker"), glow=None) -> str:
                      '<ellipse cx="300" cy="1020" rx="420" ry="70"/><ellipse cx="820" cy="900" rx="380" ry="60"/>'
                      '<ellipse cx="540" cy="1120" rx="520" ry="80"/></g>')
     if "flicker" in fx:
-        parts.append('<rect class="fx-flicker" width="1080" height="1920" fill="#000" opacity=".22"/>')
+        # fx-flicker animates opacity up to 1, so the dimming strength sits on the parent group (bug 2026-12-12: a
+        # bare rect went fully black most of the time)
+        parts.append('<g opacity=".2"><rect class="fx-flicker" width="1080" height="1920" fill="#000"/></g>')
     parts.append("</svg>")
     return "".join(parts)
 
