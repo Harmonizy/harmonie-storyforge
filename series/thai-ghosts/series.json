@@ -42,5 +42,16 @@
   ],
   "vachana_voice": "th_m_1",
   "pixel": 6,
-  "accent": "photo"
+  "accent": "photo",
+  "compilations": [
+    {
+      "episodes": [
+        1,
+        2,
+        3
+      ],
+      "video_id": "lc54I4UvmZg",
+      "published_at": "2026-12-12T21:00:00+07:00"
+    }
+  ]
 }
