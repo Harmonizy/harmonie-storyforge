@@ -42,7 +42,7 @@
       "duration_seconds": 6,
       "camera": "up",
       "sfx": "whoosh",
-      "sd_prompt": "night, deep indigo shadows, horror creature design, a gaunt bald grey emaciated creature four meters tall with an extremely long thin neck peeking over a white wall, only its head and long neck above the wall, blood-red full moon behind it, low angle"
+      "sd_prompt": "night horror, a gaunt grey skeletal creature four meters tall standing behind a white temple wall, only its skull-like head and extremely long thin neck above the wall, full moon, dark night sky"
     },
     {
       "narration": "ยังขาดอีกชื่อหนึ่ง",
@@ -99,7 +99,7 @@
       "duration_seconds": 6,
       "camera": "in",
       "sfx": "sting",
-      "sd_prompt": "night horror, a phone lying on a stone floor with its screen glowing, a long thin shadow of a very tall figure stretching across the floor, low angle, red light"
+      "sd_prompt": "night, a smartphone with a glowing screen lying on a dark stone floor in the center, the long thin shadow of a tall figure falls across the floor, top-down view, horror"
     }
   ],
   "character_deaths": [],
