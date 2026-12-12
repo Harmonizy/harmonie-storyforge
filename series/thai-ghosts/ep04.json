@@ -1,0 +1,135 @@
+{
+  "number": 4,
+  "title": "ชื่อที่หายไปจากรายชื่อ",
+  "status": "approved",
+  "continues_from": null,
+  "standalone": true,
+  "question": "ถ้าเป็นคุณ จะถามแม่ต่อไหม ว่าพ่อหายไปไหนจริง ๆ",
+  "scenes": [
+    {
+      "narration": "คืนสารทเดือนสิบ ถ้าเสียงหวีดหลังโบสถ์เงียบลงกะทันหัน แปลว่ามันกำลังรอชื่อใครสักคน",
+      "visual_prompt": "night, deep indigo shadows, one red light, the back of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, a few red candles on the ground, empty path, mist",
+      "duration_seconds": 5,
+      "camera": "in",
+      "sfx": "whoosh",
+      "sd_prompt": "night, dark sky, silhouette of a Thai temple ordination hall with a curved tiered roof and chofa finials, white wall, a few red candles on the ground, mist, horror",
+      "fx_glow": [
+        700,
+        700
+      ]
+    },
+    {
+      "narration": "หลวงตาบอกว่า คืนนี้ ญาติที่ตายไปแล้ว จะกลับมาฟังชื่อตัวเอง",
+      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an old monk's hands holding a long handwritten paper list of names beside a small brass water pouring vessel, lit by a single red candle",
+      "duration_seconds": 7,
+      "camera": "down",
+      "sd_prompt": "night, a stack of handwritten paper lists and a small brass water vessel on a low wooden table beside a single red candle, ochre saffron cloth, temple, horror, dark",
+      "fx_glow": [
+        700,
+        700
+      ]
+    },
+    {
+      "narration": "ปีนี้ ผมได้หน้าที่อ่านรายชื่อผู้ล่วงลับ สามร้อยกว่าชื่อ",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of hands holding a long paper list of Thai names under a single dim red bulb, rows of temple offerings and lotus flowers blurred behind",
+      "duration_seconds": 5,
+      "camera": "left",
+      "sfx": "tick"
+    },
+    {
+      "narration": "พออ่านจบ เสียงหวีดก็เงียบ เหลือเงาเดียว ยืนสูงเลยกำแพงโบสถ์",
+      "visual_prompt": "night, deep indigo shadows, one red light, an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette standing behind the white wall of an old Thai Buddhist temple ordination hall (ubosot) with a white wall and curved orange roof, only its head and long neck above the wall, huge blood-red full moon",
+      "duration_seconds": 6,
+      "camera": "up",
+      "sfx": "whoosh",
+      "sd_prompt": "night, deep indigo shadows, horror creature design, a gaunt bald grey emaciated creature four meters tall with an extremely long thin neck peeking over a white wall, only its head and long neck above the wall, blood-red full moon behind it, low angle"
+    },
+    {
+      "narration": "ยังขาดอีกชื่อหนึ่ง",
+      "visual_prompt": "night, deep indigo shadows, one red light, close-up of an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette, its face half hidden in darkness above the temple wall, hollow eyes, the tiny mouth",
+      "duration_seconds": 3,
+      "camera": "still",
+      "speaker": "เปรต",
+      "sd_prompt": "night horror, close-up of the skull-like face and long thin neck of a gaunt grey skeletal creature looking down from above, sunken dark eyes, full moon, dark sky, mist"
+    },
+    {
+      "narration": "ผมไล่ดูรายชื่ออีกรอบ ทุกชื่อที่ญาติเขียนมา ผมอ่านครบแล้ว",
+      "visual_prompt": "night, deep indigo shadows, one red light, extreme close-up of a finger running down a handwritten list of names on old paper, a single red candle flame",
+      "duration_seconds": 5,
+      "camera": "down",
+      "sd_prompt": "night, extreme close-up of a human fingertip touching a column of handwritten lines on old paper, a single red candle, shallow depth of field, horror",
+      "fx_glow": [
+        700,
+        700
+      ]
+    },
+    {
+      "narration": "ชื่อพ่อไง ลูกไม่เคยเขียนให้พ่อเลยสักปี",
+      "visual_prompt": "night, deep indigo shadows, one red light, an impossibly tall, very thin grey figure taller than the temple wall, long thin neck, sparse hair, a tiny mouth, seen in silhouette leaning over the temple wall toward the viewer, its long thin arm reaching down, red moonlight",
+      "duration_seconds": 5,
+      "camera": "in",
+      "speaker": "เปรต",
+      "sfx": "sting",
+      "sd_prompt": "night horror, a gaunt bald grey emaciated creature four meters tall with an extremely long thin neck leaning down over a white wall toward the camera, long thin arms hanging, grey dry skin, huge full moon behind"
+    },
+    {
+      "narration": "พ่อหายไปตั้งแต่ผมห้าขวบ ในสูติบัตร ช่องชื่อพ่อว่างเปล่า แม่บอกแค่ว่า พ่อทิ้งเราไป",
+      "visual_prompt": "night, deep indigo shadows, one red light, an empty old picture frame on the wooden wall of a Thai house, the father's photo gone, dim red lamp",
+      "duration_seconds": 7,
+      "camera": "right",
+      "sd_prompt": "night, an empty old wooden picture frame hanging on a wooden wall of a Thai house, no photo inside, only a pale rectangle of dust, a dim red lamp beside it, horror, lonely"
+    },
+    {
+      "narration": "เรียกชื่อพ่อหน่อยลูก แค่ครั้งเดียว",
+      "visual_prompt": "night, deep indigo shadows, one red light, a giant thin grey hand with long fingers resting gently on the top of the temple wall, a small rice offering on the wall, mist",
+      "duration_seconds": 4,
+      "camera": "still",
+      "speaker": "เปรต"
+    },
+    {
+      "narration": "ผมโทรหาแม่ ถามว่าพ่อชื่ออะไร",
+      "visual_prompt": "night, deep indigo shadows, one red light, first person view of a trembling hand holding a phone whose screen shows an outgoing-call screen with a woman's profile photo, a paper list of names below, the tall shadow falling over it",
+      "duration_seconds": 4,
+      "camera": "in",
+      "sd_prompt": "night horror, first person view of a trembling hand holding a phone to the ear, dark temple yard, red candle light, a tall thin shadow on the wall"
+    },
+    {
+      "narration": "แม่เงียบไปนาน แล้วถามกลับมาว่า เขาไปหาลูกแล้วเหรอ",
+      "visual_prompt": "night, deep indigo shadows, one red light, a phone lying face-up on a temple floor, call still connected, the shadow of a very tall thin figure falling across it",
+      "duration_seconds": 6,
+      "camera": "in",
+      "sfx": "sting",
+      "sd_prompt": "night horror, a phone lying on a stone floor with its screen glowing, a long thin shadow of a very tall figure stretching across the floor, low angle, red light"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-12T08:13:30+00:00"
+  },
+  "drafted_by": "gemini/gemini-3.5-flash (draft rejected: repeated EP2's spirit), written by claude",
+  "visual_quality": {
+    "approved": false,
+    "scores": {
+      "readability": 7,
+      "staging": 7,
+      "color": 7,
+      "character": 6,
+      "motion": 7
+    },
+    "issues": [
+      "Ghost design differs: scene 4 stilt-legged silhouette vs scenes 5/7 skull and skeleton; make all one design",
+      "Scene 11 shows two phones and no tall shadow",
+      "Scene 2 brass vessel/ochre cloth missing, pseudo-English cursive on paper",
+      "Scene 1 sky not night"
+    ],
+    "reviewed_at": "2026-12-12T09:25:48+00:00"
+  }
+}

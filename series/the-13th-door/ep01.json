@@ -1,0 +1,218 @@
+{
+  "number": 1,
+  "title": "ประตูบานที่สิบสาม",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "คืนนี้ ประตูบานที่สิบสามกระซิบชื่อผม ด้วยเสียงของผมเอง",
+      "visual_prompt": "Thai man, late 20s, messy black hair, grey hoodie, dark circles under eyes, staring at a closed wooden door in his bedroom wall, red light leaking from the gap underneath",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "ผมชื่อต้น นักเขียนที่นอนไม่หลับมาสิบสามคืน ทุกเที่ยงคืน จะมีประตูใหม่งอกออกมาจากผนังห้องผม",
+      "visual_prompt": "Thai man, late 20s, messy black hair, grey hoodie, dark circles under eyes, sitting awake on a bed facing a wall full of identical doors",
+      "duration_seconds": 10.5
+    },
+    {
+      "narration": "ผมถ่ายรูปส่งให้เพื่อนดู แต่ในรูปมีแค่ผนังเปล่า ๆ",
+      "visual_prompt": "a phone screen showing a photo of a blank wall, held in front of the same wall covered in doors",
+      "duration_seconds": 6.9
+    },
+    {
+      "narration": "ผมจดทุกอย่างลงสมุด ประตูบานที่หนึ่งถึงสิบสอง ล็อกแน่นทุกบาน",
+      "visual_prompt": "close-up of a notebook with twelve sketched doors crossed out, a pen and cold coffee on a desk",
+      "duration_seconds": 8.1
+    },
+    {
+      "narration": "แต่บานที่สิบสามต่างออกไป ลูกบิดของมันยังอุ่นอยู่ เหมือนเพิ่งมีคนจับ",
+      "visual_prompt": "close-up of a brass doorknob glowing faintly warm on the thirteenth door",
+      "duration_seconds": 9.0
+    },
+    {
+      "narration": "แล้วเสียงนั้นก็กระซิบอีกครั้ง ต้น… รีบหนีออกไปจากห้องนี้ ก่อนประตูบานที่สิบสี่จะมา",
+      "visual_prompt": "Thai man, late 20s, messy black hair, grey hoodie, dark circles under eyes, pressing his ear to the closed thirteenth door, red light leaking from the gap underneath",
+      "duration_seconds": 10.6
+    },
+    {
+      "narration": "มันคือเสียงของผมเองแน่ ๆ แต่ผมไม่เคยพูดประโยคนั้น… ยังไม่เคย",
+      "visual_prompt": "the closed thirteenth door, red light leaking from the gap underneath, the shadow of two feet visible behind it",
+      "duration_seconds": 8.2
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "เปิดประตูบานที่สิบสาม"
+    },
+    {
+      "label": "B",
+      "text": "ถามว่าทำไมต้องหนี"
+    },
+    {
+      "label": "C",
+      "text": "หนีออกจากห้องทันที"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 7,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-03T15:51:26+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; rewritten with the reviewer's fixes",
+      "round 2 approved; polish applied"
+    ]
+  },
+  "drafted_by": "gemini/gemini-flash-lite-latest",
+  "polished_by": "claude",
+  "youtube_video_id": "FjbB780Olp0",
+  "published_at": "2026-12-03T15:55:37+00:00",
+  "voting_closes_at": "2026-12-05T15:55:37+00:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 221,
+    "minutes_watched": 32.0,
+    "average_view_percentage": 35.6,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 2,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.038,
+    "hold_half": 0.282,
+    "hold_end": 0.154,
+    "relative": 0.54,
+    "biggest_drops": [
+      {
+        "second": 5.3,
+        "lost": 0.077,
+        "scene": 1
+      },
+      {
+        "second": 10.5,
+        "lost": 0.077,
+        "scene": 2
+      },
+      {
+        "second": 7.2,
+        "lost": 0.064,
+        "scene": 1
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.115
+      ],
+      [
+        0.06,
+        1.038
+      ],
+      [
+        0.11,
+        0.795
+      ],
+      [
+        0.16,
+        0.577
+      ],
+      [
+        0.21,
+        0.449
+      ],
+      [
+        0.26,
+        0.436
+      ],
+      [
+        0.31,
+        0.359
+      ],
+      [
+        0.36,
+        0.333
+      ],
+      [
+        0.41,
+        0.321
+      ],
+      [
+        0.46,
+        0.295
+      ],
+      [
+        0.51,
+        0.282
+      ],
+      [
+        0.56,
+        0.269
+      ],
+      [
+        0.61,
+        0.231
+      ],
+      [
+        0.66,
+        0.231
+      ],
+      [
+        0.71,
+        0.205
+      ],
+      [
+        0.76,
+        0.205
+      ],
+      [
+        0.81,
+        0.192
+      ],
+      [
+        0.86,
+        0.205
+      ],
+      [
+        0.91,
+        0.179
+      ],
+      [
+        0.96,
+        0.167
+      ]
+    ],
+    "fetched_at": "2026-12-11T08:08:54+00:00"
+  },
+  "analysis": {
+    "model": "gemini-3.5-flash",
+    "lesson": "** เรื่องเล่าสยองขวัญแบบโต้ตอบ (Interactive Horror) จะสำเร็จได้ ภาพต้องมีจังหวะขยับบีบอารมณ์ตลอดเวลา เพื่อดึงคนดูให้อยู่รอดจนถึงวินาทีโหวตตอนท้าย",
+    "analyzed_at": "2026-12-07T08:10:46+00:00",
+    "stats_at_analysis": {
+      "views": 219,
+      "minutes_watched": 31.0,
+      "average_view_percentage": 34.4,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 2,
+      "synced_at": "2026-12-07T08:08:41+00:00"
+    }
+  }
+}

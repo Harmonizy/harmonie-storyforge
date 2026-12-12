@@ -1,0 +1,99 @@
+{
+  "number": 4,
+  "title": "กลืนเมล็ดแตงโม จะงอกในท้องไหม",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "character_deaths": [],
+  "drafted_by": "claude (take 2)",
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-08T08:13:15+00:00"
+  },
+  "scenes": [
+    {
+      "narration": "ตายแล้ว! ผมเผลอกลืนเมล็ดแตงโมไปหนึ่งเม็ด!",
+      "visual_prompt": "sunny yard, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), shocked, holding a slice of watermelon",
+      "duration_seconds": 3,
+      "sfx": "sting",
+      "camera": "in"
+    },
+    {
+      "narration": "พรุ่งนี้ต้นแตงโมจะงอกออกจากหูผมไหมเนี่ย",
+      "visual_prompt": "yard, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), worried, a thought bubble with a vine growing out of his ear",
+      "duration_seconds": 4,
+      "talk": false,
+      "camera": "right"
+    },
+    {
+      "narration": "หรือจะมีลูกแตงโมห้อยบนหัว แล้วปุยฝ้ายต้องนั่งเฝ้า",
+      "visual_prompt": "yard, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), imagining a big watermelon hanging above his beret, the chick sitting on it",
+      "duration_seconds": 5,
+      "sfx": "boing",
+      "camera": "up"
+    },
+    {
+      "narration": "ผมไม่ยอมตากแดด ไม่ยอมดื่มน้ำทั้งวัน กันมันงอก!",
+      "visual_prompt": "sunny yard, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), hiding under a big umbrella, pushing away a glass of water",
+      "duration_seconds": 4,
+      "sfx": "boing",
+      "camera": "left"
+    },
+    {
+      "narration": "ความจริงคือ ในท้องมืด ไม่มีดิน เมล็ดเลยแค่เดินทางผ่านไป",
+      "visual_prompt": "yard, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), explaining with a finger up, a thought bubble with a seed and a red cross",
+      "duration_seconds": 5,
+      "camera": "out"
+    },
+    {
+      "narration": "เช้ามา ในกระถางหน้าบ้าน มีต้นอ่อนจิ๋วหนึ่งต้น!",
+      "visual_prompt": "sunny yard, a small sprout in a clay pot, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), surprised",
+      "duration_seconds": 4,
+      "sfx": "chime",
+      "camera": "in"
+    },
+    {
+      "narration": "ปุยฝ้ายแอบเอาเมล็ดแตงโมจากจานของผม ไปฝังไว้ในกระถางทั้งคืนนี่เอง!",
+      "visual_prompt": "yard, the fluffy yellow baby chick proudly standing next to the sprout, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) laughing",
+      "duration_seconds": 5,
+      "sfx": "boing",
+      "camera": "out"
+    }
+  ],
+  "question": "ตอนเด็ก ๆ คุณเคยกลัวเมล็ดอะไรงอกในท้องบ้าง",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 8
+    },
+    "issues": [
+      "scene 1 close-up touches the banner",
+      "feet pushed into the caption in close-ups",
+      "truth-beat bubble still small"
+    ],
+    "reviewed_at": "2026-12-08T08:27:39+00:00"
+  },
+  "youtube_video_id": "UifoBGj_hyg",
+  "published_at": "2026-12-08T21:30:00+07:00",
+  "stats": {
+    "views": 4,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 29.6,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  }
+}

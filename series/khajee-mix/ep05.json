@@ -1,0 +1,107 @@
+{
+  "number": 5,
+  "title": "แม่บอกแป๊บเดียว ผมจับเวลาจริง",
+  "status": "published",
+  "continues_from": null,
+  "standalone": true,
+  "character_deaths": [],
+  "drafted_by": "claude (take 2)",
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "issues": [],
+    "reviewed_at": "2026-12-08T08:13:15+00:00"
+  },
+  "scenes": [
+    {
+      "narration": "แม่บอกแป๊บเดียว! ผมกดจับเวลาแล้วนะครับ",
+      "visual_prompt": "Thai market street at dusk, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), determined, holding up a round clock",
+      "duration_seconds": 3,
+      "sfx": "tick",
+      "camera": "in"
+    },
+    {
+      "narration": "แป๊บเดียวนะลูก แม่ขอดูผ้าแป๊บนึง",
+      "visual_prompt": "market street, Khajee's mom pointing at a cloth stall, smiling",
+      "duration_seconds": 3,
+      "speaker": "แม่"
+    },
+    {
+      "narration": "ห้านาทีผ่านไป ปุยฝ้ายหลับบนหัวผมแล้ว",
+      "visual_prompt": "market street at dusk, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), holding the clock, the chick asleep on his beret",
+      "duration_seconds": 3,
+      "sfx": "tick"
+    },
+    {
+      "narration": "ผมนั่งยองรอ จนขาเป็นเหน็บ ลุกแทบไม่ไหว",
+      "visual_prompt": "market street, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), squatting and wobbling with numb legs",
+      "duration_seconds": 4,
+      "sfx": "boing"
+    },
+    {
+      "narration": "แม่ยังเจอป้าข้างบ้านอีก คุยกันไม่หยุดเลย",
+      "visual_prompt": "market street, Khajee's mom chatting and laughing with an auntie, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) sighing",
+      "duration_seconds": 4
+    },
+    {
+      "narration": "สองชั่วโมงผ่านไป ขนมในมือผมละลายหมด!",
+      "visual_prompt": "market street at night, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), shocked, holding a melted snack and the clock",
+      "duration_seconds": 5,
+      "sfx": "sting",
+      "camera": "up"
+    },
+    {
+      "narration": "ขจี ไปอาบน้ำนอนได้แล้วลูก",
+      "visual_prompt": "bedroom at night, Khajee's mom calling with hands on hips",
+      "duration_seconds": 3,
+      "speaker": "แม่"
+    },
+    {
+      "narration": "อีกแป๊บเดียวครับแม่!",
+      "visual_prompt": "bedroom at night, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E), guilty smile, waving a hand",
+      "duration_seconds": 3,
+      "camera": "in"
+    },
+    {
+      "narration": "แม่เลยหยิบนาฬิกา กดจับเวลาผมบ้าง",
+      "visual_prompt": "bedroom at night, Khajee's mom holding his clock and tapping it, eyebrow raised, Khajee, Khajee, a gentle young boy with short fluffy tousled pale butter-blonde hair (#FFE5A0) with cream highlights (#FFF3CC), golden shadows (#DDB66B) and one upward ahoge; olive-green eyes (#78943D) with lime highlights (#C4D66B) and dark forest-green rims (#354824); peach-ivory skin (#FFE4C9) with peach-pink cheeks (#F3ACA0); round soft face; forest-green beret and short capelet (#597C36) with golden-yellow trims and buttons (#F4CF73); warm ivory undershirt and socks (#FFF4DC); dark moss-green shorts (#3C5428); red ribbon bow (#C74635); earth-brown shoes and bag strap (#705038); a fluffy yellow baby chick (#F9D978, beak #E9A14B) rides on him; four-leaf clover pin (#86A64E) sweating",
+      "duration_seconds": 4,
+      "sfx": "tick",
+      "talk": false
+    }
+  ],
+  "question": "แป๊บเดียวของที่บ้านคุณ นานแค่ไหนครับ",
+  "visual_quality": {
+    "approved": true,
+    "scores": {
+      "readability": 8,
+      "staging": 8,
+      "color": 8,
+      "character": 8,
+      "motion": 7
+    },
+    "issues": [
+      "scene 4 squat pose awkward",
+      "scene 6 melted snack small",
+      "scene 8 close-up crops the chick under the banner"
+    ],
+    "reviewed_at": "2026-12-08T08:23:52+00:00"
+  },
+  "youtube_video_id": "A8-CJ5lrwTc",
+  "published_at": "2026-12-08T19:00:00+07:00",
+  "stats": {
+    "views": 0,
+    "minutes_watched": 0.0,
+    "average_view_percentage": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 0,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  }
+}

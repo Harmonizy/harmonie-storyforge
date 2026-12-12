@@ -1,0 +1,202 @@
+{
+  "number": 1,
+  "title": "ผู้โดยสารเลขศูนย์",
+  "status": "closed",
+  "continues_from": null,
+  "scenes": [
+    {
+      "narration": "มิเตอร์รถผม ไม่ได้นับค่าโดยสาร มันนับชั่วโมงที่ผู้โดยสารเหลืออยู่",
+      "visual_prompt": "a red digital taxi meter glowing inside a pink taxi at night, rain on the windshield",
+      "duration_seconds": 8.3
+    },
+    {
+      "narration": "ผมชื่อเอก ขับแท็กซี่กะดึกมายี่สิบปี และมองเห็นตัวเลขพวกนี้มาตั้งแต่คืนที่ลูกสาวจากไป",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, gripping the steering wheel in heavy rain, city lights blurred",
+      "duration_seconds": 10.3
+    },
+    {
+      "narration": "ผู้โดยสารส่วนใหญ่มีเลขเป็นแสน บางคนเหลือไม่กี่ร้อย แต่ผมไม่เคยบอกใคร",
+      "visual_prompt": "a row of meter displays showing different large numbers, faceless passengers in the back seat",
+      "duration_seconds": 8.3
+    },
+    {
+      "narration": "เพราะถ้าผมบอกตัวเลขกับผู้โดยสาร ชีวิตที่เหลือของผมเองจะหายไปครึ่งหนึ่ง",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, staring at the meter with a worried face in the rear-view mirror",
+      "duration_seconds": 8.8
+    },
+    {
+      "narration": "คืนนี้ชายหนุ่มในชุดสูท โบกรถไปสนามบิน เขาบอกว่าจะไปเริ่มงานใหม่ที่ต่างประเทศ",
+      "visual_prompt": "a young man in a suit with a suitcase stepping into the pink taxi under rain",
+      "duration_seconds": 9.5
+    },
+    {
+      "narration": "ผมเหลือบมองมิเตอร์ หัวใจแทบหยุดเต้น ตัวเลขของเขาคือ ศูนย์",
+      "visual_prompt": "close-up of the red taxi meter showing 0, rain drops on the glass",
+      "duration_seconds": 7.5
+    },
+    {
+      "narration": "แต่ผมรู้กฎข้อหนึ่ง ถ้าพาเขาไปที่ที่เขาไม่ได้ตั้งใจไป ชะตาอาจเปลี่ยนได้",
+      "visual_prompt": "Thai man, 50s, grey stubble, round glasses, faded pink taxi driver shirt, hands tight on the wheel at a fork in the road, airport sign to one side",
+      "duration_seconds": 8.8
+    }
+  ],
+  "choices": [
+    {
+      "label": "A",
+      "text": "ขับไปสนามบินตามสั่ง"
+    },
+    {
+      "label": "B",
+      "text": "แกล้งขับไปทางอื่น"
+    },
+    {
+      "label": "C",
+      "text": "บอกเลขศูนย์กับเขา"
+    }
+  ],
+  "character_deaths": [],
+  "quality": {
+    "approved": true,
+    "scores": {
+      "originality": 8,
+      "consistency": 8,
+      "hook": 8,
+      "thai_quality": 8
+    },
+    "reviewed_at": "2026-12-04T00:32:29+00:00",
+    "reviewer": "fresh subagent (2 rounds)",
+    "issues": [
+      "round 1 rejected; fixed with the reviewer's rewrites"
+    ]
+  },
+  "drafted_by": "gemini/gemini-3.1-flash-lite",
+  "polished_by": "claude",
+  "youtube_video_id": "pIE_s-64JQw",
+  "published_at": "2026-12-05T20:00:00+07:00",
+  "voting_closes_at": "2026-12-06T20:00:00+07:00",
+  "votes": {
+    "total": 0,
+    "counts": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "winner": null
+  },
+  "stats": {
+    "views": 457,
+    "minutes_watched": 39.0,
+    "average_view_percentage": 27.9,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "subscribers_gained": 1,
+    "synced_at": "2026-12-12T08:09:05+00:00"
+  },
+  "retention": {
+    "hold_3s": 1.056,
+    "hold_half": 0.167,
+    "hold_end": 0.097,
+    "relative": 0.26,
+    "biggest_drops": [
+      {
+        "second": 6.0,
+        "lost": 0.125,
+        "scene": 1
+      },
+      {
+        "second": 8.0,
+        "lost": 0.125,
+        "scene": 1
+      },
+      {
+        "second": 6.7,
+        "lost": 0.111,
+        "scene": 1
+      }
+    ],
+    "curve": [
+      [
+        0.01,
+        1.069
+      ],
+      [
+        0.06,
+        1.056
+      ],
+      [
+        0.11,
+        0.653
+      ],
+      [
+        0.16,
+        0.417
+      ],
+      [
+        0.21,
+        0.319
+      ],
+      [
+        0.26,
+        0.292
+      ],
+      [
+        0.31,
+        0.278
+      ],
+      [
+        0.36,
+        0.236
+      ],
+      [
+        0.41,
+        0.181
+      ],
+      [
+        0.46,
+        0.167
+      ],
+      [
+        0.51,
+        0.167
+      ],
+      [
+        0.56,
+        0.111
+      ],
+      [
+        0.61,
+        0.097
+      ],
+      [
+        0.66,
+        0.097
+      ],
+      [
+        0.71,
+        0.097
+      ],
+      [
+        0.76,
+        0.097
+      ],
+      [
+        0.81,
+        0.097
+      ],
+      [
+        0.86,
+        0.097
+      ],
+      [
+        0.91,
+        0.097
+      ],
+      [
+        0.96,
+        0.097
+      ]
+    ],
+    "fetched_at": "2026-12-08T08:08:18+00:00"
+  }
+}
